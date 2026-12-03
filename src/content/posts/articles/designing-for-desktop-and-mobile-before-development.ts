@@ -12,7 +12,7 @@ export const post: BlogPost = {
     contentType: "Technical Guide",
     searchIntent: "informational",
     relatedProjects: ["erth"],
-    relatedPosts: ["from-figma-design-to-production-website"],
+    relatedPosts: ["from-figma-design-to-production-website", "designing-a-website-in-figma-before-development"],
     sections: [
       {
         heading: "What does designing for desktop and mobile before development involve?",

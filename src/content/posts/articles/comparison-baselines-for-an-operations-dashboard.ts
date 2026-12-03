@@ -17,6 +17,7 @@ export const post: BlogPost = {
     "rtl-arabic-dashboard-in-nextjs-with-typed-i18n",
     "blank-is-not-zero-production-report-inputs",
     "derived-inventory-from-a-ledger-not-a-stored-balance",
+    "replacing-dashboard-polling-with-server-sent-events",
   ],
   sections: [
     {

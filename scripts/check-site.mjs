@@ -217,7 +217,7 @@ async function main() {
     }
   }
   for (const [t, ps] of titles) if (ps.length > 1) fail(`duplicate title "${t}" on ${ps.join(", ")}`);
-  for (const [d, ps] of descs) if (ps.length > 1) warn(`duplicate description on ${ps.join(", ")}`);
+  for (const ps of descs.values()) if (ps.length > 1) warn(`duplicate description on ${ps.join(", ")}`);
 
   // --- internal links and images
   const linkResults = await pool([...links], 8, async (l) => ({ l, r: await resolve(BASE + l) }));
@@ -247,6 +247,27 @@ async function main() {
   }
   if (/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/i.test(feed.body.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, ""))) fail("feed.xml has an unescaped &");
   scanConfidential("feed.xml", feed.body, terms);
+
+  // --- llms.txt: every link is a canonical sitemap URL, nothing confidential
+  const llms = await get(`${BASE}/llms.txt`);
+  if (llms.status !== 200) fail(`llms.txt ${llms.status}`);
+  else {
+    if (!/^text\/plain/.test(llms.headers.get("content-type") || "")) fail("llms.txt is not text/plain");
+    if (!/^# \S/.test(llms.body)) fail("llms.txt does not start with an H1");
+    const llmsLinks = [...llms.body.matchAll(/\]\((https?:[^)\s]+)\)/g)].map((m) => m[1]);
+    if (llmsLinks.length < 10) fail(`llms.txt has only ${llmsLinks.length} links`);
+    const listed = new Set([...urls, `${ORIGIN}/feed.xml`, `${ORIGIN}/`]);
+    for (const l of llmsLinks) if (!listed.has(l)) fail(`llms.txt links to ${l}, which is not a sitemap URL`);
+    if (/undefined|\[object Object\]/.test(llms.body)) fail("llms.txt contains undefined/[object Object]");
+    scanConfidential("llms.txt", llms.body, terms);
+  }
+
+  // --- convenience aliases (next.config.ts aliasRedirects) land on a 200
+  for (const [from, to] of [["/about", "/"], ["/contact", "/"], ["/resume", "/cv"], ["/projects", "/work"], ["/rss.xml", "/feed.xml"]]) {
+    const r = await resolve(BASE + from);
+    const final = r.final ? new URL(r.final).pathname : "";
+    if (r.status !== 200 || final !== to) fail(`alias ${from} -> ${final || "?"} (${r.status}), expected ${to}`);
+  }
 
   // --- 404
   const nf = await get(`${BASE}/this-route-does-not-exist-${Date.now()}`);

@@ -13,6 +13,7 @@ export const post: BlogPost = {
   relatedPosts: [
     "one-client-import-shipped-every-project-to-the-browser",
     "a-listing-page-from-2-5-seconds-to-20-ms-without-a-cache-layer",
+    "redacting-confidential-text-from-screenshots-with-ocr",
   ],
   sections: [
     {

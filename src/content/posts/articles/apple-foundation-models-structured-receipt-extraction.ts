@@ -17,6 +17,7 @@ export const post: BlogPost = {
     "removing-default-values-that-look-like-data",
     "a-vision-model-that-only-observes",
     "making-an-llm-admit-the-paper-does-not-say",
+    "offline-receipt-ocr-on-android-with-ml-kit",
   ],
   sections: [
     {

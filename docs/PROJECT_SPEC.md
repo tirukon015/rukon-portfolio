@@ -34,6 +34,7 @@ Production host: `https://www.rukon.dev` (apex redirects to `www`; see
 | `/cv` | dynamic | CV request-access gate and viewer |
 | `/feed.xml` | static | RSS feed of articles |
 | `/sitemap.xml`, `/robots.txt` | static | Generated from content |
+| `/llms.txt` | static (hourly) | Plain-text site map for language models, from public data only |
 | `/opengraph-image`, `/icon` | static | Generated site images |
 | `/api/contact` | POST | Contact form → Resend email |
 | `/api/cv/request-access` | POST | Issues a signed CV access grant |
@@ -46,7 +47,9 @@ Project slugs today: `rpoms`, `rpoms-print-engine`, `erth`, `researchforge`,
 entries and the homepage card.
 
 Old blog URLs permanently redirect (`next.config.ts` `permanentRedirects`). **Never
-delete a redirect**; indexed links depend on them.
+delete a redirect**; indexed links depend on them. Convenience aliases for
+guessed URLs (`/about`, `/resume`, `/rss.xml`, …) are `aliasRedirects`, deliberately
+temporary (307) so a real page can replace one later.
 
 ## 3. Homepage structure (in order, `src/app/page.tsx`)
 
