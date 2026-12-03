@@ -30,7 +30,7 @@ export const post: BlogPost = {
     {
       heading: "Standing in for the platform with LiquidJS",
       body: [
-        "[LiquidJS](https://liquidjs.com) is a JavaScript implementation of Liquid. It handles the standard language, and it lets you register your own tags and filters, which is exactly what a platform dialect needs. The server is Express plus one LiquidJS engine pointed at the exported theme's folders:",
+        "[LiquidJS](https://liquidjs.com) is a JavaScript implementation of Liquid. It handles the standard language and accepts custom tags and filters, which is what a platform dialect needs. The server is Express plus one LiquidJS engine pointed at the exported theme's folders:",
         {
           type: "code",
           lang: "js",
