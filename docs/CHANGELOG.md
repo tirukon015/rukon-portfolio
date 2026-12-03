@@ -3,6 +3,35 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-03 (internal linking, llms.txt, URL aliases, dependency fix)
+
+### Fixed
+- Keep reading showed only the first three `relatedPosts`, so the fourth and
+  fifth curated links of 89 articles never appeared. Every curated link is now
+  shown (up to 5); same-category posts only fill the list to three.
+- `/about`, `/contact`, `/resume`, `/projects` and `/rss.xml` answered 404.
+  They (and `/cv.pdf`, `/articles`, `/rss`, `/blog/feed`) now redirect (307)
+  to the section, page or feed a visitor was looking for.
+- Six orphan articles (no other article linked to them) now have inbound
+  links from topically related articles.
+
+### Added
+- `/llms.txt`: the site described for language models and answer engines,
+  generated from the same public projections as the sitemap (no hidden
+  project, no confidential name), and verified by `check:site`.
+- Two Router Retest & Distribution articles (the project had one): the
+  postgres.js pipelining hang behind Supabase's transaction pooler, and
+  counting work once with quantity hand-over and per-serial receipts.
+  Library: 180 articles.
+- `audit:articles` fails on orphan articles and notes curated lists longer
+  than the page shows; `check:site` checks llms.txt and the aliases.
+
+### Security / maintenance
+- `cross-spawn` 7.0.6 → 7.1.2 (critical advisory, dev dependency via ESLint);
+  `npm audit` clean.
+- Removed five unused create-next-app SVGs from `public/`; lint warnings in
+  the check scripts fixed (0 warnings).
+
 ## 2026-11-27 (logos restored, articles, SEO/GEO/AEO)
 
 ### Restored
