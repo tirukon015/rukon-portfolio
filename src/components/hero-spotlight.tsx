@@ -272,13 +272,31 @@ export function HeroSpotlight() {
       </div>
 
       <div ref={layerRef} aria-hidden="true" className="hero-portrait absolute inset-0">
+        {/*
+          One portrait per theme, same pixel dimensions, both absolutely
+          filling this layer, so the swap is a `display` change in CSS
+          (`.theme-dark-only` / `.theme-light-only`): instant, first-paint
+          safe, and with nothing to reflow. The dark one keeps its own dark
+          backdrop and is blended into the page; the light one is a
+          transparent cutout that sits straight on the light background.
+          Both load eagerly so the other theme's image is already there when
+          the toggle is pressed.
+        */}
         <Image
           src="/images/hero-developer.png"
           alt=""
           fill
           priority
           sizes="(min-width: 1024px) 50vw, 100vw"
-          className="object-contain object-center"
+          className="theme-dark-only object-contain object-center"
+        />
+        <Image
+          src="/images/hero-developer-light.webp"
+          alt=""
+          fill
+          loading="eager"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="theme-light-only object-contain object-center"
         />
       </div>
     </div>
