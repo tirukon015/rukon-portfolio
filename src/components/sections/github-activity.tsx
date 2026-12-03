@@ -4,6 +4,7 @@ import { GithubIcon } from "@/components/icons";
 import { HeatmapTooltip } from "@/components/heatmap-tooltip";
 import { site } from "@/content/site";
 import { getContributionCalendar, type ContributionDay } from "@/lib/github/contributions";
+import { getGithubStats, type GithubStats } from "@/lib/github/stats";
 import { cn } from "@/lib/utils";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -49,6 +50,9 @@ function label(day: ContributionDay) {
  */
 export async function GithubActivity() {
   const calendar = await getContributionCalendar();
+  // The summary block needs the calendar for its day counts, and is left out
+  // entirely when its own query fails.
+  const stats = calendar ? await getGithubStats(calendar) : null;
 
   return (
     <section id="activity" aria-labelledby="activity-heading" className="border-b border-border py-16 sm:py-20 lg:py-24">
@@ -86,10 +90,126 @@ export async function GithubActivity() {
             </div>
 
             {calendar ? <Calendar calendar={calendar} /> : <Unavailable />}
+            {calendar && stats ? <Stats stats={stats} login={calendar.login} /> : null}
           </div>
         </Reveal>
       </Container>
     </section>
+  );
+}
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+
+function StatCard({
+  label,
+  value,
+  sub,
+  outline = false,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  outline?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-lg border px-4 py-3",
+        // The previous-year figure is outlined rather than filled, so it reads
+        // as a different period from the last-12-months cards beside it.
+        outline ? "border-border-strong bg-transparent" : "border-border bg-bg-elevated-2"
+      )}
+    >
+      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{label}</p>
+      <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight text-text">{value}</p>
+      <p className="mt-0.5 text-xs text-text-muted">{sub}</p>
+    </div>
+  );
+}
+
+/**
+ * Summary figures under the calendar: four cards, the language mix and the
+ * source line. Every number comes from GitHub (`lib/github/stats.ts`); there
+ * is no fallback value, so when the query fails this block is not rendered.
+ */
+function Stats({ stats, login }: { stats: GithubStats; login: string }) {
+  const updated = new Date(stats.updatedAt).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+  return (
+    <div className="space-y-6 border-t border-border px-5 py-5 sm:px-6 sm:py-6">
+      <p className="text-sm text-text-muted">
+        Most of my work is in private company repositories. Counts include private contributions; the code stays
+        private.
+      </p>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard label="Active days" value={fmt(stats.activeDays)} sub="last 12 months" />
+        <StatCard
+          label="Longest streak"
+          value={`${fmt(stats.longestStreak)} ${stats.longestStreak === 1 ? "day" : "days"}`}
+          sub="last 12 months"
+        />
+        <StatCard label="Languages" value={fmt(stats.languageCount)} sub="across all repos" />
+        <StatCard
+          label="Last year"
+          value={fmt(stats.lastYear.commits)}
+          sub={`commits in ${stats.lastYear.year}`}
+          outline
+        />
+      </div>
+
+      {stats.languages.length > 0 ? (
+        <div>
+          <p className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">Languages used</p>
+          <div
+            role="img"
+            aria-label={`Languages by share of code: ${stats.languages
+              .map((l) => `${l.name} ${l.percent}%`)
+              .join(", ")}.`}
+            className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-bg-elevated-2"
+          >
+            {stats.languages.map((l) => (
+              <span
+                key={l.name}
+                className="block h-full"
+                // Width from the unrounded share would be marginally truer, but
+                // the legend shows rounded figures and the two should agree.
+                style={{ flexGrow: Math.max(l.percent, 0.5), flexBasis: 0, background: l.color ?? "var(--color-text-faint)" }}
+              />
+            ))}
+          </div>
+          <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-text-muted" aria-hidden="true">
+            {stats.languages.map((l) => (
+              <li key={l.name} className="inline-flex items-center gap-1.5">
+                <span
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{ background: l.color ?? "var(--color-text-faint)" }}
+                />
+                {l.name} <span className="tabular-nums text-text-faint">{l.percent}%</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <p className="font-mono text-[11px] text-text-faint">
+        Live from{" "}
+        <a
+          href={`https://github.com/${login}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="transition-colors hover:text-text"
+        >
+          github.com/{login}
+        </a>{" "}
+        · updated {updated}
+      </p>
+    </div>
   );
 }
 

@@ -16,6 +16,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | `/blog/category/[slug]` | `app/blog/category/[slug]/page.tsx` | `PostList` |
 | `/blog/[slug]` | `app/blog/[slug]/page.tsx` | `PostBody`, related links, Keep reading (`getRelatedPosts`: all curated `relatedPosts` up to 5, filled to 3), `opengraph-image.tsx` |
 | `/llms.txt` | `app/llms.txt/route.ts` | plain text from `projects`, `sortedPosts()`, `site`, `about` |
+| `/llms-full.txt`, `/index.md` | `app/llms-full.txt/route.ts`, `app/index.md/route.ts` | long-form text and homepage-as-Markdown from `lib/site-markdown.ts` (public projections only) |
 | `/cv` | `app/cv/page.tsx` | `Breadcrumbs`, `CVAccess` (client) |
 
 ## Layout
@@ -23,7 +24,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | Component | File | Notes |
 | --- | --- | --- |
 | Header (client) | `components/layout/header.tsx` | nav from `content/site.ts` `nav`; active section via `lib/use-active-section.ts`; mobile menu below `md`; `ThemeToggle` |
-| Footer | `components/layout/footer.tsx` | links from `site.links`, `footerLinks` |
+| Footer | `components/layout/footer.tsx` | "Ask your AI" band (`lib/ask-ai.ts`, `CopyPromptButton`), Projects column from `footer.projectSlugs` resolved against public `projects`, Pages from `nav`, AI and social links from `footer` in `content/site.ts` |
 
 ## Homepage sections (`components/sections/`)
 
@@ -31,7 +32,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | --- | --- | --- | --- |
 | `hero.tsx` | `#hero` | `site.headline`, `statement`, `now`, `cvHref` | uses `CursorGrid`, `HeroSpotlight` |
 | `featured-work.tsx` | `#work` | `getProjectsByTier()`, `upcomingWork` | internal `Flagship`, `FlagshipVisual`, `Featured`, `SecondaryList`; shows `ProjectMark`, `facts`, `status` (`previewFigure` is not used on the homepage) |
-| `github-activity.tsx` | n/a | `lib/github/contributions.ts` | server fetch; `HeatmapTooltip` (client) |
+| `github-activity.tsx` | n/a | `lib/github/contributions.ts`, `lib/github/stats.ts` | server fetch; `HeatmapTooltip` (client); stats block (4 cards, language bar) renders only when its query succeeds |
 | `capabilities.tsx` | `#capabilities` | `content/skills.ts` `capabilities`, `stack` | evidence links resolve through `getProject()` |
 | `experience.tsx` | n/a | `content/experience.ts` | |
 | `about.tsx` | `#about` | `content/about.ts` | |
@@ -75,7 +76,8 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 
 | Component | File | Notes |
 | --- | --- | --- |
-| `HeroSpotlight` (client) | `components/hero-spotlight.tsx` | portrait reveal; tunables at top (`RESTING_STRENGTH`, radii, opacity) |
+| `HeroSpotlight` (client) | `components/hero-spotlight.tsx` | portrait reveal; tunables at top (`PROXIMITY_RANGE`, `REST_RADIUS`, `SPOT_RADIUS`, `TAP_RADIUS`, `RESTING_STRENGTH`, opacity) |
+| `CopyPromptButton` (client) | `components/copy-prompt-button.tsx` | copies the footer's AI prompt; the footer's only client piece |
 | `CursorGrid` (client) | `components/cursor-grid.tsx` | hero background grid glow |
 | `HeatmapTooltip` (client) | `components/heatmap-tooltip.tsx` | contribution tooltip |
 | `ThemeProvider`, `ThemeToggle` (client) | `components/theme-*.tsx` | `next-themes`, `attribute="data-theme"`, default system |
@@ -88,7 +90,11 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | --- | --- |
 | `seo.ts` | `BASE_URL`, `absoluteUrl`, schema builders, `openGraphFor`, `twitterFor`, `OG_IMAGE` |
 | `cv-access/*` | CV grant, gated contact and document, access-request service |
+| `github/graphql.ts` | the one GitHub GraphQL client: token, timeout, soft failure (server-only) |
 | `github/contributions.ts` | contribution calendar fetch (GraphQL, revalidate 1 h) |
+| `github/stats.ts` | last year's commits and language mix (GraphQL, revalidate 24 h); active days and streak from the calendar |
+| `ask-ai.ts` | the footer's AI prompt and provider URLs |
+| `site-markdown.ts` | builders for `/llms-full.txt` and `/index.md` (server-only) |
 | `use-active-section.ts`, `use-media-query.ts`, `use-mounted.ts` | client hooks |
 | `reading-time.ts`, `utils.ts` (`cn`) | helpers |
 
