@@ -30,6 +30,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // The access page is indexable. The document behind it is not, and the
     // route that serves it sets its own noindex header.
     { url: `${BASE_URL}/cv`, lastModified: latest, changeFrequency: "yearly", priority: 0.4 },
+    // Plain-text views of the site for language models (see lib/site-markdown.ts).
+    { url: `${BASE_URL}/llms-full.txt`, lastModified: latest, changeFrequency: "weekly", priority: 0.3 },
+    { url: `${BASE_URL}/index.md`, lastModified: latest, changeFrequency: "weekly", priority: 0.3 },
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((p) => ({

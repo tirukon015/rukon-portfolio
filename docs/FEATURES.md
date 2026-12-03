@@ -22,9 +22,10 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | --- | --- | --- |
 | Hero: statement, CTA, Resume link, verifiable "now" facts | Live | `sections/hero.tsx`, `content/site.ts` |
 | Hero cursor grid | Live | `cursor-grid.tsx` |
-| Hero portrait spotlight (soft resting glimpse, reveal near the pointer, tap toggle on touch) | Live | `hero-spotlight.tsx` |
+| Hero portrait spotlight (soft resting glimpse, a focused spot once the pointer is within 72 px of the portrait, tap toggle on touch) | Live | `hero-spotlight.tsx` |
 | Tiered Selected Work: flagship with facts, workflow and ecosystem (no screenshot since 2026-10-01); featured blocks always show the project mark (screenshot stays on the project page and `/work`); "Other work" rows | Live | `sections/featured-work.tsx` |
 | Live GitHub contribution heatmap with tooltip | Live (needs `GITHUB_TOKEN`) | `sections/github-activity.tsx` |
+| GitHub stats under the heatmap: active days, longest streak, language count, previous-year commits, language bar (top 5 + Other). Hidden when the query fails; private-repo languages need the token's `repo` scope | Live (needs `GITHUB_TOKEN`) | `sections/github-activity.tsx`, `lib/github/stats.ts` |
 | "What I Build": five capabilities, each with project evidence links | Live | `sections/capabilities.tsx`, `content/skills.ts` |
 | Experience, About, Latest writing (3 newest) | Live | `sections/*` |
 | Contact form → email | Live (needs `RESEND_API_KEY`) | `sections/contact.tsx`, `api/contact` |
@@ -52,6 +53,8 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Related projects ↔ articles | Live | `relatedProjects` in posts |
 | RSS feed | Live | `app/feed.xml/route.ts` |
 | `/llms.txt`: plain-text site map for language models and answer engines (profile, every public project with role, period and stack, topics, all articles), built from the same public projections as the sitemap and checked by `check:site` | Live | `app/llms.txt/route.ts` |
+| `/llms-full.txt` (every public project in full, every article listed) and `/index.md` (the homepage as Markdown), both in the sitemap | Live | `lib/site-markdown.ts`, `app/llms-full.txt/route.ts`, `app/index.md/route.ts` |
+| Footer: "Ask your AI about me" links (ChatGPT, Claude, Gemini, Perplexity, Grok, Copilot, Le Chat) with a prefilled question, copy-prompt button, Projects / Pages / For AI tools columns | Live | `layout/footer.tsx`, `lib/ask-ai.ts` |
 | Keep reading: every hand-picked `relatedPosts` entry is shown (up to 5), filled to 3 with same-category posts | Live | `getRelatedPosts()` in `content/posts/index.ts` |
 | Convenience aliases (307): `/about`, `/contact` → homepage sections; `/resume`, `/cv.pdf` → `/cv`; `/projects` → `/work`; `/articles` → `/blog`; `/rss`, `/rss.xml`, `/blog/feed` → `/feed.xml` | Live | `aliasRedirects` in `next.config.ts` |
 | Permanent redirects for retired categories and merged article | Live | `next.config.ts` |

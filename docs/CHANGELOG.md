@@ -3,6 +3,28 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-03 (GitHub stats, footer, AI text views, hero reveal)
+
+### Added
+- GitHub stats under the contribution calendar: active days, longest streak,
+  language count, previous-year commits (the year is computed, so it rolls
+  over on 1 January), and a language bar (top 5 + Other, GitHub's colours).
+  Fetched server-side, cached 24 h, omitted entirely if the query fails.
+  Active days and streak are counted from the calendar already on the page.
+- New footer: "Ask your AI about me" links with a prefilled question and a
+  copy-prompt button, Projects / Pages / For AI tools columns, text links and
+  copyright in the bottom bar.
+- `/llms-full.txt` and `/index.md`, generated from the public projections and
+  listed in the sitemap. `check:site` accepts plain-text sitemap entries.
+
+### Changed
+- `lib/github/graphql.ts` is now the only module that reads `GITHUB_TOKEN`;
+  the calendar and the stats both use it.
+- Hero portrait: the "move the cursor / tap to reveal" line is gone, and the
+  reveal only reacts within 72 px of the portrait (was anywhere in the hero,
+  climbing over 380 px), as a smaller spot (radius 0.24 of the box diagonal,
+  was up to 0.78). Tap on touch still toggles a full reveal.
+
 ## 2026-12-03 (internal linking, llms.txt, URL aliases, dependency fix)
 
 ### Fixed
