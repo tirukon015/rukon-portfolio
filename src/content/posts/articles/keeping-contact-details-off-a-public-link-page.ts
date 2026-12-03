@@ -17,6 +17,7 @@ export const post: BlogPost = {
     "gating-a-cv-download-behind-a-server-signed-grant",
     "cookieless-first-party-analytics-with-a-daily-salted-ip-hash",
     "sharing-one-supabase-project-between-two-apps",
+    "redacting-confidential-text-from-screenshots-with-ocr",
   ],
   sections: [
     {

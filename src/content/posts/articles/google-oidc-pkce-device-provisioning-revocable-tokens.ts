@@ -17,6 +17,7 @@ export const post: BlogPost = {
     "local-first-sync-conflict-policy-offline-pwa",
     "self-hosting-node-postgresql-nginx-systemd-ubuntu",
     "security-headers-for-a-web-bluetooth-pwa",
+    "google-sign-in-server-side-pkce-per-service-grants-read-every-request",
   ],
   sections: [
     {

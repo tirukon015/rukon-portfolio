@@ -27,7 +27,7 @@ src/
     blog/                 /blog, /blog/[slug] (+ opengraph-image), /blog/category/[slug]
     cv/                   /cv request-access gate
     api/                  contact, cv/request-access, cv/contact, cv/document
-    feed.xml/ sitemap.ts robots.ts opengraph-image.tsx icon.svg apple-icon.png not-found.tsx globals.css
+    feed.xml/ llms.txt/ sitemap.ts robots.ts opengraph-image.tsx icon.svg apple-icon.png not-found.tsx globals.css
   components/
     layout/               header, footer
     sections/             homepage and page sections
@@ -64,7 +64,7 @@ docs/                     this documentation
 ```
 src/content/*.ts  ──►  page / section components  ──►  HTML at build time
    projects.ts         (typed props)                    + metadata + JSON-LD
-   posts/…             sitemap.ts, feed.xml, robots.ts read the same modules
+   posts/…             sitemap.ts, feed.xml, llms.txt, robots.ts read the same modules
 ```
 
 - **projects.ts** is the single source for project cards, `/work`, both project

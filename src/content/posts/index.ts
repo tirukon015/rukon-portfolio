@@ -202,6 +202,8 @@ import { post as redactingConfidentialTextFromScreenshotsPost } from "./articles
 import { post as replacingDashboardPollingWithSsePost } from "./articles/replacing-dashboard-polling-with-server-sent-events";
 import { post as testingAPortfolioLikeAProductionAppPost } from "./articles/testing-a-portfolio-like-a-production-application";
 import { post as listingPageTo20msPost } from "./articles/a-listing-page-from-2-5-seconds-to-20-ms-without-a-cache-layer";
+import { post as postgresJsPipeliningHangPost } from "./articles/postgres-js-pipelining-supabase-transaction-pooler-hang";
+import { post as countingWorkOncePost } from "./articles/counting-work-once-quantity-hand-over-and-per-serial-receipts";
 
 /**
  * Every article, including those scheduled for a later publication date.
@@ -387,6 +389,8 @@ export const allPosts: BlogPost[] = [
   replacingDashboardPollingWithSsePost,
   testingAPortfolioLikeAProductionAppPost,
   listingPageTo20msPost,
+  postgresJsPipeliningHangPost,
+  countingWorkOncePost,
 ];
 
 export const categories: PostCategory[] = [
@@ -462,18 +466,25 @@ export function usedCategories(): PostCategory[] {
  * better than a category match. Same-category posts fill any remaining slots,
  * which is what keeps this useful as the library grows past the point where
  * "same category" means anything on its own.
+ *
+ * Every hand-picked post is shown, up to `max`; `min` is only the number the
+ * list is filled to. (It used to be cut at three, which silently dropped the
+ * fourth and fifth curated links of most articles.)
  */
-export function getRelatedPosts(post: BlogPost, limit = 3, isAuthorized = false) {
+export const RELATED_POSTS_MAX = 5;
+
+export function getRelatedPosts(post: BlogPost, min = 3, isAuthorized = false, max = RELATED_POSTS_MAX) {
   const picked = (post.relatedPosts ?? [])
     .map((slug) => getPost(slug, isAuthorized))
-    .filter((p): p is BlogPost => Boolean(p) && p!.slug !== post.slug);
+    .filter((p): p is BlogPost => Boolean(p) && p!.slug !== post.slug)
+    .slice(0, max);
 
   const seen = new Set(picked.map((p) => p.slug));
   const sameCategory = sortedPosts(isAuthorized).filter(
     (p) => p.slug !== post.slug && p.category === post.category && !seen.has(p.slug)
   );
 
-  return [...picked, ...sameCategory].slice(0, limit);
+  return [...picked, ...sameCategory.slice(0, Math.max(0, min - picked.length))];
 }
 
 /**

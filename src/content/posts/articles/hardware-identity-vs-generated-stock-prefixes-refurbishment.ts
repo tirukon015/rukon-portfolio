@@ -16,6 +16,7 @@ export const post: BlogPost = {
     "common-problems-manual-production-tracking",
     "from-manual-workflow-to-digital-workflow",
     "adding-label-printing-to-a-nextjs-app-through-a-relay-page",
+    "installing-drivers-from-official-sources-only-allow-lists-hashes-authenticode",
   ],
   sections: [
     {

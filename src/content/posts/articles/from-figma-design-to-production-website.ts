@@ -11,7 +11,7 @@ export const post: BlogPost = {
     contentType: "Technical Guide",
     searchIntent: "informational",
     relatedProjects: ["erth"],
-    relatedPosts: ["translating-figma-components-into-reusable-code", "designing-for-desktop-and-mobile-before-development"],
+    relatedPosts: ["translating-figma-components-into-reusable-code", "designing-for-desktop-and-mobile-before-development", "designing-a-website-in-figma-before-development"],
     updated: "2026-10-01",
     sections: [
       {

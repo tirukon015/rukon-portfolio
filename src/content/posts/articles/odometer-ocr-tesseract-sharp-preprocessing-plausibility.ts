@@ -17,6 +17,7 @@ export const post: BlogPost = {
     "apple-foundation-models-structured-receipt-extraction",
     "photo-quality-gate-blur-glare-exposure-before-a-vision-model",
     "malaysian-payment-screenshot-parser-false-positives",
+    "offline-receipt-ocr-on-android-with-ml-kit",
   ],
   sections: [
     {

@@ -281,7 +281,6 @@ for (const u of representative) {
     await page.goto(u, { waitUntil: "load" });
     await page.addScriptTag({ content: AXE });
     const res = await page.evaluate(async () => {
-      // eslint-disable-next-line no-undef
       const r = await axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] }, resultTypes: ["violations"] });
       return r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(" ") }));
     });

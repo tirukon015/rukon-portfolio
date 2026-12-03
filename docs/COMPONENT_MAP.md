@@ -14,7 +14,8 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | `/work/[slug]/case-study` | `app/work/[slug]/case-study/page.tsx` | page-local: header meta, workflow strip, ecosystem band, sections with figures and notes, status table, tech groups, limitations, roadmap, links, notice |
 | `/blog` | `app/blog/page.tsx` | `BlogIndex` |
 | `/blog/category/[slug]` | `app/blog/category/[slug]/page.tsx` | `PostList` |
-| `/blog/[slug]` | `app/blog/[slug]/page.tsx` | `PostBody`, related links, `opengraph-image.tsx` |
+| `/blog/[slug]` | `app/blog/[slug]/page.tsx` | `PostBody`, related links, Keep reading (`getRelatedPosts`: all curated `relatedPosts` up to 5, filled to 3), `opengraph-image.tsx` |
+| `/llms.txt` | `app/llms.txt/route.ts` | plain text from `projects`, `sortedPosts()`, `site`, `about` |
 | `/cv` | `app/cv/page.tsx` | `Breadcrumbs`, `CVAccess` (client) |
 
 ## Layout
