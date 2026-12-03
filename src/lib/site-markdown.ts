@@ -1,5 +1,5 @@
 import "server-only";
-import { projects, getProjectsByTier, type Project } from "@/content/projects";
+import { projects, experiments, getProjectsByTier, type Project } from "@/content/projects";
 import { postExcerpt, sortedPosts } from "@/content/posts";
 import { about } from "@/content/about";
 import { capabilities } from "@/content/skills";
@@ -109,6 +109,11 @@ export function llmsFullText(): string {
 
   lines.push("# Projects", "");
   for (const p of projects) lines.push(...projectFull(p));
+  if (experiments.length > 0) {
+    lines.push("## Experiments and personal tools", "", "Smaller things built for my own use. Not production systems.", "");
+    for (const e of experiments) lines.push(`- **${e.name}**${e.meta ? ` (${e.meta})` : ""}: ${e.summary ?? ""}`);
+    lines.push("");
+  }
 
   lines.push(`# Articles (${posts.length})`, "");
   for (const p of posts) {

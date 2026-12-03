@@ -163,10 +163,13 @@ async function clickEachLink(startPath, selector, width, label) {
     const path = new URL(page.url()).pathname;
     const h1 = await page.locator("h1").first().textContent({ timeout: 5000 }).catch(() => null);
     const spa = await page.evaluate(() => window.__noReload === true);
-    const ok = path === href.split("#")[0] && !!h1;
+    // Machine-readable views (/llms.txt, /index.md, /feed.xml) are text or XML
+    // documents with no <h1>; arriving at the right path is the whole check.
+    const textDocument = /.(txt|md|xml)$/.test(href.split("#")[0]);
+    const ok = path === href.split("#")[0] && (textDocument || !!h1);
     report.interactions.push({ from: startPath, label, click: href, expected: href, actual: path, h1: h1?.trim().slice(0, 60), clientSide: spa, status: ok ? "PASS" : "FAIL" });
     if (!ok) fail(`${label} click ${href} from ${startPath}: landed on ${path}, h1 ${h1 ? "present" : "missing"}`);
-    if (ok && !spa) fail(`${label} click ${href} from ${startPath}: full document reload`);
+    if (ok && !spa && !textDocument) fail(`${label} click ${href} from ${startPath}: full document reload`);
     flush(`${label} click ${href}`, log);
   }
   await context.close();

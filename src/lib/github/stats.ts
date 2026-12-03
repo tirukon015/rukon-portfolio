@@ -10,8 +10,14 @@
  *   cached for 24 hours. "Last year" is the previous calendar year, worked out
  *   at render time, so it moves on by itself on 1 January.
  *
+ * The language mix counts every repository once. A repository's vote is
+ * split across its languages by their share of that repository's code, and
+ * the votes are added up. Summing raw bytes instead let a single repository
+ * with very large files (a static site's HTML, say) outweigh every other
+ * project put together, which described file sizes rather than the work.
+ *
  * Only aggregate numbers leave this module: a commit count, and language
- * names, GitHub's colours and shares by bytes. Repository names, URLs and
+ * names, GitHub's colours and shares of projects. Repository names, URLs and
  * visibility are never requested. Languages of private repositories are only
  * visible when the token has the `repo` scope (or fine-grained read access
  * to those repositories); without it the mix covers what the token can see.
@@ -37,7 +43,7 @@ export type LanguageShare = {
   name: string;
   /** GitHub's colour for the language, or `null` (the UI picks a neutral). */
   color: string | null;
-  /** Share of bytes across the repositories counted, 0–100, rounded. */
+  /** Share of the repositories counted (each one weighted equally), 0–100, rounded. */
   percent: number;
 };
 
@@ -106,7 +112,7 @@ export function activitySummary(calendar: ContributionCalendar) {
 }
 
 /**
- * Byte totals per language, to the top five plus "Other".
+ * Per-language weights (see `addRepository`), to the top five plus "Other".
  *
  * Percentages are rounded for display; a language that rounds to 0 is kept
  * (it still has a sliver in the bar). "Other" appears only if something is
@@ -125,6 +131,24 @@ export function languageShares(
   const shares = top.map((l) => ({ name: l.name, color: l.color, percent: Math.round(l.share) }));
   if (rest > 0) shares.push({ name: "Other", color: null, percent: Math.round(rest) });
   return shares;
+}
+
+/**
+ * Add one repository to the running totals as a single vote, split across
+ * its languages by their share of the repository's bytes. An empty
+ * repository adds nothing.
+ */
+export function addRepository(
+  totals: Map<string, { size: number; color: string | null }>,
+  languages: { size: number; node: { name: string; color: string | null } }[]
+) {
+  const bytes = languages.reduce((a, e) => a + e.size, 0);
+  if (bytes === 0) return;
+  for (const edge of languages) {
+    const current = totals.get(edge.node.name) ?? { size: 0, color: edge.node.color };
+    current.size += edge.size / bytes;
+    totals.set(edge.node.name, current);
+  }
 }
 
 /** The previous calendar year, in UTC. 2025 during 2026, 2026 from 1 Jan 2027. */
@@ -168,13 +192,7 @@ export async function getGithubStats(calendar: ContributionCalendar): Promise<Gi
       if (commits === null) return null;
     }
 
-    for (const repo of repositories.nodes) {
-      for (const edge of repo?.languages?.edges ?? []) {
-        const current = totals.get(edge.node.name) ?? { size: 0, color: edge.node.color };
-        current.size += edge.size;
-        totals.set(edge.node.name, current);
-      }
-    }
+    for (const repo of repositories.nodes) addRepository(totals, repo?.languages?.edges ?? []);
 
     if (!repositories.pageInfo.hasNextPage) break;
     after = repositories.pageInfo.endCursor;
