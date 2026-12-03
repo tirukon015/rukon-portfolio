@@ -2559,6 +2559,36 @@
       "status": "published",
       "evidence": "A",
       "note": "BBTech Laptop Inspection Tool: official catalogues, URL allow-list with redirect re-checks, Authenticode, no false success."
+    },
+    {
+      "id": "FSE-39",
+      "title": "Resumable Uploads in a Self-Hosted Drive: One Offset and a Compare-and-Set",
+      "slug": "resumable-chunked-uploads-offset-check-compare-and-set",
+      "contentType": "Case Study",
+      "priority": "P1",
+      "status": "published",
+      "evidence": "A",
+      "note": "Neks Cloud: 8 MB chunks under a 100 MB tunnel limit, server-owned offset, compare-and-set update, user row lock for quota, orphan-free completion."
+    },
+    {
+      "id": "FSE-40",
+      "title": "Seekable On-Demand Video Transcoding: A Fixed Segment Grid and a Restartable FFmpeg",
+      "slug": "seekable-on-demand-video-transcoding-fixed-segment-grid",
+      "contentType": "Case Study",
+      "priority": "P1",
+      "status": "published",
+      "evidence": "A",
+      "note": "Neks Cloud media player: synthetic VOD playlist, 6 s grid, restart at segment with forced keyframes and timestamp offset, SIGSTOP back-pressure, verified hardware encode."
+    },
+    {
+      "id": "UXD-16",
+      "title": "Previewing a Hosted Storefront's Liquid Theme Locally With LiquidJS",
+      "slug": "previewing-a-hosted-storefront-liquid-theme-locally-with-liquidjs",
+      "contentType": "Problem/Solution",
+      "priority": "P2",
+      "status": "published",
+      "evidence": "A",
+      "note": "Employer storefront footer (confidential, unnamed): Express + LiquidJS stand-in for the platform, stubbed tags and filters, homepage sections from the settings file, footer-only export."
     }
   ]
 }
