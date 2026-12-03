@@ -3,6 +3,18 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-03 (light-mode hero portrait)
+
+### Added
+- Light theme has its own hero portrait, `public/images/hero-developer-light.webp`:
+  the supplied photo with its painted-in checkerboard removed (a transparent
+  cutout, same 1448 x 1086 as the dark one). Dark keeps `hero-developer.png`.
+  The two are swapped in CSS with `.theme-dark-only` / `.theme-light-only`, so
+  the toggle is instant and nothing reflows; both load eagerly.
+- Light theme also has its own reveal falloff in `globals.css` (wider solid
+  core, full opacity), because a photo at partial opacity on a light page
+  looked washed out.
+
 ## 2026-12-03 (GitHub stats, footer, AI text views, hero reveal)
 
 ### Added
