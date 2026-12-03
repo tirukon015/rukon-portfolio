@@ -204,6 +204,9 @@ import { post as testingAPortfolioLikeAProductionAppPost } from "./articles/test
 import { post as listingPageTo20msPost } from "./articles/a-listing-page-from-2-5-seconds-to-20-ms-without-a-cache-layer";
 import { post as postgresJsPipeliningHangPost } from "./articles/postgres-js-pipelining-supabase-transaction-pooler-hang";
 import { post as countingWorkOncePost } from "./articles/counting-work-once-quantity-hand-over-and-per-serial-receipts";
+import { post as resumableChunkedUploadsPost } from "./articles/resumable-chunked-uploads-offset-check-compare-and-set";
+import { post as seekableTranscodingPost } from "./articles/seekable-on-demand-video-transcoding-fixed-segment-grid";
+import { post as liquidThemePreviewPost } from "./articles/previewing-a-hosted-storefront-liquid-theme-locally-with-liquidjs";
 
 /**
  * Every article, including those scheduled for a later publication date.
@@ -391,6 +394,9 @@ export const allPosts: BlogPost[] = [
   listingPageTo20msPost,
   postgresJsPipeliningHangPost,
   countingWorkOncePost,
+  resumableChunkedUploadsPost,
+  seekableTranscodingPost,
+  liquidThemePreviewPost,
 ];
 
 export const categories: PostCategory[] = [

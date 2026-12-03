@@ -831,7 +831,7 @@ export const allProjects: Project[] = [
     fullName: "Offline-first label printing workstation for the RPOMS refurbishment line",
     tagline: "Scan a router, and the right label prints: a browser app that drives a Bluetooth thermal printer with no server in the loop.",
     summary:
-      "A TypeScript and React Progressive Web App that turns any PC with Chrome and Bluetooth into a label station for a NIIMBOT B1 Pro. A USB scanner reads a router serial, a prefix-and-length rule names the model, a fixed 50 by 30 mm template is rendered to the printer's raster and printed over one persistent Web Bluetooth session. The print path never touches the network, the app boots offline from cache and IndexedDB, and a Node.js and PostgreSQL backend adds Google sign-in, device provisioning and sync. Deployed on a self-hosted Ubuntu server behind nginx, with a second module that prints QR device labels for BBTech's inventory system, ITMS, and a link through which RPOMS sends router labels to the running engine tab. My own independent project: 320 app tests and 42 backend tests.",
+      "A TypeScript and React Progressive Web App that turns any PC with Chrome and Bluetooth into a label station for a NIIMBOT B1 Pro. A USB scanner reads a router serial, a prefix-and-length rule names the model, a fixed 50 by 30 mm template is rendered to the printer's raster and printed over one persistent Web Bluetooth session. The print path never touches the network, the app boots offline from cache and IndexedDB, and a Node.js and PostgreSQL backend adds Google sign-in, device provisioning and sync. Deployed on a self-hosted Ubuntu server behind nginx, with a second module that prints QR device labels for BBTech's inventory system, ITMS, and a link through which RPOMS sends router labels to the running engine tab. My own independent project: 430 app tests passing in CI on 29 November 2026, and 39 backend tests in the last CI run that executed them, on 10 November 2026.",
     category: "Systems / ERP / WMS",
     categorySlug: "systems",
     categories: ["Systems / ERP / WMS", "Web Apps / Software"],
@@ -848,7 +848,7 @@ export const allProjects: Project[] = [
         "Canvas-first template editor with automated raster hash freezing to guarantee physical label alignment",
         "Deployed and running on a self-hosted Ubuntu server (nginx, systemd, PostgreSQL) with Google sign-in, role-gated admin pages, sign-in rate limiting and an audit log",
         "A relay page lets another web application send a label to the open, connected workstation, which is how BBTech's ITMS prints device labels",
-        "Rigorous verification: 218 app tests and 26 backend tests, a simulated printer, headless Chrome checks and PostgreSQL store tests in CI",
+        "Verification: 430 app tests passing in CI on 29 November 2026 and 39 backend tests in the last CI run that executed them (10 November), with a simulated printer, headless Chrome checks and PostgreSQL store tests",
       ],
       technologies: ["TypeScript", "React 19", "Web Bluetooth", "Canvas 2D", "IndexedDB", "Vite 8", "Workbox", "Vitest"],
     },
@@ -928,6 +928,7 @@ export const allProjects: Project[] = [
       "Boots and renders from cache with the network unplugged, proven by an automated headless-Chrome test that cuts the connection and reloads",
       "Google is the identity provider, RPOMS the authority: users start pending, administrators activate them, workstations are provisioned with revocable hashed device tokens",
       "RPOMS link: an RPOMS page opens one named engine tab, which answers label requests itself over a first-party BroadcastChannel from allow-listed RPOMS origins; a lost answer is reported as unknown, never as printed",
+      "Category-based template routing: an RPOMS print request can carry a category that an administrator has mapped to a label template; with no category, or none usable, the label prints with the default template choice (added 27 to 29 November 2026)",
       "Releases are gated: migrations are a separate approved step, deploys run typecheck, tests and builds before the service restarts, restores never drop the live database, and the health endpoint reports the deployed commit",
     ],
     workflow: [
@@ -942,7 +943,7 @@ export const allProjects: Project[] = [
         heading: "Overview",
         body: [
           "On the refurbishment line that RPOMS runs, every processed router gets a sticker with its model name and its serial number as a barcode, and every packed box gets one with its number as a QR code. The printer is a NIIMBOT B1 Pro, a small Bluetooth thermal printer for 50 by 30 mm labels. The Print Engine is the workstation that produces those labels: a Progressive Web App that runs in Chrome or Edge, talks to the printer over Web Bluetooth, and keeps working when the internet does not.",
-          "It is built standalone, with an explicit boundary for RPOMS to supply data later, so the printer protocol, the label rendering and the queue could be tested and validated without touching a system in daily use.",
+          "It was built standalone first, with an explicit boundary for RPOMS, so the printer protocol, the label rendering and the queue could be tested and validated without touching a system in daily use. RPOMS has sent router labels across that boundary since 19 October 2026.",
         ],
         figures: [
           {
@@ -1030,6 +1031,7 @@ export const allProjects: Project[] = [
         body: [
           "For a fleet of stations, an optional backend on the company's own Ubuntu server provides Google sign-in, RPOMS authorisation, device provisioning and synchronisation. Google is the identity provider; RPOMS decides who may print. A new user starts pending unless allow-listed, an administrator activates them, and the first active login silently provisions the workstation with a device identity and a revocable, hashed token. The local session then keeps the station usable offline for thirty days after its last online check.",
           "Sync is local-first and runs on its own timer, never on the print path: local writes happen first, the engine pushes print history and edits, then pulls configuration when the server has a newer version. The conflict policy is written down: templates last-writer-wins by timestamp with the losing local edit kept beside the winner, rules server-wins with a local backup, settings never synced. Without a backend URL the app runs standalone, which is how the hardware work is done.",
+          "Sync was hardened after the 19 October build, on 27 and 28 November 2026. An event the server refuses five times is parked: kept with its reason, no longer sent, and no longer holding back newer events. Network failures never count towards that. A workstation left holding sync data it can never send now offers one confirmed in-app action that discards the unsent sync data and resyncs from the server, leaving the session, device identity, print history and settings alone.",
         ],
         note:
           "The backend was built and tested against a fake identity provider and an in-memory store, then deployed: it now runs on a self-hosted Ubuntu server behind nginx and systemd, with a PostgreSQL store and Google sign-in configured, and its health endpoint reports both. The PostgreSQL store tests also run in CI against a real Postgres 16. A complete production sign-in, activation and provisioning round trip has not yet been recorded.",
@@ -1038,10 +1040,11 @@ export const allProjects: Project[] = [
         heading: "Device labels and a print relay for other applications",
         body: [
           "A second module came from a different problem. Label printing had become an issue for ITMS, BBTech's inventory management system, and my manager asked me to solve it. The module prints a QR code of each device's barcode SKU with its group SKU and logo. It has its own dashboard, quick and direct print pages, job history, printers, templates and settings, and access to each module is approved per user by a super admin and enforced on the server.",
+          "A third operation was added on 27 and 28 November 2026, for super administrators only: a standalone label designer for 50 by 30 mm labels, with its own templates, print runs and history. It is local only. Its data stays on the workstation and is never synchronised, so it has no server API.",
           "Other web applications print through a relay page rather than talking to the printer. The calling site opens the relay with the label data, the relay hands the job over a same-origin BroadcastChannel to the Print Engine tab that already holds the Bluetooth connection, and a Web Lock makes sure exactly one open tab answers. The relay waits for the printer's actual result and reports it back, and it refuses outright when no printer is connected or the queue is paused, rather than reporting a queued job as printed.",
-          "I am also building the other side of that integration in ITMS, a Next.js and Supabase application developed by another BBTech developer, which I support and maintain: a small print service that validates the SKUs and opens the relay, and print buttons on the new-device form, the device details and the device drawer. The Print Engine itself, including this module, is my own independent development.",
+          "I also built the other side of that integration in ITMS, a Next.js and Supabase application developed by another BBTech developer, which I support and maintain: a small print service that validates the SKUs and opens the relay, and print buttons on the new-device form, the device details and the device drawer. The Print Engine itself, including this module, is my own independent development.",
         ],
-        note: "The ITMS changes are on a branch and have not been merged or deployed in ITMS yet.",
+        note: "The ITMS changes were merged into ITMS and deployed on 4 October 2026.",
       },
       {
         heading: "Things that went wrong, and what they taught",
@@ -1056,7 +1059,7 @@ export const allProjects: Project[] = [
       {
         heading: "Testing and verification",
         body: [
-          "218 app tests and 26 backend tests run without a printer: a simulated B1 Pro speaks the documented protocol, so framing, identification, the print sequence, error codes, disconnect recovery, the queue, both workflows, storage, offline readiness, auth, sync and the backend are all exercised in Node. The template freeze test and the no-network guard run with them, a GitHub Actions workflow fails if the freeze baseline changes, and the PostgreSQL store tests run against a Postgres 16 service in CI.",
+          "430 app tests and 39 backend tests run without a printer: a simulated B1 Pro speaks the documented protocol, so framing, identification, the print sequence, error codes, disconnect recovery, the queue, both workflows, storage, offline readiness, auth, sync and the backend are all exercised in Node. The template freeze test and the no-network guard run with them, a GitHub Actions workflow fails if the freeze baseline changes, and the PostgreSQL store tests run against a Postgres 16 service in CI. The app figure is from the CI run of 29 November 2026; the backend figure is from 10 November, the last CI run that executed the backend tests.",
           "Two headless-Chrome scripts check what unit tests cannot: the offline boot, and the editor's behaviour at desktop, tablet and phone widths. A benchmark tool runs the pipeline at the pre-build baseline and at the current tree and fails on regressions.",
           "On the real printer, the B1 Pro connected, identified itself as model 4097 with a 576-dot head, and printed a router label with every acknowledgement in a session on 24 September 2026. The multi-label, scanner and offline runs on hardware are the next validation step, and the app records the timings for them itself.",
         ],
@@ -1118,7 +1121,7 @@ export const allProjects: Project[] = [
         label: "Release 1.0.1: multi-origin RPOMS link",
         state: "implemented",
         detail:
-          "Released 9 November 2026 and served at print.rukon.dev (the live app bundle reports 1.0.1): several trusted RPOMS origins, RPOMS's Printing page answered from the Print Engine tab it opened, and a production engine that refuses requests from local pages.",
+          "Released 9 November 2026 and served at print.rukon.dev (the live app bundle reports 1.0.1): several trusted RPOMS origins, RPOMS's Printing page answered from the Print Engine tab it opened, and a production engine that refuses requests from local pages. The late-November work (category-based template routing, the standalone label designer and the sync hardening) sits on master after the 1.0.1 tag.",
       },
       {
         label: "Dashboard, gated deploys, approved migrations",
@@ -1135,6 +1138,7 @@ export const allProjects: Project[] = [
     ],
     limitations: [
       "Web Bluetooth means Chrome or Edge on desktop or Android; no Firefox and no iPhone.",
+      "As of 29 November 2026 the CI run on master is failing: the dependency audit and the backend typecheck steps fail, so the backend tests after the typecheck do not run, while the app typecheck, tests and build pass.",
       "Real labels have been printed on the B1 Pro, but no 10, 25, 50 or 100-label run, scanner run or offline run on the hardware is recorded yet.",
       "A device token in the workstation's IndexedDB can be read by anyone with local access to that PC; the mitigation is OS login and server-side revocation.",
       "The repository is private. Access can be granted on request.",
@@ -2249,16 +2253,17 @@ export const allProjects: Project[] = [
       {
         label: "Automated test suite",
         state: "implemented",
-        detail: "262 tests passing across 21 test files in CI on 8 November 2026, covering device lifecycle, requests and export endpoints.",
+        detail: "341 tests passing across 34 test files in the CI run of 27 November 2026, covering device lifecycle, requests and export endpoints.",
       },
     ],
     facts: [
-      { value: "262", label: "automated tests passing" },
+      { value: "341", label: "automated tests passing" },
       { value: "v1.0.0", label: "production release bundle" },
     ],
     limitations: [
       "ITMS is internal company software, so there is no public link or screenshot.",
       "The Excel tracker is internal and contains operational data, so it is described rather than shown.",
+      "In the CI run of 27 November 2026 the tests pass but the run as a whole fails at the later build step.",
     ],
     confidentialNotice:
       "ITMS is BBTech's internal software. The web application was developed by another BBTech developer; this page describes the Excel tracker I worked on and my contributions to the web system at a level that is safe to share publicly, with no internal screenshots, data or credentials.",
@@ -2539,7 +2544,7 @@ export const allProjects: Project[] = [
     fullName: "SpenDrop: tri-platform personal finance and on-device receipt intelligence (iOS, Android, Web)",
     tagline: "Share a payment screenshot, get an expense. Local-first, sub-millisecond saves, with shared bills and multi-platform sync.",
     summary:
-      "A cross-platform personal finance ecosystem spanning native iOS (SwiftData, Apple Vision OCR), native Android (Kotlin, Jetpack Compose, Room SQLite, Google ML Kit), and a Next.js 15 Web PWA. Share a payment confirmation from Touch 'n Go, a bank app, or Apple Pay, or pick a receipt photo, and SpenDrop extracts financial metadata on-device before confirmation. Features a local-first persistent outbox with verified 0.240 ms save latency, Hybrid Split (combining individual fixed allocations with automatic remainder distribution), integer-sen exact arithmetic, and an evaluation corpus of 9,811 test cases. Local-first with optional Supabase cloud sync. Personal project; verified on iOS simulator, Android hardware (OPPO A57), and web production.",
+      "A cross-platform personal finance ecosystem spanning native iOS (SwiftData, Apple Vision OCR), native Android (Kotlin, Jetpack Compose, Room SQLite, Google ML Kit), and a Next.js 16 Web PWA. Share a payment confirmation from Touch 'n Go, a bank app, or Apple Pay, or pick a receipt photo, and SpenDrop extracts financial metadata on-device before confirmation. Features a local-first persistent outbox with verified 0.240 ms save latency, Hybrid Split (combining individual fixed allocations with automatic remainder distribution), integer-sen exact arithmetic, and an evaluation corpus of 9,811 test cases. Local-first with optional Supabase cloud sync. Personal project; verified on iOS simulator, Android hardware (OPPO A57), and web production.",
     category: "iOS / Mobile",
     categorySlug: "ios-mobile",
     categories: ["iOS / Mobile", "Web Apps / Software"],
@@ -2550,15 +2555,15 @@ export const allProjects: Project[] = [
       roleScope: "Product Design, iOS Architecture, Android Jetpack Compose App, Web App, ML Kit/Vision OCR Engines, Tests",
       context: "Personal project, built for everyday Malaysian payments and multi-platform parity",
       highlights: [
-        "Tri-platform parity: Native iOS (SwiftData/SwiftUI), native Android (Kotlin/Compose/Room), and Next.js 15 Web PWA",
+        "Tri-platform parity: Native iOS (SwiftData/SwiftUI), native Android (Kotlin/Compose/Room), and Next.js 16 Web PWA",
         "Sub-millisecond local persistence: 0.240 ms on-device save latency with background persistent outbox sync active (PR #5)",
         "On-device OCR without cloud APIs: Apple Vision on iOS, Google ML Kit on Android, covering Malaysian bank receipts and e-wallets",
         "9.8k AI evaluation corpus: 9,811 test cases across train, dev, holdout, and adversarial sets with an independent integer-sen math oracle (PR #4)",
         "Hybrid Split: Combines group fixed, individual fixed, and automatic remainder distribution without sen rounding discrepancies",
         "Separation of Funding Accounts from Payment Channels, with reconciliation merging Apple Pay taps with delayed bank debits",
-        "274 in-app iOS tests, 298 Android JVM tests, and 52 Android UI/Robolectric tests passing; verified on physical OPPO A57",
+        "619 in-app iOS checks across 27 suites, 298 Android JVM tests, and 52 Android UI/Robolectric tests passing; verified on physical OPPO A57",
       ],
-      technologies: ["Swift", "SwiftUI", "SwiftData", "Kotlin", "Jetpack Compose", "Room SQLite", "Google ML Kit", "Apple Vision", "Next.js 15", "Supabase"],
+      technologies: ["Swift", "SwiftUI", "SwiftData", "Kotlin", "Jetpack Compose", "Room SQLite", "Google ML Kit", "Apple Vision", "Next.js 16", "Supabase"],
     },
     role: "Sole Developer",
     roleScope: "Product Design, iOS Architecture, Android Jetpack Compose App, Web App, ML Kit/Vision OCR Engines, Tests",
@@ -2572,14 +2577,14 @@ export const allProjects: Project[] = [
       { value: "9,811", label: "evaluated test cases" },
       { value: "572+", label: "automated tests across platforms" },
     ],
-    tech: ["Swift", "SwiftUI", "SwiftData", "Kotlin", "Jetpack Compose", "Room SQLite", "Google ML Kit", "Apple Vision", "Next.js 15", "Supabase"],
+    tech: ["Swift", "SwiftUI", "SwiftData", "Kotlin", "Jetpack Compose", "Room SQLite", "Google ML Kit", "Apple Vision", "Next.js 16", "Supabase"],
     techGroups: [
       { label: "App", items: ["Swift", "SwiftUI", "SwiftData", "Swift Charts", "PhotosUI"] },
       { label: "Capture", items: ["Share Extension (UIKit host + SwiftUI)", "App Group shared container", "Apple Vision (VNRecognizeTextRequest)"] },
       { label: "Parsing", items: ["Rule-based Malaysian transaction parser", "Monetary candidate classification", "Provider, merchant and category detection", "Duplicate detector"] },
-      { label: "Data & money", items: ["SwiftData VersionedSchema (V1 to V3)", "SchemaMigrationPlan", "Integer-sen money maths", "Local backups and JSON export"] },
+      { label: "Data & money", items: ["SwiftData VersionedSchema (V1 to V6)", "SchemaMigrationPlan", "Integer-sen money maths", "Local backups and JSON export"] },
       { label: "Accounts & cloud (optional)", items: ["Supabase Auth, Storage and Postgres (RLS)", "Google sign-in with OAuth PKCE", "ASWebAuthenticationSession", "Keychain"] },
-      { label: "Verification", items: ["274-check in-app test runner", "6 XCUITest flows", "Image pipeline diagnostics", "Simulator builds with xcodebuild"] },
+      { label: "Verification", items: ["619-check in-app test runner", "6 XCUITest flows", "Image pipeline diagnostics", "Simulator builds with xcodebuild"] },
     ],
     highlights: [
       "Sharing a screenshot to SpenDrop opens a review form already filled in: amount, merchant, provider, category, date and reference",
@@ -2616,7 +2621,7 @@ export const allProjects: Project[] = [
         heading: "Overview",
         body: [
           "Most everyday payments in Malaysia now end with a confirmation screen: Touch 'n Go, a bank app, DuitNow QR, Apple Pay. SpenDrop turns that screen into an expense. Take a screenshot, share it to SpenDrop, check the form it fills in, and save. Cash spending goes in by hand with Quick Cash.",
-          "It is a native iOS app with a Share Extension, written in Swift and SwiftUI with SwiftData for storage and Apple's Vision framework for OCR. Reading and parsing run on the phone, and the app is local-first: it works offline with no account, and there is no third-party package. Version 1.4.0 adds optional sign-in with cloud backup to Supabase. It is verified on the simulator; it is not on the App Store.",
+          "This page follows the iOS app, one of three clients beside the native Android app and the Next.js 16 web app. It is native, with a Share Extension, written in Swift and SwiftUI with SwiftData for storage and Apple's Vision framework for OCR. Reading and parsing run on the phone, and the app is local-first: it works offline with no account, and there is no third-party package. Version 1.4.0 adds optional sign-in with cloud backup to Supabase. It is verified on the simulator; it is not on the App Store.",
         ],
         figures: [
           {
@@ -2686,7 +2691,7 @@ export const allProjects: Project[] = [
             alt: "Three iPhone screenshots: analytics with a category donut chart and top category and payment source; the in-app test runner reporting All Tests Passed 48 of 48; and PayBook listing payees with masked account numbers.",
             width: 1600,
             height: 1200,
-            caption: "Analytics, the in-app test run and PayBook, from a build before version 1.4.0, when the suite had 48 checks (it now has 274).",
+            caption: "Analytics, the in-app test run and PayBook, from a build before version 1.4.0, when the suite had 48 checks (it now has 619).",
           },
         ],
       },
@@ -2708,8 +2713,8 @@ export const allProjects: Project[] = [
       {
         heading: "Testing and verification",
         body: [
-          "The app carries its own test runner, run in memory or in temporary folders so the real database is never opened. It has grown to 274 checks across twelve suites: parsing, providers and real reference screenshots; data safety, from safe mode to frozen schemas and backups; the money model, splits and migrations; accounts and money in and out; shared expenses and PayBook balances; the unified timeline; and sign-in and cloud backup against a simulated Supabase server. Six XCUITest flows drive the app itself: tabs, adding an expense, a split with its PayBook balance, accounts with money in and a transfer, the cash-flow views and the account screen.",
-          "The repository records the run on 29 September 2026 on the iOS 27 simulator: 274 of 274 in-app checks and 6 of 6 UI tests passed, and both the app and the Share Extension built. The parser checks feed synthetic OCR text, so they test the parser, not Vision's recognition quality. There is no CI yet, and version 1.4.0 has not yet been verified on a physical iPhone.",
+          "The app carries its own test runner, run in memory or in temporary folders so the real database is never opened. It has grown to 619 checks across 27 suites, covering parsing, providers and real reference screenshots; data safety, from safe mode to frozen schemas and backups; the money model, splits and migrations; accounts and money in and out; shared expenses and PayBook balances; the unified timeline; and sign-in and cloud backup against a simulated Supabase server. Six XCUITest flows drive the app itself: tabs, adding an expense, a split with its PayBook balance, accounts with money in and a transfer, the cash-flow views and the account screen.",
+          "The repository's sync design document records the verification of 8 October 2026 on an iPhone 17 Pro Max simulator: 619 of 619 in-app checks passed across 27 suites. The UI tests were not run in that verification; their last recorded run is 29 September 2026 on the iOS 27 simulator, when 6 of 6 passed and both the app and the Share Extension built. The parser checks feed synthetic OCR text, so they test the parser, not Vision's recognition quality. There is no CI yet, and version 1.4.0 has not yet been verified on a physical iPhone.",
         ],
         note: "Every screenshot on this page is from the real app on a simulator, captured before version 1.4.0. The payment screenshot and the receipt it reads are synthetic images made for testing; PayBook shows the app's built-in sample payees.",
       },
@@ -2723,7 +2728,7 @@ export const allProjects: Project[] = [
       {
         label: "In-app checks and UI tests",
         state: "available",
-        detail: "274 of 274 in-app checks and 6 of 6 XCUITest flows recorded on 29 September 2026 on the iOS 27 simulator. Version 1.4.0 not yet verified on a physical iPhone.",
+        detail: "619 of 619 in-app checks across 27 suites recorded in the verification of 8 October 2026 on an iPhone 17 Pro Max simulator; the UI tests were not run then, and their last recorded run is 6 of 6 XCUITest flows on 29 September 2026 on the iOS 27 simulator. Version 1.4.0 not yet verified on a physical iPhone.",
       },
       {
         label: "Splits, money in and out, PayBook balances, accounts",
@@ -2736,9 +2741,9 @@ export const allProjects: Project[] = [
         detail: "Implemented with Google (OAuth PKCE) or email sign-in and an append-only backup with Row Level Security policies. Tested against a simulated server; the policies have not yet been run on a live Supabase project.",
       },
       {
-        label: "Camera capture, multi-currency amounts, CI",
+        label: "Camera capture on iOS, multi-currency amounts, CI",
         state: "not-connected",
-        detail: "Not implemented yet: capture is from screenshots and Photos, and the currency preference is stored but all amounts are in RM.",
+        detail: "Not implemented yet: on iOS, capture is from screenshots and Photos (the Android app has an in-app receipt camera), and the currency preference is stored but all amounts are in RM.",
       },
     ],
     limitations: [
@@ -2748,14 +2753,14 @@ export const allProjects: Project[] = [
       "Some local saves still ignore errors, and deleting an expense leaves its receipt image on disk.",
       "Cloud backups are protected by HTTPS, sign-in and Row Level Security but are not end-to-end encrypted, and receipt images are not backed up.",
       "Account totals are recorded activity, not live bank balances.",
-      "iPhone only, portrait only, English only; no CI.",
+      "The iOS app is iPhone only, portrait only and English only. There is no CI on any platform.",
       "The repository is private. Access can be granted on request.",
     ],
     roadmap: [
       "Verify sign-in and cloud backup on a live Supabase project and a physical iPhone",
       "Replace the remaining ignored saves with handled errors",
       "CI running the build, the in-app checks and the UI tests",
-      "Camera capture, transfers from the Share Extension, and currency support",
+      "Camera capture on iOS, transfers from the Share Extension, and currency support",
       "Optional receipt images in backups, and deleting them with their expenses",
     ],
     links: [
@@ -2886,7 +2891,7 @@ export const allProjects: Project[] = [
     fullName: "BBTech Laptop Tool: Portable Hardware QC, SMBIOS Identity & Refurbishment Audit Utility",
     tagline: "Zero-install .NET Framework WPF utility extracting immutable SMBIOS identifiers and logging on-device QC histories.",
     summary:
-      "A portable Windows utility built with C# and WPF on .NET Framework 4.7.2 for refurbishment technicians. Replaces error-prone manual spec typing with direct Win32 WMI and SMBIOS extraction for motherboard serials, UUIDs, CPU, RAM, battery health, and drive SMART metrics. Maintains an encrypted on-device inspection journal in ProgramData, generates standardized QC passes, and bridges physical hardware to the ITMS inventory web application. Backed by 596 automated tests passing in CI.",
+      "A portable Windows utility built with C# and WPF on .NET Framework 4.7.2 for refurbishment technicians. Replaces error-prone manual spec typing with direct Win32 WMI and SMBIOS extraction for motherboard serials, UUIDs, CPU, RAM, battery health, and drive SMART metrics. Maintains an encrypted on-device inspection journal in ProgramData, generates standardized QC passes, and bridges physical hardware to the ITMS inventory web application. Since v1.4.0 it is paired with a central server, an ASP.NET Core 8 API with PostgreSQL. The v1.6.0 release notes record 771 client tests and 23 server tests against PostgreSQL, all passing on 25 November 2026.",
     category: "Systems / ERP / WMS",
     categorySlug: "systems",
     categories: ["Systems / ERP / WMS"],
@@ -2895,17 +2900,17 @@ export const allProjects: Project[] = [
         "Zero-install .NET Framework desktop utility extracting immutable SMBIOS hardware serials, battery health, and encrypted QC audit logs.",
       role: "Sole Developer",
       roleScope:
-        "Architecture, WMI/SMBIOS hardware abstraction, WPF MVVM UI, encrypted local journaling, and test engineering (596 tests in CI).",
+        "Architecture, WMI/SMBIOS hardware abstraction, WPF MVVM UI, encrypted local journaling, and test engineering (the v1.6.0 release notes record 771 client tests and 23 server tests).",
       context: "Blue Bee Technologies refurbishment production line.",
       highlights: [
         "Eliminated manual spec-entry errors by extracting immutable hardware identity directly from BIOS/SMBIOS",
         "Architected encrypted on-device JSON audit journal to detect recurrent returns and prevent tampering",
-        "596 automated xUnit tests passing in CI, validating hardware parsing, validation rules, and crypto storage",
+        "The v1.6.0 release notes record 771 client tests and 23 server tests passing on 25 November 2026, validating hardware parsing, validation rules, and crypto storage",
       ],
       technologies: ["C#", ".NET Framework 4.7.2", "WPF", "Win32 WMI / SMBIOS", "xUnit", "AES Encryption"],
     },
     role: "Sole Developer",
-    period: "2025 - 2026",
+    period: "2026",
     affiliation: "Blue Bee Technologies Sdn. Bhd.",
     confidential: true,
     confidentialNotice:
@@ -2918,22 +2923,23 @@ export const allProjects: Project[] = [
       variant: "mark",
     },
     facts: [
-      { value: "596", label: "Automated tests passing in CI" },
+      { value: "771", label: "Client tests recorded in the v1.6.0 release notes" },
       { value: "0", label: "Installers required (portable USB executable)" },
       { value: "100%", label: "SMBIOS hardware identity extraction" },
     ],
-    tech: ["C#", ".NET Framework 4.7.2", "WPF", "Win32 APIs", "WMI / SMBIOS", "xUnit"],
+    tech: ["C#", ".NET Framework 4.7.2", "WPF", "Win32 APIs", "WMI / SMBIOS", "ASP.NET Core 8", "PostgreSQL", "xUnit"],
     techGroups: [
       { label: "Application & UI", items: ["C#", ".NET Framework 4.7.2", "WPF", "MVVM Pattern"] },
       { label: "Hardware Abstraction", items: ["Win32_BaseBoard", "Win32_BIOS", "Win32_DiskDrive", "Win32_Battery", "SMBIOS UUID"] },
       { label: "Security & Storage", items: ["Protected on-device JSON journal", "DPAPI / AES encryption", "System.Text.Json"] },
-      { label: "Testing & Quality", items: ["xUnit", "596 tests in CI"] },
+      { label: "Central server", items: ["ASP.NET Core 8 API", "PostgreSQL", "Docker Compose"] },
+      { label: "Testing & Quality", items: ["xUnit", "771 client and 23 server tests recorded in the v1.6.0 release notes"] },
     ],
     highlights: [
       "Binds refurbishment records to immutable motherboard and BIOS serial numbers rather than transient OS names",
       "Automates full hardware inventory: CPU cores, RAM modules, battery design vs full capacity wear, and NVMe health",
       "Maintains append-only encrypted audit journal in ProgramData to identify machines returning for warranty or repair",
-      "Engineered 596 automated tests, passing in CI, covering hardware parsing fallbacks, edge cases, and cryptographic integrity",
+      "Automated tests cover hardware parsing fallbacks, edge cases, and cryptographic integrity; the v1.6.0 release notes record 771 client tests and 23 server tests passing on 25 November 2026",
     ],
     workflow: [
       "Plug USB on incoming refurbished laptop and launch single self-contained executable",
@@ -2975,9 +2981,16 @@ export const allProjects: Project[] = [
         ],
       },
       {
+        heading: "Lifecycle, Central Server and Traceability",
+        body: [
+          "Versions 1.3.0 to 1.6.0, dated 25 November 2026 in the changelog and published as release v1.6.0 on 27 November 2026, turn the inspection tool into a laptop lifecycle record. Each laptop moves from received through hardware, software and QC to ready for delivery, with rework loops: a failed test is repaired and retested, and QC can return a laptop to hardware or software. QC is the gate: a pass is possible only when every required hardware, software and checklist item has passed, and a hardware change detected after a QC pass cancels that pass until QC verifies again.",
+          "Since v1.4.0 the tool is paired with a central server: an ASP.NET Core 8 API with PostgreSQL, run with Docker Compose, which re-checks every uploaded record against its own data. The ITMS payload now carries a traceability record with a SHA-256 hash that the tool checks against the receipt ITMS returns; a mismatch counts as not delivered.",
+        ],
+      },
+      {
         heading: "Testing and Verification",
         body: [
-          "596 automated xUnit tests, passing in CI on 29 October 2026, validate WMI fallback parsers, display aspect ratio calculations, keyboard matrix hit testing, battery wear calculations, and cryptographic payload serialization.",
+          "The v1.6.0 release notes record 771 client tests and 23 server tests against PostgreSQL, all passing on 25 November 2026; no CI run confirms that figure. The last figure from CI is 596 xUnit tests on 29 October 2026. The tests validate WMI fallback parsers, display aspect ratio calculations, keyboard matrix hit testing, battery wear calculations, and cryptographic payload serialization.",
           "Automated tests verify that every known OEM placeholder string properly triggers the UUID and MAC fallback hierarchy, ensuring 100% deterministic device fingerprinting even on stripped or customized firmware.",
         ],
       },
@@ -3001,7 +3014,7 @@ export const allProjects: Project[] = [
       {
         label: "Automated xUnit test suite",
         state: "implemented",
-        detail: "596 tests passing in CI (29 October 2026) validating hardware models, validators, and crypto storage.",
+        detail: "596 tests passing in CI on 29 October 2026, validating hardware models, validators, and crypto storage. The v1.6.0 release notes record 771 client tests and 23 server tests passing on 25 November 2026, which no CI run confirms.",
       },
       {
         label: "Direct ITMS API transport connector",
@@ -3013,11 +3026,22 @@ export const allProjects: Project[] = [
         state: "implemented",
         detail: "Released 6 November 2026: one uncompressed UTF-8 JSON QR format sized for fast on-screen scanning, and SSD wear and health for NVMe, SATA and eMMC drives.",
       },
+      {
+        label: "Lifecycle, QC gate and traceability payload (v1.3.0 to v1.6.0)",
+        state: "available",
+        detail: "Published as release v1.6.0 on 27 November 2026. The release notes record it as implemented end to end and verified by automated tests and a live client to server to PostgreSQL run, with hands-on acceptance on real laptops still to be done.",
+      },
+      {
+        label: "Central server (ASP.NET Core 8 API with PostgreSQL)",
+        state: "available",
+        detail: "In the repository since v1.4.0 with Docker Compose and migrations. Not deployed as far as the repository records: its audit of 25 November 2026 lists deploying the server behind TLS as still to be done.",
+      },
     ],
     limitations: [
       "Designed specifically for Windows 10/11 x64 systems; does not run on Linux or macOS.",
       "Certain white-label generic motherboards report placeholder serials ('To be filled by O.E.M.'), triggering MAC/UUID fallback.",
       "Direct ITMS cloud sync requires floor network connectivity or falls back to local encrypted journal.",
+      "The v1.6.0 test figures come from the release notes, not from a CI run, and the same notes record that hands-on acceptance on real laptops is still to be done.",
     ],
     roadmap: [
       "Automated barcode label print generation via RPOMS Print Engine relay",
@@ -3578,7 +3602,7 @@ export const allProjects: Project[] = [
       technologies: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Supabase PostgreSQL with RLS"],
     },
     role: "Sole Developer",
-    period: "2025 - 2026",
+    period: "2026",
     affiliation: "Independent SaaS",
     confidential: false,
     kind: "personal-project",
@@ -3590,8 +3614,8 @@ export const allProjects: Project[] = [
     ],
     tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Supabase PostgreSQL", "Supabase Auth"],
     techGroups: [
-      { label: "Frontend & UI", items: ["Next.js 16 App Router", "React 19", "Tailwind CSS", "Framer Motion", "Lucide Icons"] },
-      { label: "Data & Security", items: ["Supabase PostgreSQL", "Row Level Security (RLS)", "Multi-tenant tenant isolation", "Encrypted contact storage"] },
+      { label: "Frontend & UI", items: ["Next.js 16 App Router", "React 19", "Tailwind CSS", "react-icons", "@dnd-kit", "Zod"] },
+      { label: "Data & Security", items: ["Supabase PostgreSQL", "Row Level Security (RLS)", "Multi-tenant tenant isolation"] },
       { label: "Integrations & Routing", items: ["WhatsApp Click-to-Chat API", "International country code presets (+60, +880)", "Structured link quota enforcement"] },
     ],
     highlights: [
@@ -3627,6 +3651,7 @@ export const allProjects: Project[] = [
         body: [
           "Directly displaying phone numbers and personal emails invites scraping bots, phishing, and spam. LinkNest acts as a confidential contact broker: visitors submit their credentials and message intent.",
           "Once approved by the profile owner, the platform generates a pre-formatted WhatsApp Click-to-Chat URI leveraging preset country codes (+60 for Malaysia, +880 for Bangladesh), facilitating direct professional conversations safely.",
+          "On the main branch, accepting a contact request also creates a one-time contact reveal link, valid for 72 hours, which shows the visitor the channels they asked for, once. The changelog lists this under its unreleased changes.",
         ],
       },
       {
@@ -3662,14 +3687,18 @@ export const allProjects: Project[] = [
         state: "implemented",
         detail: "PostgreSQL RLS policies ensuring users can only read/modify their own tenant data.",
       },
+      {
+        label: "QR code generator with downloadable vector SVG assets",
+        state: "available",
+        detail: "On the main branch and listed under the unreleased changes in the changelog: QR codes downloadable as vector SVG or a 2000px PNG badge.",
+      },
     ],
     limitations: [
       "Currently running on Supabase staging project; custom domain routing pending final DNS cutover.",
-      "Custom analytics dashboard is currently basic click tracking per link.",
+      "Analytics charts are on the admin side: daily views and clicks, referrer, browser and device, with CSV or JSON export of platform metrics. The changelog lists them under its unreleased changes.",
     ],
     roadmap: [
       "Custom domain CNAME mapping for creator personal domains",
-      "QR code generator with downloadable vector SVG assets",
       "Stripe integration for automated extra link quota purchasing",
     ],
     links: [
@@ -3677,6 +3706,286 @@ export const allProjects: Project[] = [
         label: "Rukon Link Case Study",
         href: "/work/rukon-link",
       },
+    ],
+  },
+  {
+    slug: "neks-cloud",
+    name: "Neks Cloud",
+    fullName: "Neks Cloud: Self-Hosted Personal Cloud Drive",
+    tagline: "A self-hosted cloud drive with resumable uploads of up to 20 GB and in-browser video playback, running on my own server.",
+    summary:
+      "A personal cloud drive that runs on my own home server instead of someone else's: folders, resumable chunked uploads, trash, previews, search, per-user quotas and an admin area, with video playback that remuxes or transcodes on demand. It is a Next.js 16 application on PostgreSQL 17, with its own authentication and no third-party storage service, deployed with Docker Compose and reached from outside through a Cloudflare Tunnel. The project record of 1 December 2026 shows 127 of 127 tests passing against a real PostgreSQL. It was built with an AI coding agent and currently has one user: me.",
+    category: "Web Apps / Software",
+    categorySlug: "web-apps",
+    categories: ["Web Apps / Software"],
+    hrOverview: {
+      valueProposition:
+        "A working self-hosted cloud drive: resumable uploads of up to 20 GB, hand-built authentication, hardened Docker deployment, backups that were restored and checked.",
+      role: "Sole Developer (AI-assisted)",
+      roleScope:
+        "Requirements, constraints, review and operation: Next.js 16 application, PostgreSQL schema, storage layer, authentication, Docker deployment, tunnel and backups. Built with an AI coding agent.",
+      context: "Independent project, self-hosted on my own server.",
+      highlights: [
+        "Resumable chunked uploads that never buffer a file in memory, with a server-owned offset and a compare-and-set update so retries and concurrent requests cannot corrupt a file",
+        "Authentication without an auth library: Argon2id passwords, server-side sessions, CSRF protection, and Google sign-in with PKCE and a linking rule that resists pre-hijacked accounts",
+        "Hardened deployment: non-root, read-only containers with all capabilities dropped, and a database on an internal network with no published port",
+        "On-demand video: direct play, remux or transcode chosen per browser, seekable from the first second",
+      ],
+      technologies: ["Next.js 16", "React 19", "TypeScript", "PostgreSQL 17", "Drizzle ORM", "Docker Compose", "FFmpeg"],
+    },
+    role: "Sole Developer (AI-assisted)",
+    period: "2026",
+    affiliation: "Independent project",
+    confidential: false,
+    kind: "personal-project",
+    tier: "secondary",
+    facts: [
+      { value: "20 GB", label: "Default file size limit, uploaded in resumable 8 MB chunks" },
+      { value: "127", label: "Tests passing against a real PostgreSQL (project record, 1 December 2026)" },
+      { value: "0", label: "Database ports published outside the internal Docker network" },
+    ],
+    tech: ["Next.js 16", "React 19", "TypeScript", "PostgreSQL 17", "Drizzle ORM", "Docker", "FFmpeg"],
+    techGroups: [
+      { label: "Application", items: ["Next.js 16 App Router (standalone output)", "React 19", "TypeScript (strict)", "Tailwind CSS 4", "Radix UI", "TanStack Query", "Zod"] },
+      { label: "Data & storage", items: ["PostgreSQL 17", "Drizzle ORM with SQL migrations", "Trigram search index", "Local-disk storage behind a provider interface"] },
+      { label: "Authentication", items: ["Argon2id password hashing", "Server-side sessions", "CSRF protection and rate limiting", "Google OpenID Connect with PKCE", "SMTP verification and password reset"] },
+      { label: "Media", items: ["FFprobe and FFmpeg", "HLS with hls.js", "VAAPI and Quick Sync hardware encoding, verified by a test encode"] },
+      { label: "Deployment & operations", items: ["Docker Compose", "Cloudflare Tunnel", "Backup and restore scripts", "Vitest against a real PostgreSQL"] },
+    ],
+    highlights: [
+      "Files of up to 20 GB upload in 8 MB chunks through a tunnel that refuses request bodies over 100 MB, and resume from where they stopped",
+      "Quota checks and duplicate-name resolution are serialised per user with a row lock, so two simultaneous uploads cannot both squeeze under one quota",
+      "Files are stored under opaque keys and written to a staging area, flushed, then renamed into place, so rename and move never touch the disk and a reader never sees half a file",
+      "A backup, deliberate loss and restore drill is recorded as returning the file byte-identical",
+    ],
+    workflow: [
+      "The first account created on an empty server becomes the administrator; registration is then open or by approval, as the administrator sets it",
+      "A user uploads files by drag and drop; each file is sent in chunks and can be cancelled, retried or resumed",
+      "On completion the server checksums the file, detects its type from its content and adds it to the folder",
+      "Files are previewed in the browser: images, PDF, audio, text, Markdown, CSV, JSON and video",
+      "Deleted items go to trash and can be restored or removed for good",
+      "An administrator manages accounts, quotas, storage and an audit log of administrator actions",
+    ],
+    sections: [
+      {
+        heading: "Why build a cloud drive",
+        body: [
+          "I wanted my own files on my own hardware, reachable from anywhere, without a subscription and without a storage limit set by someone else. I also wanted a project where the unglamorous parts of running software were mine to get right: authentication, storage, deployment, backup and restore.",
+          "Neks Cloud is the result. It runs on a single home server today. Storage sits behind a small provider interface so that it could move to a dedicated storage machine or an S3-compatible service later; only the local-disk provider exists.",
+        ],
+      },
+      {
+        heading: "Uploads that survive a bad connection",
+        body: [
+          "The server is reached through a Cloudflare Tunnel, which refuses any request body over 100 MB, so large files have to arrive in pieces. Uploads are split into 8 MB chunks and streamed straight to disk. The server keeps one number per upload, the bytes it has safely received, and accepts a chunk only at exactly that offset. A lost response, a retry or a duplicate request therefore cannot write the same bytes twice.",
+          "When the last chunk arrives the server computes a SHA-256 checksum, detects the file type from the first bytes rather than trusting the file name, and creates the file record in the same transaction that removes the upload session. If that transaction fails, the stored object is deleted so nothing is orphaned. The full design is written up in [resumable uploads with an offset check](/blog/resumable-chunked-uploads-offset-check-compare-and-set).",
+        ],
+      },
+      {
+        heading: "Authentication without a library",
+        body: [
+          "Passwords are hashed with Argon2id and sessions are stored on the server, so signing out or disabling an account takes effect immediately. Session cookies are HttpOnly, Secure and SameSite, and state-changing requests carry a CSRF check. An administrator's role is read from the database on every request.",
+          "Google sign-in uses the OpenID Connect code flow with PKCE, a signed state value and a nonce. An existing local account is linked to a Google identity automatically only when the local email is verified and Google is authoritative for that address (a Gmail address, or a Workspace domain that matches). Otherwise the user signs in with their password and connects Google in settings. That rule exists to stop someone registering an address they do not own and waiting for its real owner to sign in with Google.",
+        ],
+        note: "Google sign-in and email are implemented and tested, but neither is configured on the live server yet: they need credentials I have not created. Google sign-in was tested against a simulated provider, not end to end against Google.",
+      },
+      {
+        heading: "Playing video the browser cannot decode",
+        body: [
+          "Video opens in a separate player library that Neks Cloud consumes as built packages. For each file the server chooses between serving it as it is, changing only the container, or re-encoding it to H.264, depending on what the browser reports it can play.",
+          "A transcode is seekable from the start: the server publishes a complete playlist of six-second segments immediately and encodes each segment when it is first requested, restarting the encoder at the viewer's position after a seek. Hardware encoding is used only if a one-second test encode succeeds on the machine at start-up. That design is described in [seekable on-demand transcoding](/blog/seekable-on-demand-video-transcoding-fixed-segment-grid).",
+        ],
+      },
+      {
+        heading: "Deployment and recovery",
+        body: [
+          "The stack is two containers. The application runs as a non-root user on a read-only filesystem with every Linux capability dropped. PostgreSQL sits on an internal Docker network with no port published to the host. Database migrations run on start under an advisory lock, and a health endpoint reports the state of both the database and the storage.",
+          "Scripts back up the database, the files and the configuration, and restore them. The project record describes a drill in which a file was backed up, permanently deleted and restored, and came back byte-identical with the storage consistency check reporting nothing missing.",
+        ],
+      },
+      {
+        heading: "How it was built",
+        body: [
+          "Neks Cloud was built over a few days at the end of November 2026 with an AI coding agent writing most of the code. My part was the requirements and constraints, reviewing the result, and installing and running it on my own server. I say so here because the repository's history says the same, and because the engineering described on this page is in the code whoever typed it.",
+        ],
+      },
+    ],
+    status: [
+      {
+        label: "Drive: folders, uploads, previews, trash, search",
+        state: "implemented",
+        detail: "Running on my own server behind a Cloudflare Tunnel since 1 December 2026, with one account.",
+      },
+      {
+        label: "Administration: roles, registration modes, quotas, audit log",
+        state: "implemented",
+        detail: "Part of the running application. Only one account exists, so multi-user behaviour is proven by tests, not by use.",
+      },
+      {
+        label: "Video playback with remux and on-demand transcode",
+        state: "implemented",
+        detail: "Built into the deployed image. The player is version 0.1.0 and Neks Cloud is its only user.",
+      },
+      {
+        label: "Google sign-in",
+        state: "available",
+        detail: "Implemented and tested against a simulated provider. Not configured on the live server; never verified end to end against Google.",
+      },
+      {
+        label: "Email verification and password reset",
+        state: "available",
+        detail: "Implemented and checked against a real SMTP server during development. No SMTP account is configured on the live server.",
+      },
+      {
+        label: "S3-compatible or remote storage provider",
+        state: "not-connected",
+        detail: "The provider interface exists; only local disk is implemented.",
+      },
+    ],
+    limitations: [
+      "One user. Nothing here has been exercised by a second real person.",
+      "No sharing or public links, no two-factor authentication, no folder upload and no folder download as a ZIP.",
+      "Rate limiting and the upload guard are in memory, so only a single application instance is supported.",
+      "No CI. Lint, typecheck and tests are run by hand; the 127 of 127 figure is from the project's own record of 1 December 2026 and the suite has grown since.",
+      "Trash has no automatic retention, and sessions last a fixed 30 days.",
+      "The repository is private.",
+    ],
+    roadmap: [
+      "Configure SMTP and Google sign-in on the live server and verify both end to end",
+      "Sharing links",
+      "A storage provider for a dedicated storage server",
+    ],
+    links: [
+      { label: "Article: resumable uploads", href: "/blog/resumable-chunked-uploads-offset-check-compare-and-set" },
+      { label: "Article: seekable video transcoding", href: "/blog/seekable-on-demand-video-transcoding-fixed-segment-grid" },
+    ],
+  },
+  {
+    slug: "commerce-operations-hub",
+    name: "Commerce Operations Hub",
+    fullName: "Commerce Operations Hub: Front-End Prototype for a Multi-Channel Retail Back Office",
+    tagline: "A clickable front-end prototype of a retail operations back office, on synthetic data, with the stock rules written as pure functions.",
+    summary:
+      "A design-stage prototype for my employer: the admin side of a commerce platform that would bring orders, products, inventory, customers, sales channels and sync health into one place. It is a Next.js 16 application that runs entirely in the browser on seeded synthetic data. There is no backend, database, sign-in or marketplace connection, and the public demonstration is view only. What is real is the domain model and the business rules: one availability formula, committed stock derived from open orders, and bundles that own no stock of their own.",
+    category: "Web Apps / Software",
+    categorySlug: "web-apps",
+    categories: ["Web Apps / Software"],
+    hrOverview: {
+      valueProposition:
+        "A complete, clickable back-office prototype used to show a planned commerce platform before any backend is funded or built.",
+      role: "Sole Developer (AI-assisted)",
+      roleScope:
+        "Domain model, business rules, nine-screen interface and a view-only demonstration build. Front end only, on synthetic data. Built with an AI coding agent.",
+      context: "Design-stage prototype for an established Malaysian technology company.",
+      highlights: [
+        "One availability formula used by every screen, with committed stock derived from open orders instead of stored",
+        "Deterministic synthetic data from a seeded generator and a pinned clock, so the demonstration is identical on any day",
+        "View-only mode enforced in two layers in the application, so a public demonstration cannot appear to save changes",
+        "Data source and sales-channel interfaces defined up front as the seam for a future backend",
+      ],
+      technologies: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Recharts"],
+    },
+    role: "Sole Developer (AI-assisted)",
+    period: "2026",
+    affiliation: "Established Malaysian technology company",
+    confidential: true,
+    kind: "professional",
+    tier: "secondary",
+    confidentialNotice:
+      "This is a prototype built for my employer. The company, its sales channels and its figures are not named here, and every record the prototype shows is synthetic.",
+    facts: [
+      { value: "9", label: "Screens, from orders and inventory to sync health" },
+      { value: "0", label: "Backend services: it runs in the browser on synthetic data" },
+      { value: "1", label: "Availability formula, shared by every screen" },
+    ],
+    tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Recharts"],
+    techGroups: [
+      { label: "Application", items: ["Next.js 16 App Router", "React 19", "TypeScript (strict)", "Tailwind CSS 4", "Recharts", "Lucide icons"] },
+      { label: "State & data", items: ["React context with a reducer", "Typed domain model", "Seeded pseudo-random data generator", "Session storage for settings and saved views"] },
+      { label: "Seams for a backend", items: ["Data source interface", "Sales-channel adapter interface (simulated)"] },
+    ],
+    highlights: [
+      "Available to sell is on hand, less committed, less unavailable, less a safety buffer, never below zero, and it is computed in exactly one function",
+      "Committed stock is derived from open orders across all channels, so it cannot drift from the orders that cause it",
+      "A bundle has no stock of its own: its availability is the smallest whole number of bundles its components allow",
+      "Money is held in whole sen and day boundaries use Malaysian time, to keep rounding and date errors out of reports",
+    ],
+    workflow: [
+      "A viewer opens the overview and sees orders, stock health and channel status for the seeded period",
+      "Orders can be searched, filtered and opened, including quotations, returns and abandoned checkouts",
+      "Inventory shows on hand, committed, unavailable and available for each item, and flags anything oversold",
+      "Sync health shows each simulated channel's state, recent events and alerts",
+      "Any control that would change data is disabled and labelled as view only",
+    ],
+    sections: [
+      {
+        heading: "What it is for",
+        body: [
+          "My employer sells through its own online shop and several marketplaces, on a hosted commerce platform. The question on the table was whether to replace that platform with something built in-house, in phases. A decision like that is hard to make from a document, so the first step was a prototype people could click through: the back office as it would look and behave, with realistic data, before any money went into a backend.",
+          "This entry is that prototype and nothing more. The replacement platform is a plan. No backend, database, authentication, payment or marketplace integration exists.",
+        ],
+      },
+      {
+        heading: "One stock number, computed in one place",
+        body: [
+          "The rule the whole design rests on is that there is one stock figure for each item and no sales channel owns it. Available to sell is on hand, minus committed, minus unavailable, minus a safety buffer, and never below zero. Every screen calls the same function for it, and a second function classifies the result as healthy, low, reserved or out.",
+          "Committed stock is not stored. It is worked out from open orders on every channel, expanded through bundles into their components. An order's status maps to a stock effect (reserved, out, returned or none), and a change of status produces the difference between the two effects. A row is flagged as oversold when more is committed than is physically available, which is the situation the planned platform is meant to prevent.",
+        ],
+      },
+      {
+        heading: "Demonstration data that is the same every day",
+        body: [
+          "A demonstration that changes each time it is opened is hard to discuss and impossible to verify. The data here comes from a small seeded pseudo-random generator and a pinned clock, so about ninety days of orders, their channel mix and their effect on stock are identical on every load and every machine. Open orders only reserve stock that the inventory seed actually holds, apart from one oversell placed deliberately so the warning state can be shown.",
+        ],
+      },
+      {
+        heading: "A public demonstration that cannot mislead",
+        body: [
+          "The demonstration build is view only, and that is enforced twice inside the application. Any button marked as changing data renders disabled, and the store replaces every such action with a blocked result, so a control that slipped through the first layer would still do nothing. A banner says so on every page. Showing a form that appears to save and silently does not would have been worse than showing none.",
+        ],
+      },
+      {
+        heading: "How it was built",
+        body: [
+          "The prototype was built in a day at the end of November 2026 with an AI coding agent writing most of the code, working from the requirements and rules I set and reviewed. It has no automated tests and no CI. I list it because the domain model and the rules above are the part of the planned system I would carry forward unchanged, and they are readable in the code today.",
+        ],
+      },
+    ],
+    status: [
+      {
+        label: "Nine-screen back-office interface",
+        state: "implemented",
+        detail: "Deployed as a view-only demonstration on synthetic data. Front end only.",
+      },
+      {
+        label: "Stock and order rules",
+        state: "implemented",
+        detail: "Pure functions used by every screen. Not covered by automated tests.",
+      },
+      {
+        label: "Sales-channel synchronisation",
+        state: "not-connected",
+        detail: "Simulated with canned results behind an adapter interface. No marketplace is connected.",
+      },
+      {
+        label: "Backend, database and sign-in",
+        state: "not-connected",
+        detail: "None exist. A data source interface marks where they would attach.",
+      },
+    ],
+    limitations: [
+      "Everything is simulated. No order, product, customer or stock figure is real.",
+      "No automated tests and no CI.",
+      "Built in a single day; it has not been through the iteration a production system gets.",
+      "Staff roles are labels only, because there is no authentication.",
+      "The repository and the demonstration address are private to my employer.",
+    ],
+    roadmap: [
+      "A backend behind the data source interface, if the phased plan is approved",
+      "Real channel adapters, starting with one marketplace",
+    ],
+    links: [
+      { label: "Article: previewing the storefront theme locally", href: "/blog/previewing-a-hosted-storefront-liquid-theme-locally-with-liquidjs" },
     ],
   },
 ];
@@ -3727,6 +4036,42 @@ export const upcomingProjects: UpcomingProject[] = [
 ];
 
 export const upcomingWork: WorkListItem[] = [
+];
+
+/**
+ * Experiments and personal tools.
+ *
+ * Small things built outside the main work: genuinely mine, worth a line, and
+ * deliberately not given a case study or a card. Listed under the projects on
+ * /work and in /llms-full.txt. Each summary says what the tool does today,
+ * from its repository; none of the repositories is public, so none is linked.
+ */
+export const experiments: WorkListItem[] = [
+  {
+    name: "Neks Media Player",
+    meta: "TypeScript · FFmpeg · 2026",
+    summary:
+      "The video player and FFmpeg pipeline inside Neks Cloud, kept as its own library. It chooses direct play, remux or transcode for each browser and makes a transcode seekable from the first second. Version 0.1.0, built with an AI coding agent; Neks Cloud is its only user.",
+    href: "/blog/seekable-on-demand-video-transcoding-fixed-segment-grid",
+  },
+  {
+    name: "RKN GPM",
+    meta: "Python CLI · SQLite · 2026",
+    summary:
+      "A command-line tool for my own repositories. It tracks commits that have not been pushed, scans outgoing commits for secrets, and pushes fast-forward only on a schedule, sending exactly the commit it scanned. Results go into SQLite. Its tests run against temporary real Git repositories. Built with an AI coding agent.",
+  },
+  {
+    name: "ChatVault",
+    meta: "React · TypeScript · 2026",
+    summary:
+      "An offline viewer for exported WhatsApp chats. It reads both the iOS and Android export formats, works out an ambiguous day and month order from the file itself, and adds a media gallery, voice-note playback and search. It runs on the local machine only, and archives are size-limited and checked for path escapes before they are unpacked.",
+  },
+  {
+    name: "WorkAreaGuard",
+    meta: "C# · Windows · 2026",
+    summary:
+      "A small Windows utility that reserves a damaged strip of a monitor so windows never open on it. It registers as an app bar instead of overriding the work area, and reapplies itself after display changes, sleep and an Explorer restart.",
+  },
 ];
 
 export { projectCategories, type ProjectCategoryInfo } from "./project-categories";

@@ -36,6 +36,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | --- | --- | --- |
 | `/work` index with category filter (Systems / Web Apps / Websites / iOS & Mobile) | Live | `work/work-filter.tsx` |
 | Project cards with screenshot thumbnail, badges, highlights, stack | Live | `work/hr-project-card.tsx` |
+| Experiments & personal tools list under the project cards (lightweight rows, not filtered by category) | Live | `work/experiments-list.tsx` |
 | Level 1 overview page per project, with optional preview screenshot | Live | `app/work/[slug]/page.tsx` |
 | Level 2 case study: workflow strip, related systems, sections with figures (normal / wide, click for full size), notes, status table, tech groups, limitations, roadmap, source links, confidentiality notice | Live | `app/work/[slug]/case-study/page.tsx` |
 | Per-project social image (`shareImage`) | Live | both project routes |
