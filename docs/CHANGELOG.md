@@ -3,6 +3,14 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-03 (language bar counts projects, not bytes)
+
+### Fixed
+- The language bar summed bytes across repositories, so one static-site
+  repository with 17 MB of HTML showed HTML at 63% and TypeScript at 17%.
+  Each repository now counts once, split across its languages by their share
+  of that repository, and the bar is labelled "share of projects".
+
 ## 2026-12-03 (light-mode hero portrait)
 
 ### Added

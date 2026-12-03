@@ -165,10 +165,12 @@ function Stats({ stats, login }: { stats: GithubStats; login: string }) {
 
       {stats.languages.length > 0 ? (
         <div>
-          <p className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">Languages used</p>
+          <p className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
+            Languages used <span className="normal-case tracking-normal">· share of projects</span>
+          </p>
           <div
             role="img"
-            aria-label={`Languages by share of code: ${stats.languages
+            aria-label={`Languages by share of projects: ${stats.languages
               .map((l) => `${l.name} ${l.percent}%`)
               .join(", ")}.`}
             className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-bg-elevated-2"
