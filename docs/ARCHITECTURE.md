@@ -27,7 +27,7 @@ src/
     blog/                 /blog, /blog/[slug] (+ opengraph-image), /blog/category/[slug]
     cv/                   /cv request-access gate
     api/                  contact, cv/request-access, cv/contact, cv/document
-    feed.xml/ llms.txt/ sitemap.ts robots.ts opengraph-image.tsx icon.svg apple-icon.png not-found.tsx globals.css
+    feed.xml/ llms.txt/ llms-full.txt/ index.md/ sitemap.ts robots.ts opengraph-image.tsx icon.svg apple-icon.png not-found.tsx globals.css
   components/
     layout/               header, footer
     sections/             homepage and page sections
@@ -49,15 +49,16 @@ docs/                     this documentation
   `layout/header.tsx` (mobile menu, active section), `sections/contact.tsx`
   (form), `sections/cv-access.tsx` (gate flow), `work/work-filter.tsx`,
   `ui/reveal.tsx`, `hero-spotlight.tsx`, `cursor-grid.tsx`,
-  `heatmap-tooltip.tsx`, `theme-provider.tsx`, `theme-toggle.tsx`, and hooks in
+  `heatmap-tooltip.tsx`, `copy-prompt-button.tsx`, `theme-provider.tsx`, `theme-toggle.tsx`, and hooks in
   `lib/use-*.ts`.
 - **Rule:** make a component client-side only for interaction or browser APIs.
   Keep data and copy in server components and pass plain props down.
 - **Static generation:** `/work/[slug]`, the case studies, articles and
   categories use `generateStaticParams` from the content modules, so the build
   emits every page (90 at baseline). `/cv` is dynamic. `/feed.xml` is `force-static`.
-- **Revalidation:** only the GitHub heatmap fetch revalidates (every 3600 s, tag
-  `github-contributions`).
+- **Revalidation:** the GitHub fetches revalidate: the heatmap every 3600 s (tag
+  `github-contributions`), the stats every 86400 s (tag `github-stats`). Both go
+  through `lib/github/graphql.ts`, the only module that reads `GITHUB_TOKEN`.
 
 ## 4. Content and data flow
 
@@ -139,7 +140,7 @@ See [DESIGN_SYSTEM](DESIGN_SYSTEM.md).
 | `CV_CONTACT_EMAIL`, `CV_CONTACT_PHONE`, `CV_CONTACT_ADDRESS` | for the gate | Gated contact details |
 | `CV_DOCUMENT_URL`, `CV_DOCUMENT_TOKEN` | optional | Remote CV PDF source |
 | `RESEND_API_KEY` | for contact form | Email delivery |
-| `GITHUB_TOKEN` | for heatmap | GitHub GraphQL contributions |
+| `GITHUB_TOKEN` | for heatmap and stats | GitHub GraphQL contributions; `repo` scope lets the language mix include private repositories |
 
 Template: `.env.example`. Real values live in `.env.local` (git-ignored) and in
 Vercel. Changing a Vercel variable needs a redeploy.

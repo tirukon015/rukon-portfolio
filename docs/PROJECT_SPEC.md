@@ -35,6 +35,8 @@ Production host: `https://www.rukon.dev` (apex redirects to `www`; see
 | `/feed.xml` | static | RSS feed of articles |
 | `/sitemap.xml`, `/robots.txt` | static | Generated from content |
 | `/llms.txt` | static (hourly) | Plain-text site map for language models, from public data only |
+| `/llms-full.txt` | static (hourly) | Long form of `/llms.txt`: projects in full, all articles listed |
+| `/index.md` | static (hourly) | The homepage as Markdown (canonical header points at `/`) |
 | `/opengraph-image`, `/icon` | static | Generated site images |
 | `/api/contact` | POST | Contact form → Resend email |
 | `/api/cv/request-access` | POST | Issues a signed CV access grant |
@@ -60,7 +62,8 @@ temporary (307) so a real page can replace one later.
    flagship (RPOMS: copy, facts row, workflow + ecosystem panel; the
    full-width screenshot was removed on request on 2026-10-01), featured (alternating screenshot/mark + copy), then an
    "Other work" list.
-3. **GitHub activity**: live contribution heatmap (server-fetched, cached 1 h).
+3. **GitHub activity**: live contribution heatmap (server-fetched, cached 1 h), with a stats
+   block under it (cached 24 h) that is left out when its query fails. No hardcoded numbers.
 4. **What I Build** (`#capabilities`): five capability areas, each naming the
    projects that evidence it, then the stack as one sentence.
 5. **Experience**: roles from `src/content/experience.ts`.
@@ -135,7 +138,7 @@ implementation is the documented next step.
 | Integration | Used for | Env | If missing |
 | --- | --- | --- | --- |
 | Resend | Contact form email | `RESEND_API_KEY` | `/api/contact` answers 503 |
-| GitHub GraphQL | Contribution heatmap | `GITHUB_TOKEN` | section shows an "unavailable" state |
+| GitHub GraphQL | Contribution heatmap and stats | `GITHUB_TOKEN` (`repo` scope for private-repo languages) | section shows an "unavailable" state; stats block is omitted |
 | CV storage | Gated PDF | `CV_DOCUMENT_URL`, `CV_DOCUMENT_TOKEN` | falls back to `private/cv/` |
 | Vercel | Hosting | n/a | n/a |
 
