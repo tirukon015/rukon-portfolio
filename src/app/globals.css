@@ -185,8 +185,8 @@ button,
  * which is design, in the stylesheet rather than in JavaScript.
  *
  * Dark is the foundation theme, where the portrait's own dark backdrop is
- * blended with `screen` so it merges into the page. On light the backdrop
- * would wash to white under `screen`, so the layer composites normally there.
+ * blended with `screen` so it merges into the page. Light uses a different
+ * image and its own falloff; see the override below.
  */
 .hero-portrait {
   --sx: 50%;
@@ -216,8 +216,30 @@ button,
   will-change: opacity;
 }
 
+/*
+ * Light theme: a transparent cutout (`hero-developer-light.webp`) composited
+ * normally. A photo fading through partial opacity onto a light page reads as
+ * washed out, where the dark portrait fading into a dark page reads as depth,
+ * so here the solid core of the window is wider and the layer reaches full
+ * opacity. Same custom properties, same motion; only the falloff differs.
+ */
 :root[data-theme="light"] .hero-portrait {
   mix-blend-mode: normal;
+  opacity: min(1, calc(var(--so) * 1.15));
+  mask-image: radial-gradient(
+    circle var(--sr) at var(--sx) var(--sy),
+    #000 0%,
+    #000 62%,
+    rgba(0, 0, 0, 0.55) 82%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle var(--sr) at var(--sx) var(--sy),
+    #000 0%,
+    #000 62%,
+    rgba(0, 0, 0, 0.55) 82%,
+    transparent 100%
+  );
 }
 
 /*

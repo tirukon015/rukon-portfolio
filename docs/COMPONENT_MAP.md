@@ -76,7 +76,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 
 | Component | File | Notes |
 | --- | --- | --- |
-| `HeroSpotlight` (client) | `components/hero-spotlight.tsx` | portrait reveal; tunables at top (`PROXIMITY_RANGE`, `REST_RADIUS`, `SPOT_RADIUS`, `TAP_RADIUS`, `RESTING_STRENGTH`, opacity) |
+| `HeroSpotlight` (client) | `components/hero-spotlight.tsx` | portrait reveal, one image per theme; tunables at top (`PROXIMITY_RANGE`, `REST_RADIUS`, `SPOT_RADIUS`, `TAP_RADIUS`, `RESTING_STRENGTH`, opacity) |
 | `CopyPromptButton` (client) | `components/copy-prompt-button.tsx` | copies the footer's AI prompt; the footer's only client piece |
 | `CursorGrid` (client) | `components/cursor-grid.tsx` | hero background grid glow |
 | `HeatmapTooltip` (client) | `components/heatmap-tooltip.tsx` | contribution tooltip |

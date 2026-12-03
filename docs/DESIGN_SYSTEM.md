@@ -108,6 +108,9 @@ brand icons live in `components/icons.tsx`. No emoji in UI.
 - Project screenshots: 1440 × 900 PNG captures of the real app, stored under
   `public/images/<slug>/`, kebab-case names. Diagrams: SVG sources rendered to
   PNG at about 1.5×, light background, legend current / planned / external.
+- Hero portrait: one image per theme at the same 1448 × 1086, `hero-developer.png`
+  (dark, own dark backdrop, `screen` blend) and `hero-developer-light.webp` (light,
+  transparent cutout, normal blend, firmer reveal falloff).
 - Social images: 1200 × 630 (`shareImage`).
 - Marks: `image.src` + optional `srcDark`; opaque logos swap with the
   `.theme-light-only` / `.theme-dark-only` classes (CSS, first-paint safe).
