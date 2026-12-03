@@ -72,6 +72,28 @@ const permanentRedirects = [
   { from: "/work/erth/case-study", to: "/work/e-waste-circularity-platform/case-study" },
 ];
 
+/**
+ * URLs people type or tools guess that the site has no page for.
+ *
+ * About and Contact are homepage sections and the résumé lives at /cv, so
+ * /about, /contact and /resume returned 404 to anyone who tried the obvious
+ * address. Feed readers commonly probe /rss.xml. These are temporary (307),
+ * not permanent: if a standalone page is added at one of them later, no
+ * browser or crawler will have cached the redirect.
+ */
+const aliasRedirects = [
+  { from: "/about", to: "/#about" },
+  { from: "/contact", to: "/#contact" },
+  { from: "/resume", to: "/cv" },
+  { from: "/cv.pdf", to: "/cv" },
+  { from: "/projects", to: "/work" },
+  { from: "/projects/:slug", to: "/work/:slug" },
+  { from: "/articles", to: "/blog" },
+  { from: "/rss", to: "/feed.xml" },
+  { from: "/rss.xml", to: "/feed.xml" },
+  { from: "/blog/feed", to: "/feed.xml" },
+];
+
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/cv/document": ["./private/cv/**/*"],
@@ -80,11 +102,10 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   async redirects() {
-    return permanentRedirects.map(({ from, to }) => ({
-      source: from,
-      destination: to,
-      permanent: true,
-    }));
+    return [
+      ...permanentRedirects.map(({ from, to }) => ({ source: from, destination: to, permanent: true })),
+      ...aliasRedirects.map(({ from, to }) => ({ source: from, destination: to, permanent: false })),
+    ];
   },
 };
 
