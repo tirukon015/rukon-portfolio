@@ -187,7 +187,7 @@ export const allProjects: Project[] = [
     fullName: "Router Production Operations Management System",
     tagline: "An operations platform, WMS/ERP-like in shape, powering a live enterprise router-refurbishment line.",
     summary:
-      "The operations platform that replaced manual spreadsheets on a live router-refurbishment line: daily production reporting that deducts stock as it saves, serial-level tracking from acceptance into numbered boxes and out on deliveries, automated delivery paperwork generated from the office's Word template, customer QR verification portals, electronic proof of delivery (ePOD), real-time Control Center monitoring, and a stock-request portal for Ecommerce. Designed, built, deployed and maintained by me alone as a Next.js, TypeScript and PostgreSQL (Supabase) application: about 160,000 lines of TypeScript, 55 pages and 148 API route handlers, and 3,323 automated tests passing in CI.",
+      "The operations platform that replaced manual spreadsheets on a live router-refurbishment line: daily production reporting that deducts stock as it saves, serial-level tracking from acceptance into numbered boxes and out on deliveries, automated delivery paperwork generated from the office's Word template, customer QR verification portals, electronic proof of delivery (ePOD), real-time Control Center monitoring, and a stock-request portal for Ecommerce. Designed, built, deployed and maintained by me alone as a Next.js, TypeScript and PostgreSQL (Supabase) application: about 173,000 lines of TypeScript, 62 pages and 157 API route handlers, and 3,666 automated tests passing in CI.",
     category: "Systems / ERP / WMS",
     categorySlug: "systems",
     categories: ["Systems / ERP / WMS", "Web Apps / Software"],
@@ -206,7 +206,7 @@ export const allProjects: Project[] = [
         "Integrated real-time audio feedback cues across six warehouse scanning modules, boosting scanning throughput and eliminating head-up display checking",
         "Registry load-tested at 250,000 routers on staging (indexed first page under 1 ms); full backup dump and restore proven on a production copy",
         "Multi-cycle hardware rework architecture tracking routers through secondary repairs without losing original intake identity",
-        "3,323 automated tests passing across 276 test files in CI (26 November 2026), including real SQL against in-process PostgreSQL (PGlite)",
+        "3,666 automated tests passing across 286 test files in CI (30 November 2026), including real SQL against in-process PostgreSQL (PGlite)",
       ],
       technologies: ["Next.js 15", "React 19", "TypeScript", "PostgreSQL", "Supabase", "Tailwind CSS v4", "Zod", "Vitest", "PGlite"],
     },
@@ -290,7 +290,7 @@ export const allProjects: Project[] = [
       "Word Delivery Order generation embedding verification QR codes byte-for-byte from the office's actual document template",
       "Consumable stock deducts deterministically from production figures entered once, never hand-edited",
       "Registry load-tested at 250,000 routers; full production backup restore verified",
-      "3,323 automated tests passing across 276 test files in CI (26 November 2026), including real-PostgreSQL concurrency suites",
+      "3,666 automated tests passing across 286 test files in CI (30 November 2026), including real-PostgreSQL concurrency suites",
     ],
     workflow: [
       "Stock booked in and scanned into registry",
@@ -313,7 +313,7 @@ export const allProjects: Project[] = [
         body: [
           "RPOMS is the operations platform for a router-refurbishment programme that Blue Bee Technologies runs with ERTH and Maxis. It records each day's production, tracks every router by serial number from acceptance into a numbered box and out on a delivery, keeps the stock of routers, chargers, cables and boxes, and produces the delivery paperwork the office already uses. A customer-facing portal enables electronic proof of delivery with digital signatures, while a second, locked-down build of the same code gives the Ecommerce team a portal for requesting stock.",
           "The comparison to a warehouse or resource-planning system is about shape rather than scale. It is not a commercial ERP suite and does not try to be one: there is no finance, procurement or HR module. What it shares with that category is the structure, a single operational data model that inventory, production, delivery, workforce, Control Center and reporting all read from, so a figure on a dashboard traces back to the event that produced it.",
-          "It is one Next.js 15 application: about 160,000 lines of TypeScript, 55 pages and 148 API route handlers, and 3,323 automated tests (figures as of 27 November 2026). Every screenshot on this page was taken from that application running locally on synthetic data.",
+          "It is one Next.js 15 application: about 173,000 lines of TypeScript, 62 pages and 157 API route handlers, and 3,666 automated tests (figures as of 30 November 2026). Every screenshot on this page was taken from that application running locally on synthetic data.",
         ],
         figures: [
           {
@@ -585,8 +585,8 @@ export const allProjects: Project[] = [
       {
         heading: "Testing and verification",
         body: [
-          "3,323 automated tests across 276 test files, written with Vitest (CI run of 26 November 2026; 131 more are skipped there). The database files run real SQL against PGlite, PostgreSQL compiled to WebAssembly and served in-process, so transactions, locking, concurrency and schema setup are tested with the production driver and no database server. CI runs typecheck, lint, the tests, a production build and a dependency audit on every push.",
-          "The test suite expanded across release milestones: 958 tests in the 28 September baseline, 1,637 tests in the 20 October release, 2,317 tests in the 4 November Delivery Tracking & ePOD production release, 2,388 tests in the 6 November Control Center branch, and 3,323 tests passing in CI on 26 November. Real PostgreSQL 17 concurrency tests validate adversarial scanner storms, ensuring zero duplicate writes and complete rollback integrity under simulated deadlocks.",
+          "3,666 automated tests across 286 test files, written with Vitest (CI run of 30 November 2026; 131 more are skipped there). The database files run real SQL against PGlite, PostgreSQL compiled to WebAssembly and served in-process, so transactions, locking, concurrency and schema setup are tested with the production driver and no database server. CI runs typecheck, lint, the tests, a production build and a dependency audit on every push.",
+          "The test suite expanded across release milestones: 958 tests in the 28 September baseline, 1,637 tests in the 20 October release, 2,317 tests in the 4 November Delivery Tracking & ePOD production release, 2,388 tests in the 6 November Control Center branch, 3,323 tests passing in CI on 26 November, and 3,666 on 30 November. Real PostgreSQL 17 concurrency tests validate adversarial scanner storms, ensuring zero duplicate writes and complete rollback integrity under simulated deadlocks.",
         ],
         note: "There is no browser end-to-end suite yet; a Playwright smoke test per role is on the backlog.",
       },
@@ -797,9 +797,9 @@ export const allProjects: Project[] = [
       "Verify the Printing to Print Engine link on the line with the B1 Pro.",
     ],
     facts: [
-      { value: "3,323", label: "automated tests passing in CI" },
-      { value: "203", label: "pages and API route handlers" },
-      { value: "160k", label: "lines of TypeScript" },
+      { value: "3,666", label: "automated tests passing in CI" },
+      { value: "219", label: "pages and API route handlers" },
+      { value: "173k", label: "lines of TypeScript" },
       { value: "250,000", label: "routers in the registry load test" },
     ],
     confidentialNotice:

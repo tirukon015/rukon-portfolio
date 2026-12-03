@@ -3,6 +3,17 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-03 (RPOMS figures re-measured)
+
+### Changed
+- RPOMS figures re-measured from the repository (`main`, 30 November 2026) and
+  its CI run of the same day: 3,666 tests passing across 286 test files
+  (131 skipped; was 3,323 across 276), 62 pages and 157 API route handlers
+  (was 55 and 148; the homepage card now says 219), about 173,000 lines of
+  non-test TypeScript (was about 160,000). Updated everywhere the figures
+  appear: project data, case study, About, experience, FAQ, CV page text and
+  one article. The 26 November milestone stays in the test-suite history.
+
 ## 2026-12-03 (light-mode hero portrait)
 
 ### Added

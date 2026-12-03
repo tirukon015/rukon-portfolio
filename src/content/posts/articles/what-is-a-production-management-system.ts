@@ -30,7 +30,7 @@ export const post: BlogPost = {
         heading: "How this works in RPOMS",
         body: [
           "I designed and built RPOMS to run a router-refurbishment production line: intake, cleaning, packing, and delivery. The system's structure follows those stages directly, not a generic template, because a generic template would have missed the constraints that actually matter on that floor (see the RPOMS case study for specifics).",
-          "By 27 November 2026 that structure had grown to 55 pages and 148 API route handlers, about 160,000 lines of TypeScript, with 3,323 automated tests passing in CI.",
+          "By 30 November 2026 that structure had grown to 62 pages and 157 API route handlers, about 173,000 lines of TypeScript, with 3,666 automated tests passing in CI.",
         ],
       },
       {
