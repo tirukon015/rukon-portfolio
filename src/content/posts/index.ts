@@ -202,6 +202,8 @@ import { post as redactingConfidentialTextFromScreenshotsPost } from "./articles
 import { post as replacingDashboardPollingWithSsePost } from "./articles/replacing-dashboard-polling-with-server-sent-events";
 import { post as testingAPortfolioLikeAProductionAppPost } from "./articles/testing-a-portfolio-like-a-production-application";
 import { post as listingPageTo20msPost } from "./articles/a-listing-page-from-2-5-seconds-to-20-ms-without-a-cache-layer";
+import { post as postgresJsPipeliningHangPost } from "./articles/postgres-js-pipelining-supabase-transaction-pooler-hang";
+import { post as countingWorkOncePost } from "./articles/counting-work-once-quantity-hand-over-and-per-serial-receipts";
 
 /**
  * Every article, including those scheduled for a later publication date.
@@ -387,6 +389,8 @@ export const allPosts: BlogPost[] = [
   replacingDashboardPollingWithSsePost,
   testingAPortfolioLikeAProductionAppPost,
   listingPageTo20msPost,
+  postgresJsPipeliningHangPost,
+  countingWorkOncePost,
 ];
 
 export const categories: PostCategory[] = [

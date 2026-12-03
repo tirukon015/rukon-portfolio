@@ -15,6 +15,7 @@ export const post: BlogPost = {
   relatedPosts: [
     "verifying-a-static-site-you-built-by-hand",
     "making-an-invalid-config-state-unrepresentable-in-postgres",
+    "installing-drivers-from-official-sources-only-allow-lists-hashes-authenticode",
   ],
   sections: [
     {

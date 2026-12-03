@@ -16,6 +16,7 @@ export const post: BlogPost = {
     "when-production-breaks-and-nothing-changed-paused-free-tier-database",
     "the-business-day-is-not-the-server-day",
     "staged-csv-import-for-operational-data",
+    "postgres-js-pipelining-supabase-transaction-pooler-hang",
   ],
   sections: [
     {

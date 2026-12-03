@@ -15,6 +15,7 @@ export const post: BlogPost = {
     "common-problems-manual-production-tracking",
     "one-storage-interface-three-backends",
     "the-business-day-is-not-the-server-day",
+    "counting-work-once-quantity-hand-over-and-per-serial-receipts",
   ],
   sections: [
     {
