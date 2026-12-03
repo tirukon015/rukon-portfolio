@@ -51,6 +51,9 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Per-article OG image | Live | `app/blog/[slug]/opengraph-image.tsx` |
 | Related projects ↔ articles | Live | `relatedProjects` in posts |
 | RSS feed | Live | `app/feed.xml/route.ts` |
+| `/llms.txt`: plain-text site map for language models and answer engines (profile, every public project with role, period and stack, topics, all articles), built from the same public projections as the sitemap and checked by `check:site` | Live | `app/llms.txt/route.ts` |
+| Keep reading: every hand-picked `relatedPosts` entry is shown (up to 5), filled to 3 with same-category posts | Live | `getRelatedPosts()` in `content/posts/index.ts` |
+| Convenience aliases (307): `/about`, `/contact` → homepage sections; `/resume`, `/cv.pdf` → `/cv`; `/projects` → `/work`; `/articles` → `/blog`; `/rss`, `/rss.xml`, `/blog/feed` → `/feed.xml` | Live | `aliasRedirects` in `next.config.ts` |
 | Permanent redirects for retired categories and merged article | Live | `next.config.ts` |
 
 ## Confidentiality and Access Control
