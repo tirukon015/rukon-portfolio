@@ -462,18 +462,25 @@ export function usedCategories(): PostCategory[] {
  * better than a category match. Same-category posts fill any remaining slots,
  * which is what keeps this useful as the library grows past the point where
  * "same category" means anything on its own.
+ *
+ * Every hand-picked post is shown, up to `max`; `min` is only the number the
+ * list is filled to. (It used to be cut at three, which silently dropped the
+ * fourth and fifth curated links of most articles.)
  */
-export function getRelatedPosts(post: BlogPost, limit = 3, isAuthorized = false) {
+export const RELATED_POSTS_MAX = 5;
+
+export function getRelatedPosts(post: BlogPost, min = 3, isAuthorized = false, max = RELATED_POSTS_MAX) {
   const picked = (post.relatedPosts ?? [])
     .map((slug) => getPost(slug, isAuthorized))
-    .filter((p): p is BlogPost => Boolean(p) && p!.slug !== post.slug);
+    .filter((p): p is BlogPost => Boolean(p) && p!.slug !== post.slug)
+    .slice(0, max);
 
   const seen = new Set(picked.map((p) => p.slug));
   const sameCategory = sortedPosts(isAuthorized).filter(
     (p) => p.slug !== post.slug && p.category === post.category && !seen.has(p.slug)
   );
 
-  return [...picked, ...sameCategory].slice(0, limit);
+  return [...picked, ...sameCategory.slice(0, Math.max(0, min - picked.length))];
 }
 
 /**
