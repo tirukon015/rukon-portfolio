@@ -2991,7 +2991,7 @@ export const allProjects: Project[] = [
         heading: "Testing and Verification",
         body: [
           "The v1.6.0 release notes record 771 client tests and 23 server tests against PostgreSQL, all passing on 25 November 2026; no CI run confirms that figure. The last figure from CI is 596 xUnit tests on 29 October 2026. The tests validate WMI fallback parsers, display aspect ratio calculations, keyboard matrix hit testing, battery wear calculations, and cryptographic payload serialization.",
-          "Automated tests verify that every known OEM placeholder string properly triggers the UUID and MAC fallback hierarchy, ensuring 100% deterministic device fingerprinting even on stripped or customized firmware.",
+          "Automated tests verify that every known OEM placeholder string properly triggers the UUID and MAC fallback hierarchy, keeping device fingerprinting deterministic even on stripped or customized firmware.",
         ],
       },
     ],
@@ -3596,7 +3596,7 @@ export const allProjects: Project[] = [
       context: "Independent SaaS platform.",
       highlights: [
         "Transformed single-user profile site into multi-tenant SaaS with complete data isolation via Supabase RLS",
-        "Pioneered privacy-first contact request pattern keeping user phone numbers and emails hidden from scrapers",
+        "Contact requests are reviewed before anything is disclosed, so phone numbers and emails never appear on the public page",
         "Built WhatsApp direct messaging bridge supporting preset regional routing (+60 and +880)",
       ],
       technologies: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Supabase PostgreSQL with RLS"],
@@ -3609,7 +3609,7 @@ export const allProjects: Project[] = [
     tier: "secondary",
     facts: [
       { value: "1 + 5", label: "Structured link hierarchy (Super Link + Standard)" },
-      { value: "100%", label: "Private contact numbers protected from scrapers" },
+      { value: "0", label: "Phone numbers or emails printed on a public profile page" },
       { value: "RLS", label: "Multi-tenant Supabase Row Level Security" },
     ],
     tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Supabase PostgreSQL", "Supabase Auth"],
@@ -3621,7 +3621,7 @@ export const allProjects: Project[] = [
     highlights: [
       "Replaces insecure public contact cards with a secure contact broker where inquiries are vetted before disclosure",
       "Enforces clean visual discipline through a 1 Super Link + 5 Standard Links hierarchy, preventing profile clutter",
-      "Tenant isolation guaranteed at the database engine level through Supabase Row Level Security policies",
+      "Tenant isolation enforced in the database through Supabase Row Level Security policies",
       "Integrates pre-filled WhatsApp click-to-chat deep links configured for Southeast Asian and South Asian regions",
     ],
     workflow: [
@@ -3787,7 +3787,16 @@ export const allProjects: Project[] = [
           "Passwords are hashed with Argon2id and sessions are stored on the server, so signing out or disabling an account takes effect immediately. Session cookies are HttpOnly, Secure and SameSite, and state-changing requests carry a CSRF check. An administrator's role is read from the database on every request.",
           "Google sign-in uses the OpenID Connect code flow with PKCE, a signed state value and a nonce. An existing local account is linked to a Google identity automatically only when the local email is verified and Google is authoritative for that address (a Gmail address, or a Workspace domain that matches). Otherwise the user signs in with their password and connects Google in settings. That rule exists to stop someone registering an address they do not own and waiting for its real owner to sign in with Google.",
         ],
-        note: "Google sign-in and email are implemented and tested, but neither is configured on the live server yet: they need credentials I have not created. Google sign-in was tested against a simulated provider, not end to end against Google.",
+        note: "Google sign-in is switched on: the live sign-in page offers it as of 3 December 2026. Its automated tests run against a simulated provider, and I have no recorded end-to-end verification against Google to point to. Email verification and password reset are implemented but were not configured on the server at the last project record.",
+        figures: [
+          {
+            src: "/images/neks-cloud/sign-in.png",
+            alt: "The Neks Cloud sign-in page: the logo above a card with email and password fields, a forgot password link, a Sign in button and a Continue with Google button.",
+            width: 1440,
+            height: 900,
+            caption: "The live sign-in page, captured on 3 December 2026. Screens behind the sign-in hold my own files and are not shown.",
+          },
+        ],
       },
       {
         heading: "Playing video the browser cannot decode",
@@ -3829,12 +3838,12 @@ export const allProjects: Project[] = [
       {
         label: "Google sign-in",
         state: "available",
-        detail: "Implemented and tested against a simulated provider. Not configured on the live server; never verified end to end against Google.",
+        detail: "Offered on the live sign-in page as of 3 December 2026. Automated tests use a simulated provider; no recorded end-to-end verification against Google.",
       },
       {
         label: "Email verification and password reset",
         state: "available",
-        detail: "Implemented and checked against a real SMTP server during development. No SMTP account is configured on the live server.",
+        detail: "Implemented and checked against a real SMTP server during development. Not configured on the live server at the project record of 1 December 2026.",
       },
       {
         label: "S3-compatible or remote storage provider",
@@ -3851,7 +3860,7 @@ export const allProjects: Project[] = [
       "The repository is private.",
     ],
     roadmap: [
-      "Configure SMTP and Google sign-in on the live server and verify both end to end",
+      "Record an end-to-end verification of Google sign-in and email on the live server",
       "Sharing links",
       "A storage provider for a dedicated storage server",
     ],
@@ -3898,6 +3907,13 @@ export const allProjects: Project[] = [
       { value: "0", label: "Backend services: it runs in the browser on synthetic data" },
       { value: "1", label: "Availability formula, shared by every screen" },
     ],
+    previewFigure: {
+      src: "/images/commerce-operations-hub/inventory.png",
+      alt: "The inventory screen of the prototype: totals for available to sell, on hand, committed, low stock and out of stock, above a table of items with on hand, committed, unavailable, buffer and available columns and a status for each row.",
+      width: 1440,
+      height: 900,
+      caption: "The inventory screen of the view-only demonstration, on synthetic data. The company name and logo have been removed from the capture; nothing else is altered.",
+    },
     tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Recharts"],
     techGroups: [
       { label: "Application", items: ["Next.js 16 App Router", "React 19", "TypeScript (strict)", "Tailwind CSS 4", "Recharts", "Lucide icons"] },

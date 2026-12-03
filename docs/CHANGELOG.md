@@ -3,6 +3,17 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-03 (polish pass after the audit)
+
+### Changed
+- Screenshots: the Commerce Operations Hub page shows its real inventory
+  screen (company name and logo removed from the capture); the Neks Cloud
+  authentication section shows the live sign-in page.
+- Neks Cloud: Google sign-in is offered on the live sign-in page, so its
+  status no longer says "not configured".
+- Wording: removed unsupported "100%", "Pioneered" and "guaranteed" claims
+  from the LinkNest and laptop QC tool entries.
+
 ## 2026-12-03 (GitHub audit: two projects, three articles, five corrections)
 
 ### Added
