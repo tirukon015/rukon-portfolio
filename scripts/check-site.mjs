@@ -175,6 +175,15 @@ async function main() {
     }
     const html = p.body;
     scanConfidential(where, html, terms);
+    // The plain-text views (/llms-full.txt, /index.md) are in the sitemap but
+    // are not HTML: they are scanned and must be well-formed text, and the
+    // page checks below (title, canonical, one h1, …) do not apply.
+    if (!/^text\/html/.test(p.headers.get("content-type") || "")) {
+      if (!/^text\/(plain|markdown)/.test(p.headers.get("content-type") || "")) fail(`unexpected content type on ${where}`);
+      if (!/^# \S/.test(html)) fail(`${where} does not start with an H1`);
+      if (/undefined|\[object Object\]/.test(html)) fail(`${where} contains undefined/[object Object]`);
+      continue;
+    }
     // A rendering bug shows up as a whole text node ("undefined", "null",
     // "NaN") or a stringified object; prose and code samples that mention
     // these words are fine.

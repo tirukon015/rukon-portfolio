@@ -58,6 +58,8 @@ export const site = {
     github: "https://github.com/tirukon015",
     linkedin: "https://linkedin.com/in/tirukon015",
     twitter: "https://x.com/myself_rukon",
+    /** The QR link hub (the rukon-link project), on its own subdomain. */
+    linkHub: "https://link.rukon.dev",
   },
   /**
    * The CV is no longer a static file link.
@@ -100,12 +102,36 @@ export const nav: readonly NavItem[] = [
 ];
 
 /**
- * Extra footer destinations that aren't part of the primary nav.
+ * The footer.
  *
- * The header nav is anchor-driven (it tracks the active homepage section), so
- * adding a real route to it would break that behaviour for one item. These
- * live in the footer instead, which is a plain link list.
+ * `bio` is the footer's one-paragraph introduction: the name, the role in a
+ * sentence, and the hero headline. `projectSlugs` picks which projects the
+ * Projects column lists, in homepage order (the flagship, its two subsystems,
+ * then the featured work); names and URLs are read from the public project
+ * data, so a slug that is hidden or renamed drops out rather than linking to
+ * a 404. `aiLinks` are the machine-readable views of this site.
  */
-export const footerLinks = [
-  { label: "All Projects", href: site.workHref },
-] as const;
+export const footer = {
+  bio: `${site.name}. IT Systems & Operations Lead and full-stack developer in Cyberjaya, Malaysia. ${site.headline}`,
+  projectSlugs: [
+    "rpoms",
+    "rpoms-print-engine",
+    "rpoms-ai",
+    "researchforge",
+    "e-waste-circularity-platform",
+    "laptop-qc-tool",
+    "router-retest-distribution",
+  ],
+  aiLinks: [
+    { label: "llms.txt", href: "/llms.txt" },
+    { label: "llms-full.txt", href: "/llms-full.txt" },
+    { label: "This site as Markdown", href: "/index.md" },
+    { label: "RSS", href: "/feed.xml" },
+  ],
+  social: [
+    { label: "GitHub", href: site.links.github },
+    { label: "LinkedIn", href: site.links.linkedin },
+    { label: "Email", href: site.emailHref },
+    { label: "link.rukon.dev", href: site.links.linkHub },
+  ],
+} as const;
