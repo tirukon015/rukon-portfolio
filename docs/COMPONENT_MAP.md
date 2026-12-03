@@ -9,7 +9,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | --- | --- | --- |
 | all | `app/layout.tsx` | `ThemeProvider`, `Header`, `Footer`, `JsonLd` (Person, WebSite) |
 | `/` | `app/page.tsx` | `Hero` → `FeaturedWork` → `GithubActivity` → `Capabilities` → `Experience` → `About` → `LatestWriting` → `Contact` |
-| `/work` | `app/work/page.tsx` | `Breadcrumbs`, `WorkFilter` (client), which renders the `HRProjectCard` list and `UpcomingProjectCard` (when upcoming items exist) |
+| `/work` | `app/work/page.tsx` | `Breadcrumbs`, `WorkFilter` (client), which renders the `HRProjectCard` list and `UpcomingProjectCard` (when upcoming items exist), then `ExperimentsList` |
 | `/work/[slug]` | `app/work/[slug]/page.tsx` | page-local layout: badges, `ProjectMark`, value proposition, `previewFigure`, meta grid, highlights, `Tag`, CTA, related posts |
 | `/work/[slug]/case-study` | `app/work/[slug]/case-study/page.tsx` | page-local: header meta, workflow strip, ecosystem band, sections with figures and notes, status table, tech groups, limitations, roadmap, links, notice |
 | `/blog` | `app/blog/page.tsx` | `BlogIndex` |
@@ -52,6 +52,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | `hr-project-card.tsx` | `/work` (via `WorkFilter`) | thumbnail from `previewFigure`, badges (NDA-Safe, University/Personal Project), value proposition, up to 5 highlights, 6 technologies |
 | `upcoming-project-card.tsx` | `/work` (via `WorkFilter`) | renders `upcomingProjects` (empty at baseline) |
 | `work-filter.tsx` (client) | `/work` | category filter from `projectCategories` |
+| `experiments-list.tsx` | `/work`, under the cards | `experiments` from `content/projects.ts`: plain rows for hobby tools, no cards or case studies; renders nothing when the list is empty |
 
 ## Blog components (`components/blog/`)
 

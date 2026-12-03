@@ -3,6 +3,32 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-03 (GitHub audit: two projects, three articles, five corrections)
+
+### Added
+- Project **Neks Cloud** (`/work/neks-cloud`): self-hosted cloud drive, secondary
+  tier, also in the footer project list. States plainly that it was built
+  with an AI coding agent and has one user.
+- Project **Commerce Operations Hub** (`/work/commerce-operations-hub`): a
+  front-end prototype for the employer, confidential, written with sanitised
+  names at source (no new entry in the confidentiality registry needed).
+- **Experiments & personal tools** list at the foot of `/work`
+  (`ExperimentsList`, data in `experiments` in `src/content/projects.ts`):
+  Neks Media Player, RKN GPM, ChatVault, WorkAreaGuard. Plain rows, no cards,
+  no case studies, no repository links. Also listed in `/llms-full.txt`.
+- Three articles dated 3 December 2026: resumable chunked uploads, seekable
+  on-demand video transcoding, and previewing a hosted storefront Liquid
+  theme locally. Registered in `content-planning/blog-database.json`.
+
+### Changed
+- Five entries brought back in line with their repositories: RPOMS Print
+  Engine (430 app tests in CI on 29 November, late-November features, stale
+  notes, CI state), ITMS (341 tests), the laptop QC tool (v1.6.0, central
+  server, lifecycle; figures attributed to release notes), SpenDrop
+  (Next.js 16, 619 iOS checks, schema V6), LinkNest (real libraries, QR and
+  analytics as unreleased, period).
+- `npm test` now expects 17 projects.
+
 ## 2026-12-03 (RPOMS figures re-measured)
 
 ### Changed

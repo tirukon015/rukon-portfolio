@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
+import { ExperimentsList } from "@/components/work/experiments-list";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
 import { WorkFilter, type WorkFilterItem } from "@/components/work/work-filter";
@@ -106,6 +107,8 @@ export default async function WorkIndexPage() {
 
         {/* Category Navigation & Level 1 HR Overviews */}
         <WorkFilter items={items} />
+
+        <ExperimentsList />
       </Container>
     </div>
   );

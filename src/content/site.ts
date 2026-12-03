@@ -118,6 +118,7 @@ export const footer = {
     "rpoms-print-engine",
     "rpoms-ai",
     "researchforge",
+    "neks-cloud",
     "e-waste-circularity-platform",
     "laptop-qc-tool",
     "router-retest-distribution",
