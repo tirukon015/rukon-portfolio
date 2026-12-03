@@ -25,7 +25,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Hero portrait spotlight (soft resting glimpse, a focused spot once the pointer is within 72 px of the portrait, tap toggle on touch) | Live | `hero-spotlight.tsx` |
 | Tiered Selected Work: flagship with facts, workflow and ecosystem (no screenshot since 2026-10-01); featured blocks always show the project mark (screenshot stays on the project page and `/work`); "Other work" rows | Live | `sections/featured-work.tsx` |
 | Live GitHub contribution heatmap with tooltip | Live (needs `GITHUB_TOKEN`) | `sections/github-activity.tsx` |
-| GitHub stats under the heatmap: active days, longest streak, language count, previous-year commits, language bar (top 5 + Other). Hidden when the query fails; private-repo languages need the token's `repo` scope | Live (needs `GITHUB_TOKEN`) | `sections/github-activity.tsx`, `lib/github/stats.ts` |
+| GitHub stats under the heatmap: active days, longest streak, language count, previous-year commits, language bar (top 5 + Other; each repository counts once, split by its own language mix, not summed bytes). Hidden when the query fails; private-repo languages need the token's `repo` scope | Live (needs `GITHUB_TOKEN`) | `sections/github-activity.tsx`, `lib/github/stats.ts` |
 | "What I Build": five capabilities, each with project evidence links | Live | `sections/capabilities.tsx`, `content/skills.ts` |
 | Experience, About, Latest writing (3 newest) | Live | `sections/*` |
 | Contact form → email | Live (needs `RESEND_API_KEY`) | `sections/contact.tsx`, `api/contact` |
