@@ -16,6 +16,7 @@ export const post: BlogPost = {
     "one-storage-interface-three-backends",
     "supabase-session-pooler-emaxconnsession-postmortem",
     "nextjs-error-boundary-auto-retry-jitter",
+    "postgres-js-pipelining-supabase-transaction-pooler-hang",
   ],
   sections: [
     {

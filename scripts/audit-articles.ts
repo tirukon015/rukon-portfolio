@@ -11,7 +11,7 @@
  * With --strict it exits non-zero on errors (not on advisory notes).
  */
 import fs from "node:fs";
-import { sortedPosts } from "../src/content/posts";
+import { sortedPosts, RELATED_POSTS_MAX } from "../src/content/posts";
 import { projects } from "../src/content/projects";
 import { usedCategories } from "../src/content/posts";
 import { categoryMeta } from "../src/content/categories";
@@ -44,7 +44,9 @@ const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
 
 const titles = new Map<string, string[]>();
 const descs = new Map<string, string[]>();
-const stats = { internalLinks: 0, projectLinks: 0, articleLinks: 0, questionHeadings: 0, withRelatedProjects: 0 };
+const stats = { internalLinks: 0, projectLinks: 0, articleLinks: 0, questionHeadings: 0, withRelatedProjects: 0, orphans: 0 };
+/** Inbound article links per slug: body links and the related posts the page actually renders. */
+const inbound = new Map<string, Set<string>>(posts.map((p) => [p.slug, new Set<string>()]));
 
 for (const p of posts) {
   const t = p.seoTitle ?? p.title;
@@ -80,12 +82,17 @@ for (const p of posts) {
     }
   }
   for (const r of p.relatedPosts ?? []) if (!slugs.has(r)) add(p.slug, "error", `relatedPosts names missing article ${r}`);
+  if ((p.relatedPosts?.length ?? 0) > RELATED_POSTS_MAX) add(p.slug, "note", `relatedPosts has ${p.relatedPosts!.length} entries; only ${RELATED_POSTS_MAX} are shown`);
+  for (const target of [...links.map((l) => l.match(/^\/blog\/([^/]+)$/)?.[1]), ...(p.relatedPosts ?? []).slice(0, RELATED_POSTS_MAX)]) {
+    if (target && target !== p.slug) inbound.get(target)?.add(p.slug);
+  }
   if (p.relatedProjects?.length) stats.withRelatedProjects++;
   if (!links.length && !related.length && !(p.relatedPosts?.length)) add(p.slug, "note", "no internal links in the body or related lists");
 
   const q = p.sections.filter((s) => /\?$/.test(s.heading.trim())).length;
   stats.questionHeadings += q;
 }
+for (const [slug, from] of inbound) if (!from.size) { stats.orphans++; add(slug, "error", "orphan: no other article links to it (body or Keep reading)"); }
 for (const [t, s] of titles) if (s.length > 1) for (const slug of s) add(slug, "error", `duplicate title "${t}" (${s.join(", ")})`);
 for (const [, s] of descs) if (s.length > 1) for (const slug of s) add(slug, "error", `duplicate description (${s.join(", ")})`);
 
@@ -97,7 +104,7 @@ const byMsg = (fs: Finding[]) => {
   return [...m].sort((a, b) => b[1] - a[1]);
 };
 console.log(`articles: ${posts.length}`);
-console.log(`internal links: ${stats.internalLinks} (to projects ${stats.projectLinks}, to articles ${stats.articleLinks}); articles with relatedProjects: ${stats.withRelatedProjects}; question headings: ${stats.questionHeadings}`);
+console.log(`internal links: ${stats.internalLinks} (to projects ${stats.projectLinks}, to articles ${stats.articleLinks}); articles with relatedProjects: ${stats.withRelatedProjects}; question headings: ${stats.questionHeadings}; orphans: ${stats.orphans}`);
 console.log(`errors: ${errors.length}, notes: ${notes.length}`);
 for (const [m, n] of byMsg(errors)) console.log(`  error x${n}: ${m}`);
 for (const [m, n] of byMsg(notes)) console.log(`  note  x${n}: ${m}`);

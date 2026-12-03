@@ -17,6 +17,7 @@ export const post: BlogPost = {
     "google-oidc-pkce-device-provisioning-revocable-tokens",
     "every-policy-was-correct-and-every-policy-was-inert",
     "supabase-google-sign-in-redirects-to-localhost-with-token",
+    "google-sign-in-server-side-pkce-per-service-grants-read-every-request",
   ],
   sections: [
     {

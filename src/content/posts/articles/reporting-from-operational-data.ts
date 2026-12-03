@@ -12,7 +12,7 @@ export const post: BlogPost = {
     contentType: "Technical Guide",
     searchIntent: "informational",
     relatedProjects: ["rpoms"],
-    relatedPosts: ["what-is-a-production-management-system", "how-admin-panels-help-manage-operational-data"],
+    relatedPosts: ["what-is-a-production-management-system", "how-admin-panels-help-manage-operational-data", "replacing-dashboard-polling-with-server-sent-events"],
     sections: [
       {
         heading: "What is reporting from operational data?",
