@@ -1,0 +1,316 @@
+/**
+ * Authentication configuration tests.
+ *
+ *   tsx --conditions=react-server scripts/verify-auth-config.ts
+ *
+ * Covers what happens when a secret is missing, too short, a retired public
+ * default, or rotated; that tokens are validated strictly; that the routes
+ * answer 503 rather than fall back; and that no secret value reaches a log or
+ * a response. Nothing here writes to the access-request store.
+ */
+import { createHmac } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  getSecret,
+  isSecretConfigured,
+  MissingSecretError,
+  requireSecret,
+  type SecretName,
+} from "../src/lib/access/secrets";
+import {
+  ADMIN_COOKIE_NAME,
+  approveAccessRequest,
+  createAdminSession,
+  isAccessConfigured,
+  isAdminLoginConfigured,
+  submitAccessRequest,
+  verifyAccessSession,
+  verifyAdminPassword,
+  verifyAdminSession,
+  verifyDecisionToken,
+  verifyMagicToken,
+} from "../src/lib/access/service";
+import { createGrantToken, isGrantConfigured, verifyGrantToken } from "../src/lib/cv-access/grant";
+import { POST as adminLogin } from "../src/app/api/admin/login/route";
+import { POST as accessRequest } from "../src/app/api/access/request/route";
+
+let passed = 0;
+let failed = 0;
+
+function assert(condition: boolean, name: string, detail?: string) {
+  if (condition) {
+    passed++;
+    console.log(`  [PASS] ${name}`);
+  } else {
+    failed++;
+    console.log(`  [FAIL] ${name} ${detail ? "- " + detail : ""}`);
+  }
+}
+
+// Everything the code under test logs is captured, then searched for secrets.
+const captured: string[] = [];
+for (const level of ["error", "warn", "info"] as const) {
+  console[level] = (...args: unknown[]) => {
+    captured.push(args.map((a) => (a instanceof Error ? `${a.name}: ${a.message}` : String(a))).join(" "));
+  };
+}
+
+const NAMES: SecretName[] = ["ACCESS_SECRET", "ADMIN_SECRET", "ADMIN_PASSWORD", "CV_ACCESS_SECRET"];
+const env = process.env as Record<string, string | undefined>;
+
+function configure(mode: "production" | "development", values: Partial<Record<SecretName, string>> = {}) {
+  env.NODE_ENV = mode;
+  for (const name of NAMES) delete env[name];
+  delete env.RESEND_API_KEY; // no test may send email
+  for (const [name, value] of Object.entries(values)) env[name] = value;
+}
+
+// Test-only values. Distinct, so a leak can be traced to the variable.
+const GOOD = {
+  ACCESS_SECRET: "test-access-secret-0123456789abcdef-0123456789",
+  ADMIN_SECRET: "test-admin-secret-0123456789abcdef-01234567890",
+  ADMIN_PASSWORD: "test-admin-password-42",
+  CV_ACCESS_SECRET: "test-cv-secret-0123456789abcdef",
+} satisfies Record<SecretName, string>;
+const ROTATED = {
+  ACCESS_SECRET: "rotated-access-secret-fedcba9876543210-fedcba98",
+  ADMIN_SECRET: "rotated-admin-secret-fedcba9876543210-fedcba987",
+  ADMIN_PASSWORD: "rotated-admin-password-43",
+  CV_ACCESS_SECRET: "rotated-cv-secret-fedcba9876543210",
+} satisfies Record<SecretName, string>;
+
+// The defaults this repository used to ship. Assembled from pieces so the
+// values are not written out in the source again.
+const RETIRED = {
+  ACCESS_SECRET: ["rukon", "portfolio", "access", "hmac", "key", "2026"].join("-"),
+  ADMIN_SECRET: ["rukon", "admin", "access", "key", "2026"].join("-"),
+  ADMIN_PASSWORD: ["rukon", "2026"].join(""),
+  CV_ACCESS_SECRET: ["rukon", "portfolio", "secure", "cv", "access", "key", "2026"].join("-"),
+} satisfies Record<SecretName, string>;
+
+const hmac = (payload: string, secret: string) => createHmac("sha256", secret).update(payload).digest("base64url");
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+const throwsMissing = (fn: () => unknown, variable: SecretName) => {
+  try {
+    fn();
+    return false;
+  } catch (err) {
+    return err instanceof MissingSecretError && err.variable === variable;
+  }
+};
+
+const STORE_FILE = path.join(process.cwd(), "private", "data", "access-requests.json");
+const storeSnapshot = () => (fs.existsSync(STORE_FILE) ? fs.readFileSync(STORE_FILE, "utf-8") : null);
+const storeBefore = storeSnapshot();
+
+const jsonRequest = (url: string, body: unknown, ip = "203.0.113.10") =>
+  new Request(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
+    body: JSON.stringify(body),
+  });
+
+async function main() {
+  console.log("==================================================");
+  console.log("AUTHENTICATION CONFIGURATION SUITE");
+  console.log("==================================================\n");
+
+  // ------------------------------------------------------------------
+  console.log("1. Production with no secrets configured (fail closed)...");
+  configure("production");
+  for (const name of NAMES) {
+    assert(getSecret(name) === null, `${name} unset -> no secret, no fallback`);
+    assert(throwsMissing(() => requireSecret(name), name), `${name} unset -> requireSecret throws MissingSecretError`);
+  }
+  assert(!isAccessConfigured(), "Visitor access reports not configured");
+  assert(!isAdminLoginConfigured(), "Admin sign-in reports not configured");
+  assert(!isGrantConfigured(), "CV grant reports not configured");
+  assert(throwsMissing(() => createAdminSession(), "ADMIN_SECRET"), "Admin session cannot be minted");
+  assert(throwsMissing(() => verifyAdminPassword(RETIRED.ADMIN_PASSWORD), "ADMIN_PASSWORD"), "Old default password is not accepted; check refuses to run");
+  assert(createGrantToken() === null, "CV grant cannot be minted");
+
+  let submitError: unknown;
+  try {
+    await submitAccessRequest({ name: "Test", email: "test@example.com", reason: "config test" });
+  } catch (err) {
+    submitError = err;
+  }
+  assert(submitError instanceof MissingSecretError, "Access request is refused before anything is recorded");
+  let approveError: unknown;
+  try {
+    await approveAccessRequest("req_0_deadbeef");
+  } catch (err) {
+    approveError = err;
+  }
+  assert(approveError instanceof MissingSecretError, "Approval is refused without the signing secret");
+
+  // The exploit this change closes: tokens forged with the public defaults.
+  const future = nowSeconds() + 3600;
+  assert(!verifyAdminSession(`${future}.${hmac(`admin:${future}`, RETIRED.ADMIN_SECRET)}`), "Admin session forged with the old default key is rejected");
+  assert(!verifyDecisionToken("req_1_abcd", hmac("req_1_abcd:decision", RETIRED.ACCESS_SECRET)), "Decision link forged with the old default key is rejected");
+  assert(!verifyMagicToken(`req_1_abcd.aa.${hmac("req_1_abcd:aa", RETIRED.ACCESS_SECRET)}`).valid, "Magic link forged with the old default key is rejected");
+  assert(!(await verifyAccessSession(`req_1_abcd.${future}.${hmac(`req_1_abcd:${future}`, RETIRED.ACCESS_SECRET)}`)), "Visitor session forged with the old default key is rejected");
+  assert(!verifyGrantToken(`${future}.${hmac(String(future), RETIRED.CV_ACCESS_SECRET)}`), "CV grant forged with the old default key is rejected");
+
+  // ------------------------------------------------------------------
+  console.log("\n2. Production with invalid values...");
+  for (const name of NAMES) {
+    configure("production", { ...GOOD, [name]: "short" });
+    assert(!isSecretConfigured(name), `${name} too short -> rejected`);
+    configure("production", { ...GOOD, [name]: "   " });
+    assert(!isSecretConfigured(name), `${name} blank -> rejected`);
+    configure("production", { ...GOOD, [name]: RETIRED[name] });
+    assert(!isSecretConfigured(name), `${name} set to its retired public default -> rejected`);
+  }
+  configure("production", { ...GOOD, ADMIN_PASSWORD: RETIRED.ADMIN_PASSWORD });
+  assert(!isAdminLoginConfigured(), "Admin sign-in is disabled while the password is the retired default");
+
+  // ------------------------------------------------------------------
+  console.log("\n3. Production with valid secrets (existing behaviour preserved)...");
+  configure("production", GOOD);
+  assert(isAccessConfigured() && isAdminLoginConfigured() && isGrantConfigured(), "All features report configured");
+
+  const admin = createAdminSession();
+  assert(verifyAdminSession(admin), "Admin session round-trips");
+  const [adminExpiry, adminSig] = admin.split(".");
+  assert(Number(adminExpiry) - nowSeconds() <= 86400 && Number(adminExpiry) - nowSeconds() > 86000, "Admin session expires in 24 hours");
+  assert(!verifyAdminSession(`${Number(adminExpiry) + 1}.${adminSig}`), "Admin session with an edited expiry is rejected");
+  assert(!verifyAdminSession(`${adminExpiry}.${adminSig.slice(0, -2)}`), "Admin session with a truncated signature is rejected");
+  assert(!verifyAdminSession(undefined) && !verifyAdminSession("") && !verifyAdminSession("a.b.c"), "Missing or malformed admin session is rejected");
+  const past = nowSeconds() - 10;
+  assert(!verifyAdminSession(`${past}.${hmac(`admin:${past}`, GOOD.ADMIN_SECRET)}`), "Expired admin session is rejected even with a valid signature");
+  for (const odd of ["1e99", "Infinity", "", " 9999999999", "0x7fffffff"]) {
+    assert(!verifyAdminSession(`${odd}.${hmac(`admin:${odd}`, GOOD.ADMIN_SECRET)}`), `Non-numeric expiry ${JSON.stringify(odd)} is rejected even when signed`);
+  }
+  assert(!verifyAdminSession(`${future}.${hmac(`admin:${future}`, GOOD.ACCESS_SECRET)}`), "Admin session signed with the visitor key is rejected");
+
+  assert(verifyAdminPassword(GOOD.ADMIN_PASSWORD), "Correct admin password is accepted");
+  assert(!verifyAdminPassword(GOOD.ADMIN_PASSWORD + "x") && !verifyAdminPassword("wrong"), "Wrong admin password is rejected");
+  assert(!verifyAdminPassword(GOOD.ADMIN_SECRET), "The signing secret is not accepted as the password");
+  assert(!verifyAdminPassword(undefined) && !verifyAdminPassword(12345) && !verifyAdminPassword(["x"]) && !verifyAdminPassword(""), "Non-string or empty password is rejected");
+
+  assert(verifyDecisionToken("req_1_abcd", hmac("req_1_abcd:decision", GOOD.ACCESS_SECRET)), "Decision link signed with the configured key verifies");
+  assert(!verifyDecisionToken("req_2_abcd", hmac("req_1_abcd:decision", GOOD.ACCESS_SECRET)), "Decision link for another request is rejected");
+  assert(!verifyDecisionToken("req_1_abcd", "x") && !verifyDecisionToken("req_1_abcd", ""), "Short or empty decision token is rejected without throwing");
+
+  assert(!verifyMagicToken("").valid && !verifyMagicToken("a.b").valid && !verifyMagicToken("a.b.c").valid, "Malformed magic link is rejected");
+  assert(!(await verifyAccessSession("")) && !(await verifyAccessSession("a.b.c")), "Malformed visitor session is rejected");
+  assert(!(await verifyAccessSession(`req_1_abcd.${past}.${hmac(`req_1_abcd:${past}`, GOOD.ACCESS_SECRET)}`)), "Expired visitor session is rejected even with a valid signature");
+
+  const grant = createGrantToken();
+  assert(Boolean(grant) && verifyGrantToken(grant ?? undefined), "CV grant round-trips");
+  assert(!verifyGrantToken(`${past}.${hmac(String(past), GOOD.CV_ACCESS_SECRET)}`), "Expired CV grant is rejected");
+  assert(!verifyGrantToken(`1e99.${hmac("1e99", GOOD.CV_ACCESS_SECRET)}`), "CV grant with a non-numeric expiry is rejected");
+  assert(!verifyGrantToken(undefined) && !verifyGrantToken("nodot") && !verifyGrantToken(".sig"), "Missing or malformed CV grant is rejected");
+
+  // ------------------------------------------------------------------
+  console.log("\n4. Secret rotation invalidates everything the old secret signed...");
+  configure("production", GOOD);
+  const oldAdmin = createAdminSession();
+  const oldGrant = createGrantToken();
+  const oldDecision = hmac("req_1_abcd:decision", GOOD.ACCESS_SECRET);
+  configure("production", ROTATED);
+  assert(!verifyAdminSession(oldAdmin), "Admin session from before ADMIN_SECRET rotation is rejected");
+  assert(!verifyGrantToken(oldGrant ?? undefined), "CV grant from before CV_ACCESS_SECRET rotation is rejected");
+  assert(!verifyDecisionToken("req_1_abcd", oldDecision), "Decision link from before ACCESS_SECRET rotation is rejected");
+  assert(!verifyAdminPassword(GOOD.ADMIN_PASSWORD) && verifyAdminPassword(ROTATED.ADMIN_PASSWORD), "Only the new admin password works after rotation");
+  assert(verifyAdminSession(createAdminSession()), "New sessions work with the rotated secret");
+
+  // ------------------------------------------------------------------
+  console.log("\n5. Development with nothing configured...");
+  configure("development");
+  for (const name of ["ACCESS_SECRET", "ADMIN_SECRET", "CV_ACCESS_SECRET"] as const) {
+    const generated = getSecret(name);
+    assert(Boolean(generated) && generated!.length >= 32, `${name} gets a random per-process key`);
+    assert(getSecret(name) === generated, `${name} generated key is stable within the process`);
+    assert(generated !== RETIRED[name], `${name} generated key is not the retired default`);
+  }
+  assert(getSecret("ACCESS_SECRET") !== getSecret("ADMIN_SECRET"), "Generated keys differ per purpose");
+  assert(getSecret("ADMIN_PASSWORD") === null, "The admin password is never generated");
+  assert(!isAdminLoginConfigured(), "Admin sign-in stays disabled in development until a password is set");
+  configure("development", { ACCESS_SECRET: "short" });
+  assert(getSecret("ACCESS_SECRET") === null, "A configured but invalid value is not silently replaced in development");
+
+  // ------------------------------------------------------------------
+  console.log("\n6. Routes...");
+  configure("production");
+  let res = await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: RETIRED.ADMIN_PASSWORD }));
+  let text = await res.text();
+  assert(res.status === 503, "POST /api/admin/login answers 503 when unconfigured", `got ${res.status}`);
+  assert(!res.headers.get("set-cookie"), "No cookie is set by an unconfigured admin login");
+  assert(!/ADMIN_|SECRET|PASSWORD/.test(text), "The 503 body names no variable");
+
+  configure("production", { ADMIN_PASSWORD: GOOD.ADMIN_PASSWORD });
+  res = await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: GOOD.ADMIN_PASSWORD }));
+  assert(res.status === 503 && !res.headers.get("set-cookie"), "Admin login answers 503 when only the password is set (no signing secret)");
+
+  configure("production", GOOD);
+  res = await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: "wrong-password" }, "203.0.113.20"));
+  assert(res.status === 401 && !res.headers.get("set-cookie"), "Wrong password answers 401 with no cookie");
+  res = await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: RETIRED.ADMIN_PASSWORD }, "203.0.113.20"));
+  assert(res.status === 401, "The old default password answers 401");
+  res = await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: GOOD.ADMIN_PASSWORD }, "203.0.113.20"));
+  const cookie = res.headers.get("set-cookie") ?? "";
+  assert(res.status === 200 && cookie.startsWith(`${ADMIN_COOKIE_NAME}=`), "Correct password answers 200 and sets the admin cookie");
+  assert(/HttpOnly/i.test(cookie) && /Secure/i.test(cookie) && /SameSite=lax/i.test(cookie), "Admin cookie is HttpOnly, Secure, SameSite=Lax");
+  assert(/Max-Age=86400/i.test(cookie), "Admin cookie lasts 24 hours");
+  const cookieValue = decodeURIComponent(cookie.split(";")[0].slice(ADMIN_COOKIE_NAME.length + 1));
+  assert(verifyAdminSession(cookieValue), "The cookie the route sets is a valid admin session");
+  res = await adminLogin(new Request("http://localhost/api/admin/login", { method: "POST", body: "{not json" }));
+  assert(res.status === 400, "Malformed body answers 400");
+
+  let last = 0;
+  for (let i = 0; i < 6; i++) {
+    last = (await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: `guess-${i}` }, "203.0.113.30"))).status;
+  }
+  assert(last === 429, "Sixth failed attempt from one address answers 429", `got ${last}`);
+  res = await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: GOOD.ADMIN_PASSWORD }, "203.0.113.30"));
+  assert(res.status === 429, "A blocked address stays blocked even with the right password");
+  res = await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: GOOD.ADMIN_PASSWORD }, "203.0.113.31"));
+  assert(res.status === 200, "Another address is not affected by the block");
+
+  configure("production");
+  res = await accessRequest(jsonRequest("http://localhost/api/access/request", { name: "Test", email: "test@example.com", reason: "config test" }));
+  text = await res.text();
+  assert(res.status === 503, "POST /api/access/request answers 503 when unconfigured", `got ${res.status}`);
+  assert(!/ACCESS_|SECRET/.test(text), "The 503 body names no variable");
+
+  // ------------------------------------------------------------------
+  console.log("\n7. Nothing leaked, nothing written...");
+  assert(storeSnapshot() === storeBefore, "The access-request store was not created or changed");
+  const log = captured.join("\n");
+  const secretValues = [...Object.values(GOOD), ...Object.values(ROTATED), ...Object.values(RETIRED)];
+  assert(!secretValues.some((v) => log.includes(v)), "No secret value appears in anything logged");
+  assert(/\[auth-config\] ADMIN_SECRET is not set/.test(log), "A missing secret is reported once by name, for the operator");
+  assert(captured.filter((l) => l.includes("ADMIN_SECRET is not set")).length === 1, "The missing-secret notice is not repeated");
+  const missing = new MissingSecretError("ADMIN_PASSWORD");
+  assert(missing.message === "ADMIN_PASSWORD is not configured.", "MissingSecretError carries the variable name only");
+
+  // No hard-coded fallback for anything secret-like anywhere in src/.
+  const offenders: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (full.includes(path.join("content", "posts"))) continue; // article text, not code
+        walk(full);
+      } else if (/\.(ts|tsx)$/.test(entry.name)) {
+        const source = fs.readFileSync(full, "utf-8");
+        if (/process\.env\.\w*(SECRET|PASSWORD|TOKEN|KEY)\w*\s*(\|\||\?\?)\s*["'`]/.test(source)) offenders.push(full);
+      }
+    }
+  };
+  walk(path.join(process.cwd(), "src"));
+  assert(offenders.length === 0, "No source file gives a secret a literal fallback", offenders.join(", "));
+
+  console.log("\n==================================================");
+  console.log(`SUMMARY: ${passed} PASSED, ${failed} FAILED`);
+  console.log("==================================================");
+  if (failed > 0) process.exit(1);
+}
+
+main().catch((err) => {
+  console.log("Suite crashed:", err instanceof Error ? err.stack : err);
+  process.exit(1);
+});
