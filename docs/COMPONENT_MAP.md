@@ -7,7 +7,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 
 | Route | File | Composed of |
 | --- | --- | --- |
-| all | `app/layout.tsx` | `ThemeProvider`, `Header`, `Footer`, `JsonLd` (Person, WebSite) |
+| all | `app/layout.tsx` | `ThemeProvider`, `Header`, `Footer`, `JsonLd` (Person, WebSite), `GoogleAnalytics` (when enabled) |
 | `/` | `app/page.tsx` | `Hero` → `FeaturedWork` → `GithubActivity` → `Capabilities` → `Experience` → `About` → `LatestWriting` → `Contact` |
 | `/work` | `app/work/page.tsx` | `Breadcrumbs`, `WorkFilter` (client), which renders the `HRProjectCard` list and `UpcomingProjectCard` (when upcoming items exist), then `ExperimentsList` |
 | `/work/[slug]` | `app/work/[slug]/page.tsx` | page-local layout: badges, `ProjectMark`, value proposition, `previewFigure`, meta grid, highlights, `Tag`, CTA, related posts |
@@ -83,6 +83,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | `HeatmapTooltip` (client) | `components/heatmap-tooltip.tsx` | contribution tooltip |
 | `ThemeProvider`, `ThemeToggle` (client) | `components/theme-*.tsx` | `next-themes`, `attribute="data-theme"`, default system |
 | `JsonLd` | `components/seo/json-ld.tsx` | structured data script |
+| `GoogleAnalytics` (client) | `components/analytics/google-analytics.tsx` | wraps the `@next/third-parties` Google tag; renders nothing under `/admin`. The root layout decides whether to render it at all (ID set, no authorized or admin session) |
 | Icons | `components/icons.tsx` | brand icons not in lucide |
 
 ## Libraries (`lib/`)
