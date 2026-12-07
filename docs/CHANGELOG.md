@@ -3,6 +3,31 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-08 (authentication secrets: no fallbacks)
+
+### Security
+- Removed every hard-coded fallback: the default admin password, the default
+  signing keys for admin sessions and visitor access, and the default CV grant
+  key. A deployment without its secrets was signing sessions with values
+  published in this repository.
+- `ACCESS_SECRET`, `ADMIN_SECRET`, `ADMIN_PASSWORD` and `CV_ACCESS_SECRET` are
+  now required, with minimum lengths, and the retired defaults are refused.
+  When one is missing the affected route answers 503 and no existing token
+  verifies. The admin password is no longer interchangeable with the signing key.
+- Admin password and decision-link checks are constant-time; admin sign-in is
+  limited to 5 failed attempts per address per 15 minutes; expiry values must
+  be plain digits; approvals are capped at 90 days; visitor text is escaped in
+  notification emails.
+
+### For developers
+- **Before deploying:** set `ACCESS_SECRET`, `ADMIN_SECRET` and
+  `ADMIN_PASSWORD` (and `CV_ACCESS_SECRET` if absent) in Vercel. Until then
+  admin sign-in and access requests answer 503. Every session and link signed
+  with the old defaults stops working, by design.
+- All secret reads go through `src/lib/access/secrets.ts`. `npm test` now also
+  runs `scripts/verify-auth-config.ts` (101 checks). See PROJECT_SPEC §6a.
+- `.env.example` is now tracked, with placeholders only.
+
 ## 2026-12-03 (polish pass after the audit)
 
 ### Changed
