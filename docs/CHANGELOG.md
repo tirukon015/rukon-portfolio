@@ -3,6 +3,40 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-08 (public pages prerendered and cached)
+
+Builds on the three entries below (SEO, authentication secrets, Google
+Analytics) and needs all of them.
+
+### Changed
+- **Public pages are prerendered and cached.** Every page used to be rendered
+  per request and sent `Cache-Control: private, no-store`, because the root
+  layout read the session cookie. Pages now live in two trees behind the same
+  URLs: `app/(site)` (no cookie, public projection, static / hourly ISR) and
+  `app/private` (session verified per request, never cached). `src/proxy.ts`
+  sends a request that carries a session cookie to the second tree and answers
+  404 to direct requests for `/private`. See ARCHITECTURE §3.
+- `/cv` is static: the `?from=` label is read in the browser on submit.
+- Signing out of an authorized session is a full page load.
+- Google Analytics is rendered by `SiteChrome` in the public tree only;
+  behaviour is unchanged (never for an authorized or admin session, never
+  under `/admin`), and `AnalyticsOptOut` covers a session that starts after
+  the tag was loaded.
+- `/private/*` sends `X-Robots-Tag: noindex, nofollow`.
+
+### For developers
+- Routes moved into the `(site)` route group (URLs unchanged). The four
+  session-dependent pages are views in `components/pages/*`. A new page needs
+  a file in both trees and an entry in `MIRRORED`
+  (`lib/access/session-routing.ts`). Never read a cookie in `app/(site)` or the
+  root layout: it makes the page uncacheable, and `npm test` fails on it.
+- The proxy grants nothing; it only checks that a cookie is present. The
+  session is verified in the private tree. `scripts/verify-auth-config.ts`
+  gained 44 cases for this. Cookie names moved to
+  `lib/access/cookie-names.ts`, re-exported by `service.ts`, values unchanged.
+- Not changed, known: a page that calls `notFound()` answers 404 with a
+  client-rendered body (as before).
+
 ## 2026-12-08 (SEO: technical fixes, titles, structured data, content)
 
 ### Fixed

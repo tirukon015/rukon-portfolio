@@ -10,7 +10,6 @@ import { UpcomingProjectCard } from "@/components/work/upcoming-project-card";
 import { allProjects, publicProjects, upcomingProjects, type Project } from "@/content/projects";
 import { getPostCountsByProject } from "@/content/posts";
 import { site } from "@/content/site";
-import { isAuthorizedSession } from "@/lib/confidentiality/auth";
 import {
   absoluteUrl,
   breadcrumbSchema,
@@ -21,17 +20,11 @@ import {
 } from "@/lib/seo";
 
 
-/**
- * Articles are released on an editorial schedule (see `publishedPosts`), so
- * this route re-renders hourly to pick up an article on its publication day.
- */
-export const revalidate = 3600;
-
 const title = "Work";
 const description =
   "Case studies of real systems: a Next.js and PostgreSQL operations platform, a Web Bluetooth label engine, an AI inspection system, an inventory management system, a production website, a live AI research assistant and iOS apps.";
 
-export const metadata: Metadata = {
+export const workIndexMetadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/work" },
@@ -44,8 +37,15 @@ const crumbs = [
   { name: "Work", href: "/work" },
 ];
 
-export default async function WorkIndexPage() {
-  const isAuthorized = await isAuthorizedSession();
+/**
+ * The /work page, as a view shared by two routes.
+ *
+ * `app/(site)` renders it with `isAuthorized={false}`: no session is read,
+ * so the page is prerendered and cached. `app/private` renders the same view
+ * after verifying the visitor's session (see docs/ARCHITECTURE.md §3). Only
+ * the caller decides which projection is shown; this file never reads a cookie.
+ */
+export function WorkIndexView({ isAuthorized }: { isAuthorized: boolean }) {
   const currentProjects: Project[] = isAuthorized
     ? allProjects.filter((p: Project) => !p.hidden)
     : publicProjects;

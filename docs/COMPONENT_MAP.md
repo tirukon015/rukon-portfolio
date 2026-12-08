@@ -7,17 +7,19 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 
 | Route | File | Composed of |
 | --- | --- | --- |
-| all | `app/layout.tsx` | `ThemeProvider`, `Header`, `Footer`, `JsonLd` (Person, WebSite), `GoogleAnalytics` (when enabled) |
-| `/` | `app/page.tsx` | `Hero` → `FeaturedWork` → `GithubActivity` → `Capabilities` → `Experience` → `About` → `LatestWriting` → `Contact` |
-| `/work` | `app/work/page.tsx` | `Breadcrumbs`, `WorkFilter` (client), which renders the `HRProjectCard` list and `UpcomingProjectCard` (when upcoming items exist), then `ExperimentsList` |
-| `/work/[slug]` | `app/work/[slug]/page.tsx` | page-local layout: badges, `ProjectMark`, value proposition, `previewFigure`, meta grid, highlights, `Tag`, CTA, related posts |
-| `/work/[slug]/case-study` | `app/work/[slug]/case-study/page.tsx` | page-local: header meta, workflow strip, ecosystem band, sections with figures and notes, status table, tech groups, limitations, roadmap, links, notice |
-| `/blog` | `app/blog/page.tsx` | `BlogIndex` |
-| `/blog/category/[slug]` | `app/blog/category/[slug]/page.tsx` | `PostList` |
-| `/blog/[slug]` | `app/blog/[slug]/page.tsx` | `PostBody`, related links, Keep reading (`getRelatedPosts`: all curated `relatedPosts` up to 5, filled to 3), `opengraph-image.tsx` |
+| all | `app/layout.tsx` | document shell only: fonts, `ThemeProvider`, `JsonLd` (Person, WebSite). Reads no cookie |
+| public tree | `app/(site)/layout.tsx` | `SiteChrome analytics`: `Header`, `<main>`, `Footer`, `GoogleAnalytics` (when an ID is set) |
+| session tree | `app/private/layout.tsx` | verifies the session, then `SiteChrome isAuthorized`: `AccessStatusIndicator`, `Header`, `<main>`, `Footer`, no analytics. Its pages mirror the public ones (see ARCHITECTURE §3) |
+| `/` | `app/(site)/page.tsx` | `Hero` → `FeaturedWork` → `GithubActivity` → `Capabilities` → `Experience` → `About` → `LatestWriting` → `Contact` |
+| `/work` | `app/(site)/work/page.tsx` → `components/pages/work-index.tsx` | `Breadcrumbs`, `WorkFilter` (client), which renders the `HRProjectCard` list and `UpcomingProjectCard` (when upcoming items exist), then `ExperimentsList` |
+| `/work/[slug]` | `app/(site)/work/[slug]/page.tsx` → `components/pages/project-overview.tsx` | page-local layout: badges, `ProjectMark`, value proposition, `previewFigure`, meta grid, highlights, `Tag`, CTA, related posts |
+| `/work/[slug]/case-study` | `app/(site)/work/[slug]/case-study/page.tsx` → `components/pages/project-case-study.tsx` | page-local: header meta, workflow strip, ecosystem band, sections with figures and notes, status table, tech groups, limitations, roadmap, links, notice |
+| `/blog` | `app/(site)/blog/page.tsx` | `BlogIndex` |
+| `/blog/category/[slug]` | `app/(site)/blog/category/[slug]/page.tsx` | `PostList` |
+| `/blog/[slug]` | `app/(site)/blog/[slug]/page.tsx` → `components/pages/blog-article.tsx` | `PostBody`, related links, Keep reading (`getRelatedPosts`: all curated `relatedPosts` up to 5, filled to 3), `opengraph-image.tsx` |
 | `/llms.txt` | `app/llms.txt/route.ts` | plain text from `projects`, `sortedPosts()`, `site`, `about` |
 | `/llms-full.txt`, `/index.md` | `app/llms-full.txt/route.ts`, `app/index.md/route.ts` | long-form text and homepage-as-Markdown from `lib/site-markdown.ts` (public projections only) |
-| `/cv` | `app/cv/page.tsx` | `Breadcrumbs`, `CVAccess` (client) |
+| `/cv` | `app/(site)/cv/page.tsx` | `Breadcrumbs`, `CVAccess` (client) |
 
 ## Layout
 
@@ -83,7 +85,9 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | `HeatmapTooltip` (client) | `components/heatmap-tooltip.tsx` | contribution tooltip |
 | `ThemeProvider`, `ThemeToggle` (client) | `components/theme-*.tsx` | `next-themes`, `attribute="data-theme"`, default system |
 | `JsonLd` | `components/seo/json-ld.tsx` | structured data script |
-| `GoogleAnalytics` (client) | `components/analytics/google-analytics.tsx` | wraps the `@next/third-parties` Google tag; renders nothing under `/admin`. The root layout decides whether to render it at all (ID set, no authorized or admin session) |
+| `GoogleAnalytics` (client) | `components/analytics/google-analytics.tsx` | wraps the `@next/third-parties` Google tag; renders nothing under `/admin`. `SiteChrome` decides whether to render it at all: ID set, public tree only. The same file exports `AnalyticsOptOut`, rendered by the session tree |
+| `SiteChrome` | `components/layout/site-chrome.tsx` | session bar, `Header`, `<main>`, `Footer`, analytics. Used by both tree layouts and the root `not-found.tsx` |
+| page views | `components/pages/*.tsx` | the four pages whose content depends on the session (`WorkIndexView`, `ProjectOverviewView`, `ProjectCaseStudyView`, `BlogArticleView`) plus their metadata builders. They take `isAuthorized` as a prop and never read a cookie |
 | Icons | `components/icons.tsx` | brand icons not in lucide |
 
 ## Libraries (`lib/`)
@@ -109,7 +113,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | Hero text, facts, nav, meta description, socials | `content/site.ts` |
 | Add or edit a project (cards, both project pages, sitemap) | `content/projects.ts` + `public/images/<slug>/` (server-only; name images by the *public* slug) |
 | Work categories (also used by the client-side `/work` filter) | `content/project-categories.ts` |
-| Blog index pages | `components/sections/blog-index.tsx`, `app/blog/page.tsx`, `app/blog/page/[page]/page.tsx` |
+| Blog index pages | `components/sections/blog-index.tsx`, `app/(site)/blog/page.tsx`, `app/(site)/blog/page/[page]/page.tsx` |
 | Site and browser checks | `scripts/check-site.mjs`, `scripts/browser-check.mjs` |
 | Authentication secrets, session lifetimes | `lib/access/secrets.ts`, `lib/access/service.ts`; tests in `scripts/verify-auth-config.ts` |
 | Capabilities or stack | `content/skills.ts` |
