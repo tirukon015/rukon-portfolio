@@ -91,6 +91,8 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | --- | --- |
 | `seo.ts` | `BASE_URL`, `absoluteUrl`, schema builders, `openGraphFor`, `twitterFor`, `OG_IMAGE` |
 | `cv-access/*` | CV grant, gated contact and document, access-request service |
+| `access/secrets.ts` | the only reader of the authentication secrets: `getSecret`, `requireSecret`, `MissingSecretError`; no fallbacks (server-only) |
+| `access/service.ts`, `access/store.ts` | portfolio access requests, approvals, magic links, visitor and admin sessions, admin password check |
 | `github/graphql.ts` | the one GitHub GraphQL client: token, timeout, soft failure (server-only) |
 | `github/contributions.ts` | contribution calendar fetch (GraphQL, revalidate 1 h) |
 | `github/stats.ts` | last year's commits and language mix (GraphQL, revalidate 24 h); active days and streak from the calendar |
@@ -108,6 +110,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | Work categories (also used by the client-side `/work` filter) | `content/project-categories.ts` |
 | Blog index pages | `components/sections/blog-index.tsx`, `app/blog/page.tsx`, `app/blog/page/[page]/page.tsx` |
 | Site and browser checks | `scripts/check-site.mjs`, `scripts/browser-check.mjs` |
+| Authentication secrets, session lifetimes | `lib/access/secrets.ts`, `lib/access/service.ts`; tests in `scripts/verify-auth-config.ts` |
 | Capabilities or stack | `content/skills.ts` |
 | Experience / About / CV page data | `content/experience.ts`, `about.ts`, `cv.ts`, `education.ts` |
 | New article | `content/posts/articles/<slug>.ts` + register in `content/posts/index.ts` |
