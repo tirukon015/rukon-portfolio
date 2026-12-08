@@ -29,7 +29,7 @@ export function Hero() {
       <CursorGrid />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg black:hidden"
       />
 
       <Container className="relative z-10 pt-6 pb-14 lg:pb-20">

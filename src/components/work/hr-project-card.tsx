@@ -169,7 +169,7 @@ export function HRProjectCard({ project, articleCount }: HRProjectCardProps) {
 
         <Link
           href={href}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-text px-4 py-2 text-xs font-semibold text-bg transition-all hover:bg-accent-strong hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-text px-4 py-2 text-xs font-semibold text-bg transition-all hover:bg-accent-strong hover:text-white black:hover:text-black"
         >
           <span>View Case Study</span>
           <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
