@@ -89,7 +89,7 @@ export function Header() {
       className={cn(
         "sticky top-0 z-50 border-b transition-colors duration-300",
         scrolled || open
-          ? "border-border bg-bg/80 backdrop-blur-md"
+          ? "border-border bg-bg/80 backdrop-blur-md black:bg-bg black:backdrop-blur-none"
           : "border-transparent bg-transparent"
       )}
     >

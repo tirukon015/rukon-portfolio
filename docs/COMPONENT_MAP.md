@@ -83,7 +83,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | `CopyPromptButton` (client) | `components/copy-prompt-button.tsx` | copies the footer's AI prompt; the footer's only client piece |
 | `CursorGrid` (client) | `components/cursor-grid.tsx` | hero background grid glow |
 | `HeatmapTooltip` (client) | `components/heatmap-tooltip.tsx` | contribution tooltip |
-| `ThemeProvider`, `ThemeToggle` (client) | `components/theme-*.tsx` | `next-themes`, `attribute="data-theme"`, default system |
+| `ThemeProvider`, `ThemeToggle` (client) | `components/theme-*.tsx` | `next-themes`, `attribute="data-theme"`, default system, three themes (`light`, `dark`, `black`). `ThemeToggle` is an icon button opening a three-item menu |
 | `JsonLd` | `components/seo/json-ld.tsx` | structured data script |
 | `GoogleAnalytics` (client) | `components/analytics/google-analytics.tsx` | wraps the `@next/third-parties` Google tag; renders nothing under `/admin`. `SiteChrome` decides whether to render it at all: ID set, public tree only. The same file exports `AnalyticsOptOut`, rendered by the session tree |
 | `SiteChrome` | `components/layout/site-chrome.tsx` | session bar, `Header`, `<main>`, `Footer`, analytics. Used by both tree layouts and the root `not-found.tsx` |

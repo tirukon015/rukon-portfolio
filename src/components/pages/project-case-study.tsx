@@ -142,7 +142,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
           ========================================================================= */}
 
       {/* Top Navigation & Return Bar */}
-      <div className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur-md py-3.5">
+      <div className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur-md black:bg-bg black:backdrop-blur-none py-3.5">
         <Container>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
@@ -162,7 +162,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
       </div>
 
       {/* Technical Case Study Header */}
-      <section className="border-b border-border bg-gradient-to-b from-bg-elevated/40 via-bg to-bg pt-6 pb-12 sm:pb-16 lg:pb-20">
+      <section className="border-b border-border bg-gradient-to-b from-bg-elevated/40 via-bg to-bg black:bg-none pt-6 pb-12 sm:pb-16 lg:pb-20">
         <Container>
           <Breadcrumbs items={crumbs} />
 
@@ -518,7 +518,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
           ) : null}
 
           {/* Explicit Back to Overview CTA Banner */}
-          <Reveal className="mt-20 rounded-3xl border-2 border-border bg-bg-elevated p-8 sm:p-10 text-center shadow-sm">
+          <Reveal className="mt-20 rounded-3xl border-2 border-border bg-bg-elevated p-8 sm:p-10 text-center shadow-sm black:shadow-none">
             <h3 className="text-xl font-bold text-text">Finished the technical breakdown?</h3>
             <p className="mt-2 max-w-md mx-auto text-sm text-text-muted">
               Return to the concise HR overview or discover other projects in the portfolio.
