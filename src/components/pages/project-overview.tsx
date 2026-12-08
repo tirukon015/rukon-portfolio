@@ -48,7 +48,7 @@ export function projectOverviewMetadata(slug: string): Metadata {
   // searcher nothing. Absolute, so the short brand is used where it fits.
   const title = brandedTitle(project.seoTitle ?? project.fullName);
   // The summary is a paragraph; search and share snippets want one sentence.
-  const description = project.hrOverview?.valueProposition || project.tagline;
+  const description = project.seoDescription ?? (project.hrOverview?.valueProposition || project.tagline);
   return {
     title: { absolute: title },
     description,
