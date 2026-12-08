@@ -111,6 +111,14 @@ src/content/*.ts  ──►  page / section components  ──►  HTML at build
 `mock-service.ts`, and `index.ts` (chooses the implementation; the Supabase
 integration point is documented there).
 
+`lib/access/` holds portfolio access and admin sign-in: `secrets.ts` (the
+only reader of `ACCESS_SECRET`, `ADMIN_SECRET`, `ADMIN_PASSWORD` and
+`CV_ACCESS_SECRET`; no fallbacks, values read per call so a build needs none),
+`service.ts` (requests, approvals, token signing and verification), `store.ts`
+(JSON file under `private/data/`). Functions that create a token throw
+`MissingSecretError` without their secret and the routes answer 503; functions
+that verify a token answer false. See PROJECT_SPEC §6a.
+
 ## 6. SEO architecture (`src/lib/seo.ts`)
 
 - `BASE_URL` / `absoluteUrl()` build every absolute URL from `site.canonicalHost`.
@@ -137,6 +145,9 @@ See [DESIGN_SYSTEM](DESIGN_SYSTEM.md).
 | Name | Required | Purpose |
 | --- | --- | --- |
 | `CV_ACCESS_SECRET` | production | HMAC key for CV grants (≥16 chars) |
+| `ACCESS_SECRET` | production | HMAC key for portfolio-access decision links, magic links and visitor sessions (≥32 chars) |
+| `ADMIN_SECRET` | production | HMAC key for the admin session cookie (≥32 chars) |
+| `ADMIN_PASSWORD` | for admin sign-in, every environment | Password for `/admin/access-requests` (≥12 chars) |
 | `CV_CONTACT_EMAIL`, `CV_CONTACT_PHONE`, `CV_CONTACT_ADDRESS` | for the gate | Gated contact details |
 | `CV_DOCUMENT_URL`, `CV_DOCUMENT_TOKEN` | optional | Remote CV PDF source |
 | `RESEND_API_KEY` | for contact form | Email delivery |

@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsx --conditions=react-server scripts/verify-security-full.ts",
+    "test": "tsx --conditions=react-server scripts/verify-security-full.ts && tsx --conditions=react-server scripts/verify-auth-config.ts",
     "check:site": "node scripts/check-site.mjs",
     "check:browser": "node scripts/browser-check.mjs",
     "audit:articles": "tsx --conditions=react-server scripts/audit-articles.ts --strict"
