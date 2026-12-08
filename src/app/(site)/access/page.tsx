@@ -4,7 +4,9 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { AccessRequestForm } from "@/components/access/access-request-form";
 
 export const metadata: Metadata = {
-  title: "Request Portfolio Access | Touhidul Islam Rukon",
+  // The root layout's template appends the site name; repeating it here
+  // produced "… | Touhidul Islam Rukon | Touhidul Islam Rukon".
+  title: "Request Portfolio Access",
   description:
     "Request authorized access to view confidential client identities, original project names, and unredacted case study data.",
   alternates: { canonical: "/access" },

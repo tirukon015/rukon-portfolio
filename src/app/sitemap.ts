@@ -12,9 +12,18 @@ import { BASE_URL } from "@/lib/seo";
 export const revalidate = 3600;
 
 /**
- * The newest post date, used as the last-modified stamp for the pages whose
- * content is derived from the post list. Beats a build timestamp, which would
- * change on every deploy and tell a crawler nothing.
+ * lastmod policy: a date only where one is known.
+ *
+ *   articles       their own `updated` or publication date
+ *   blog listings  the newest article they list (that is what changes them)
+ *   categories     the newest article in the category
+ *   projects       `Project.updated`, read from git history; omitted if unset
+ *   /, /work, /cv  omitted: nothing records when their copy last changed
+ *
+ * Every page used to carry the newest article's date, so a crawler was told
+ * that a case study changed whenever an unrelated article was published.
+ * Google ignores lastmod once it finds it unreliable; an absent value is
+ * better than a wrong one.
  */
 function latestPostDate(): string {
   return sortedPosts()[0]?.date ?? new Date().toISOString().slice(0, 10);
@@ -24,20 +33,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const latest = latestPostDate();
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: BASE_URL, lastModified: latest, changeFrequency: "monthly", priority: 1 },
-    { url: `${BASE_URL}/work`, lastModified: latest, changeFrequency: "monthly", priority: 0.9 },
+    { url: BASE_URL, changeFrequency: "monthly", priority: 1 },
+    { url: `${BASE_URL}/work`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE_URL}/blog`, lastModified: latest, changeFrequency: "weekly", priority: 0.7 },
     // The access page is indexable. The document behind it is not, and the
     // route that serves it sets its own noindex header.
-    { url: `${BASE_URL}/cv`, lastModified: latest, changeFrequency: "yearly", priority: 0.4 },
-    // Plain-text views of the site for language models (see lib/site-markdown.ts).
-    { url: `${BASE_URL}/llms-full.txt`, lastModified: latest, changeFrequency: "weekly", priority: 0.3 },
-    { url: `${BASE_URL}/index.md`, lastModified: latest, changeFrequency: "weekly", priority: 0.3 },
+    { url: `${BASE_URL}/cv`, changeFrequency: "yearly", priority: 0.4 },
+    // /llms.txt, /llms-full.txt and /index.md are deliberately not listed.
+    // They are alternative views of pages that are, /index.md says so itself
+    // with a canonical Link header pointing at /, and a sitemap is a list of
+    // the URLs to index. They stay reachable and linked from the footer.
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((p) => ({
     url: `${BASE_URL}/work/${p.slug}`,
-    lastModified: latest,
+    ...(p.updated ? { lastModified: p.updated } : {}),
     changeFrequency: "monthly",
     priority: 0.8,
   }));
@@ -46,7 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((p) => p.sections && p.sections.length > 0)
     .map((p) => ({
       url: `${BASE_URL}/work/${p.slug}/case-study`,
-      lastModified: latest,
+      ...(p.updated ? { lastModified: p.updated } : {}),
       changeFrequency: "monthly",
       priority: 0.75,
     }));

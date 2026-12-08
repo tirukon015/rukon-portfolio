@@ -17,6 +17,39 @@ interface SanitizeOptions {
 }
 
 /**
+ * The one public name of the router retest system. Its title, its mark's alt
+ * text and every mention in running text use this, so the project is not
+ * presented under two different names.
+ */
+const PUBLIC_ROUTER_SYSTEM_NAME = "Router Retest & Distribution Operations System";
+
+/** True when `offset` is where a sentence (or the whole string) begins. */
+function startsSentence(whole: string, offset: number): boolean {
+  const before = whole.slice(0, offset);
+  return before.trim() === "" || /[.!?:]["')\]]?\s+$/.test(before);
+}
+
+/**
+ * A replacement that is a common noun phrase, placed as English needs it.
+ *
+ * Alone in its string it is a label and keeps a capital ("Established
+ * Malaysian technology company" as an employer). In a sentence it takes an
+ * article, capitalised only where the sentence starts.
+ */
+function asNoun(whole: string, offset: number, length: number, article: "a" | "an", phrase: string): string {
+  const before = whole.slice(0, offset);
+  const after = whole.slice(offset + length);
+  const capitalised = phrase[0].toUpperCase() + phrase.slice(1);
+  if (before.trim() === "" && !/^\s+[a-z]/.test(after)) return capitalised;
+  // Already introduced by a determiner ("the", "this", "our"): no second one.
+  if (/\b(?:the|an?|this|our|its|their)\s+$/i.test(before)) return phrase;
+  // One half of a paired label ("Client / Employer"): a label, like the other half.
+  if (/\/\s*$/.test(before) && !/^\s+[a-z]/.test(after)) return capitalised;
+  const art = startsSentence(whole, offset) ? article[0].toUpperCase() + article.slice(1) : article;
+  return `${art} ${phrase}`;
+}
+
+/**
  * Sanitizes arbitrary text blocks with context awareness.
  */
 export function sanitizeText(text: string, options: SanitizeOptions = {}): string {
@@ -57,28 +90,19 @@ export function sanitizeText(text: string, options: SanitizeOptions = {}): strin
     /BBTech Laptop Inspection Tool/gi,
     "Laptop Driver Inspection & Repair Tool"
   );
+  // With the company's name in front, the tool name alone is the public form.
+  result = result.replace(
+    /(?:Blue Bee Technologies|BBTech)\s+WiFi Router Diagnostic Tool/gi,
+    "Multi-Vendor Network Hardware Diagnostic Tool"
+  );
   result = result.replace(
     /WiFi Router Diagnostic Tool/gi,
     "Multi-Vendor Network Hardware Diagnostic Tool"
   );
 
-  // 3. Exact Company Identities
-  result = result.replace(
-    /Blue Bee Technologies\s+Sdn\.\s*Bhd\./gi,
-    "Established Malaysian technology company"
-  );
-  result = result.replace(
-    /Blue Bee Technologies/gi,
-    "Established Malaysian technology company"
-  );
-  result = result.replace(
-    /\bBBTech's\b/gi,
-    "the technology company's"
-  );
-  result = result.replace(
-    /\bBBTech\b/gi,
-    "Established Malaysian technology company"
-  );
+  // 3b. Host names and path segments, before the company's name is replaced:
+  // the name rule below is case-insensitive and would otherwise rewrite the
+  // middle of `rpoms.bbtech.com.my` into a sentence.
   result = result.replace(
     /rpoms\.bbtech\.com\.my/gi,
     "rpoms.internal-domain.com"
@@ -87,35 +111,101 @@ export function sanitizeText(text: string, options: SanitizeOptions = {}): strin
     /bbtech\.com\.my/gi,
     "internal-domain.com"
   );
+  result = result.replace(/(?<=[\\/])BBTech(?=[\\/])/g, "EnterpriseOrg");
 
+  // 3c. The company's name used as a modifier. A noun phrase dropped in front
+  // of another noun ("the <company> Stock Tracker") does not read as English,
+  // so each of these shapes gets wording of its own.
+  result = result.replace(
+    /another\s+(?:Blue Bee Technologies|BBTech)\s+developer/gi,
+    "another developer at the company"
+  );
+  result = result.replace(
+    /(?:Blue Bee Technologies|BBTech)\s+Stock Tracker/g,
+    "in-house Stock Tracker"
+  );
+  result = result.replace(/\bBBTech\s+Storeroom\b/g, "Company Storeroom");
+  result = result.replace(
+    /(?:\bBBTech|Blue Bee Technologies)(?=\s+(?:inventory|laptop|stock|refurbishment|refurbished|software|tooling|projects?|process|USB)\b)/g,
+    (_m, offset: number, whole: string) => (startsSentence(whole, offset) ? "Company" : "company")
+  );
+  result = result.replace(
+    /\bBBTech's\b/gi,
+    (_m, offset: number, whole: string) =>
+      startsSentence(whole, offset) ? "The technology company's" : "the technology company's"
+  );
+
+  // The short name in brackets after the full one adds nothing once both
+  // are replaced by the same phrase.
+  result = result.replace(
+    /(Blue Bee Technologies(?:\s+Sdn\.\s*Bhd\.)?)\s*\(BBTech\)/gi,
+    "$1"
+  );
+  result = result.replace(
+    /\bBBTech\s*\((Blue Bee Technologies(?:\s+Sdn\.\s*Bhd\.)?)\)/gi,
+    "$1"
+  );
+
+  // 3d. The company as a noun. It takes an article in running text; standing
+  // alone (an employer field, a table cell) it stays a capitalised label.
+  result = result.replace(
+    /Blue Bee Technologies(?:\s+Sdn\.\s*Bhd\.)?|\bBBTech\b/gi,
+    (match, offset: number, whole: string) =>
+      asNoun(whole, offset, match.length, "an", "established Malaysian technology company")
+  );
+
+  // 4. The recycling business and the site built for it. The same word names
+  // both; the page and the number format are handled before the business.
   result = result.replace(
     /ERTH\s*\(e-waste collection and recycling,\s*Malaysia\)/gi,
     "Malaysia's No. 1 E-Waste Recycling Company"
   );
   result = result.replace(
     /ERTH Router Retest & Cleaning Operations Management System/gi,
-    "Telco Device Operations & Quality System"
+    PUBLIC_ROUTER_SYSTEM_NAME
   );
   result = result.replace(
     /ERTH Router Retest & Cleaning Operations/gi,
-    "Telco Device Operations & Quality System"
+    PUBLIC_ROUTER_SYSTEM_NAME
   );
   result = result.replace(
     /ERTH Router Retest & Distribution/gi,
-    "Telco Device Operations & Quality System"
+    PUBLIC_ROUTER_SYSTEM_NAME
   );
   result = result.replace(
     /warehouse\s+ERTH/gi,
     "Central Circularity Warehouse"
+  );
+  // A placeholder inside a number format, e.g. DO{YY}/ERTH{MM}{NNN}.
+  result = result.replace(/\bERTH(?=\{)/g, "ORG");
+  result = result.replace(/\b(A)n\s+ERTH\s+(Inventory|Storeroom)\b/gi, "$1 Partner $2");
+  result = result.replace(/\bERTH\s+(Inventory|Storeroom)\b/g, "Partner $1");
+  result = result.replace(
+    /\bERTH(?=\s+(?:case study|project page)\b)/g,
+    "National E-Waste Circularity Platform"
+  );
+  result = result.replace(/\[ERTH\]\(/g, "[National E-Waste Circularity Platform](");
+  result = result.replace(
+    /\bOn ERTH\b/g,
+    "On the e-waste platform"
+  );
+  result = result.replace(
+    /\bERTH(?=(?:'s)?\s+(?:homepage|page|article)\b)/g,
+    (_m, offset: number, whole: string) => {
+      if (/\b(?:the|an?|static|this|that)\s+$/i.test(whole.slice(0, offset))) return "e-waste platform";
+      return startsSentence(whole, offset) ? "The e-waste platform" : "the e-waste platform";
+    }
   );
   result = result.replace(
     /\bERTH\b/g,
     "Malaysia's No. 1 E-Waste Recycling Company"
   );
 
+  result = result.replace(/\bMaxis\s+logo\b/g, "the telecommunications provider's logo");
   result = result.replace(
     /\bMaxis\b/g,
-    "Leading Malaysian telecommunications provider"
+    (match, offset: number, whole: string) =>
+      asNoun(whole, offset, match.length, "a", "leading Malaysian telecommunications provider")
   );
 
 
@@ -240,6 +330,7 @@ export function projectProject(project: Project, isAuthorized: boolean): Project
     slug: publicSlug,
     name: publicName,
     fullName: publicFullName,
+    seoTitle: project.seoTitle ? sanitizeText(project.seoTitle) : undefined,
     tagline: sanitizeText(project.tagline),
     summary: sanitizeText(project.summary),
     hrOverview: sanitizedHrOverview,
@@ -384,6 +475,10 @@ export function projectBlogPost(post: BlogPost, isAuthorized: boolean): BlogPost
     title: sanitizeText(post.title),
     description: sanitizeText(post.description),
     seoTitle: post.seoTitle ? sanitizeText(post.seoTitle) : undefined,
+    // Both end up in public markup (meta description, cards), so they are
+    // projected like the fields they stand in for.
+    seoDescription: post.seoDescription ? sanitizeText(post.seoDescription) : undefined,
+    excerpt: post.excerpt ? sanitizeText(post.excerpt) : undefined,
     tags: post.tags.map((t) => sanitizeText(t)),
     relatedProjects: post.relatedProjects?.map((slug) => getPublicSlug(slug)),
     related: post.related?.map((link) => ({
