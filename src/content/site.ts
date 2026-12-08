@@ -3,6 +3,13 @@ export const site = {
   shortName: "Rukon",
   initials: "TIR",
   role: "IT Systems & Operations Lead · Web Developer · Software Specialist",
+  /**
+   * The one job title, for structured data and anywhere a single title is
+   * wanted. `role` above is a display line of three; a schema.org jobTitle is
+   * one title, and it has to be the same one the hero's "Role" fact, the
+   * footer and the experience section give.
+   */
+  jobTitle: "IT Systems & Operations Lead",
   location: "Cyberjaya, Selangor, Malaysia",
   email: "tirukon015@gmail.com",
   emailHref: "mailto:tirukon015@gmail.com",
@@ -47,7 +54,7 @@ export const site = {
    * site (experience.ts, the RPOMS and ResearchForge status tables, about.ts).
    */
   now: [
-    { label: "Role", value: "IT Systems & Operations Lead, Established Technology Co.", href: null },
+    { label: "Role", value: "IT Systems & Operations Lead, Malaysian technology company", href: null },
     { label: "Shipped", value: "RPOMS, an operational system in daily use", href: "/work/rpoms" },
     { label: "Live", value: "ResearchForge, an AI research assistant", href: "/work/researchforge" },
     { label: "Status", value: "Open to opportunities", href: "/#contact" },
