@@ -7,6 +7,7 @@ import {
   rejectAccessRequest,
   revokeAccessRequest,
 } from "@/lib/access/service";
+import { MissingSecretError } from "@/lib/access/secrets";
 
 export const runtime = "nodejs";
 
@@ -43,6 +44,13 @@ export async function POST(
 
     return NextResponse.json({ ok: true, request: updated });
   } catch (err) {
+    if (err instanceof MissingSecretError) {
+      console.error("Admin request action refused: a required secret is not configured.");
+      return NextResponse.json(
+        { error: "Access approvals are not available on this deployment." },
+        { status: 503 }
+      );
+    }
     console.error("Admin request action error:", err);
     return NextResponse.json({ error: "Failed to perform action." }, { status: 500 });
   }
