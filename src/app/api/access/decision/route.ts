@@ -4,6 +4,7 @@ import {
   verifyDecisionToken,
   listAccessRequests,
 } from "@/lib/access/service";
+import { MissingSecretError } from "@/lib/access/secrets";
 
 export const runtime = "nodejs";
 
@@ -27,12 +28,19 @@ export async function GET(request: Request) {
     return new Response("Request record not found.", { status: 404 });
   }
 
-  if (action === "approve") {
-    await approveAccessRequest(id, 7);
-  } else if (action === "reject") {
-    rejectAccessRequest(id, "Rejected via 1-click admin email action");
-  } else {
-    return new Response("Unsupported action.", { status: 400 });
+  try {
+    if (action === "approve") {
+      await approveAccessRequest(id, 7);
+    } else if (action === "reject") {
+      rejectAccessRequest(id, "Rejected via 1-click admin email action");
+    } else {
+      return new Response("Unsupported action.", { status: 400 });
+    }
+  } catch (err) {
+    if (err instanceof MissingSecretError) {
+      return new Response("Access approvals are not available on this deployment.", { status: 503 });
+    }
+    throw err;
   }
 
   const html = `
