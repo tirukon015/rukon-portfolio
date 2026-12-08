@@ -125,6 +125,12 @@ export type Project = {
    */
   seoTitle?: string;
   /**
+   * A one-sentence meta description, for projects whose value proposition
+   * runs past what a search result shows (about 160 characters). Shortened
+   * from that text, never new claims.
+   */
+  seoDescription?: string;
+  /**
    * When this write-up first appeared on the site, and when its entry in this
    * file last changed (YYYY-MM-DD, Malaysian time). Both were read from this
    * file's git history on 2026-12-08, not estimated. They feed the sitemap's
@@ -202,6 +208,7 @@ export const allProjects: Project[] = [
   {
     slug: "rpoms",
     seoTitle: "RPOMS: Router Refurbishment Operations Management System",
+    seoDescription: "Operations platform for a router-refurbishment facility: intake scanning, multi-box packing, QR delivery tracking and an append-only production ledger.",
     published: "2026-08-25",
     updated: "2026-12-03",
     name: "RPOMS",
@@ -1188,6 +1195,7 @@ export const allProjects: Project[] = [
   {
     slug: "erth",
     seoTitle: "National E-Waste Circularity Platform: Website Build",
+    seoDescription: "A fast, accessible, search-ready homepage for a Malaysian e-waste collector, built from the client-approved design with 3.7 kB of JavaScript.",
     published: "2026-08-25",
     updated: "2026-11-27",
     name: "ERTH",
@@ -2150,6 +2158,7 @@ export const allProjects: Project[] = [
   {
     slug: "itms",
     seoTitle: "ITMS: Inventory Management System, Excel to Web",
+    seoDescription: "An inventory system that evolved from an operational Excel stock tracker into a web application, with direct label printing and a hardware-identity audit.",
     published: "2026-09-30",
     updated: "2026-12-03",
     name: "ITMS",
@@ -3773,6 +3782,7 @@ export const allProjects: Project[] = [
   {
     slug: "neks-cloud",
     seoTitle: "Neks Cloud: Self-Hosted Personal Cloud Drive",
+    seoDescription: "A working self-hosted cloud drive: resumable uploads of up to 20 GB, hand-built authentication, hardened Docker deployment and restore-tested backups.",
     published: "2026-12-03",
     updated: "2026-12-03",
     name: "Neks Cloud",
