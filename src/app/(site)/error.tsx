@@ -32,7 +32,7 @@ export default function ErrorBoundary({
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <button
             onClick={() => reset()}
-            className="inline-flex items-center gap-2 rounded-lg bg-text px-4 py-2 text-xs font-semibold text-bg transition-colors hover:bg-accent-strong hover:text-white"
+            className="inline-flex items-center gap-2 rounded-lg bg-text px-4 py-2 text-xs font-semibold text-bg transition-colors hover:bg-accent-strong hover:text-white black:hover:text-black"
           >
             <RotateCcw size={14} /> Try again
           </button>

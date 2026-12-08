@@ -23,7 +23,7 @@ export function AccessStatusIndicator({ isAuthorized }: Props) {
   }
 
   return (
-    <div className="sticky top-0 z-50 flex items-center justify-between border-b border-accent/20 bg-accent-soft/80 backdrop-blur-md px-4 py-1.5 text-xs font-mono text-accent">
+    <div className="sticky top-0 z-50 flex items-center justify-between border-b border-accent/20 bg-accent-soft/80 backdrop-blur-md black:border-border-strong black:bg-bg-elevated black:backdrop-blur-none px-4 py-1.5 text-xs font-mono text-accent">
       <div className="flex items-center gap-2">
         <ShieldCheck size={13} className="shrink-0 text-accent" />
         <span className="font-semibold uppercase tracking-wider text-[11px]">
