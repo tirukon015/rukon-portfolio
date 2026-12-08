@@ -39,7 +39,7 @@ export const post: BlogPost = {
         body: [
           "Digitize the process as it actually runs first. Improve it after, once the software reflects reality.",
           "Roll out in stages where possible. A production line can't stop to adopt a system all at once.",
-          "Keep the parts of the manual process that worked. The goal is removing friction, not replacing everything by default.",
+          "Keep the parts of the manual process that worked. The goal is removing friction, not replacing everything by default. How to choose which steps to hand to software is covered in [Replacing Repetitive Manual Work With Software](/blog/replacing-repetitive-manual-work-with-software).",
         ],
       },
       {

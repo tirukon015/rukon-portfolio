@@ -29,7 +29,7 @@ const QUICK = args.includes("--quick");
 const OUT = opt("--out");
 const CHANNEL = process.env.BROWSER_CHANNEL || (process.platform === "win32" ? "msedge" : "chrome");
 
-const WIDTHS = [320, 360, 375, 390, 414, 768, 1024, 1280, 1440, 1920];
+const WIDTHS = [320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440, 1920];
 const failures = [];
 const notes = [];
 const fail = (m) => failures.push(m);
@@ -180,6 +180,54 @@ const nHome = await clickEachLink("/", 'main a[href^="/work/"], main a[href^="/b
 const nMobile = await clickEachLink("/work", 'main a[href^="/work/"]', 390, "mobile");
 const nNav = await clickEachLink("/work/rpoms", 'header nav[aria-label="Primary"] a, footer a[href^="/"]', 1366, "desktop");
 console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, header+footer ${nNav}`);
+
+// ------------------------------------------------ theme and keyboard
+{
+  const { context, page, log } = await openPage(1280);
+  const check = (name, cond) => {
+    report.interactions.push({ label: "theme and keyboard", click: name, status: cond ? "PASS" : "FAIL" });
+    if (!cond) fail(`theme and keyboard: ${name}`);
+  };
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  const theme = () => page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  const toggle = page.locator('header button[aria-label^="Switch to"]').first();
+  await toggle.waitFor();
+  const before = await theme();
+  await toggle.click();
+  await page.waitForFunction((b) => document.documentElement.getAttribute("data-theme") !== b, before);
+  const after = await theme();
+  check("toggle switches the theme", (before === "dark" && after === "light") || (before === "light" && after === "dark"));
+  await page.reload({ waitUntil: "load" });
+  check("the choice survives a reload", (await theme()) === after);
+  await page.goto(BASE + "/blog", { waitUntil: "load" });
+  check("the choice carries to another page", (await theme()) === after);
+
+  // Tab from the top of the page: every stop must be visible and show focus.
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  let stops = 0;
+  let unmarked = 0;
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        marked: (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none",
+        visible: r.width > 0 && r.height > 0,
+        name: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30),
+      };
+    });
+    if (!state) continue;
+    stops++;
+    if (!state.marked || !state.visible) { unmarked++; notes.push(`focus stop without a visible indicator: ${state.name}`); }
+  }
+  check("keyboard reaches the page controls", stops >= 8);
+  check("every focus stop is visible", unmarked === 0);
+  flush("theme and keyboard", log);
+  await context.close();
+}
 
 // --------------------------------------------------------- mobile menu
 {
