@@ -173,7 +173,17 @@ Rules, all enforced in `src/lib/access/secrets.ts` and tested by `npm test`:
 | Resend | Contact form email | `RESEND_API_KEY` | `/api/contact` answers 503 |
 | GitHub GraphQL | Contribution heatmap and stats | `GITHUB_TOKEN` (`repo` scope for private-repo languages) | section shows an "unavailable" state; stats block is omitted |
 | CV storage | Gated PDF | `CV_DOCUMENT_URL`, `CV_DOCUMENT_TOKEN` | falls back to `private/cv/` |
+| Google Analytics 4 | Visitor analytics (property "Portfolio", stream "Rukon Portfolio") | `NEXT_PUBLIC_GA_ID`, Production only | the tag is not rendered; nothing is sent |
 | Vercel | Hosting | n/a | n/a |
+
+**Analytics rules.** The Google tag is rendered once, in the root layout,
+through `components/analytics/google-analytics.tsx`. It is left out entirely
+for an authorized session (unlocked pages show confidential names, and
+Enhanced Measurement reports outbound link URLs), for a valid admin session,
+and on any document loaded under `/admin`. Page titles are always built from
+the public projection (`generateMetadata` never passes `isAuthorized`), so a
+title cannot carry a confidential name. Page views come from GA4 Enhanced
+Measurement ("Page changes based on browser history events"), not from code.
 
 ## 9. Constraints: do not change by accident
 
@@ -189,3 +199,7 @@ Rules, all enforced in `src/lib/access/secrets.ts` and tested by `npm test`:
 8. **Next.js 16 conventions**: read `node_modules/next/dist/docs/` before using an
    API; for example `next/image` `priority` is deprecated in favour of `preload`.
 9. **One design system** (see DESIGN_SYSTEM). No second palette, font or button style.
+10. **One analytics tag, no manual `page_view`, never for authorized sessions**
+    (§8). Do not add a second Google tag or GTM container, do not send page
+    views from a `usePathname` effect, and keep `generateMetadata` on the
+    public projection.
