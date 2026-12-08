@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { getSecret as getConfiguredSecret } from "@/lib/access/secrets";
 
 /**
  * The access grant.
@@ -17,22 +18,18 @@ const COOKIE_NAME = "cv_access";
 const MAX_AGE_SECONDS = 60 * 60 * 12;
 
 /**
- * In production the secret must be configured, and the document route refuses
- * to serve without it rather than falling back to something guessable. In
- * development a per-process random secret keeps the flow working with no setup;
- * it dies with the process, which is the correct scope for a dev secret.
+ * In production the secret must be configured (CV_ACCESS_SECRET, at least 16
+ * characters), and without it no grant is issued and none verifies: there is
+ * no fallback to something guessable. In development a per-process random
+ * secret keeps the flow working with no setup; it dies with the process, which
+ * is the correct scope for a dev secret. See lib/access/secrets.ts.
  */
-let devSecret: string | undefined;
-
-function getSecret(): string {
-  const configured = process.env.CV_ACCESS_SECRET;
-  if (configured && configured.length >= 16) return configured;
-  devSecret ??= process.env.NEXTAUTH_SECRET || "rukon-portfolio-secure-cv-access-key-2026";
-  return devSecret;
+function getSecret(): string | null {
+  return getConfiguredSecret("CV_ACCESS_SECRET");
 }
 
 export function isGrantConfigured(): boolean {
-  return true;
+  return getSecret() !== null;
 }
 
 function sign(payload: string, secret: string): string {
@@ -65,8 +62,9 @@ export function verifyGrantToken(token: string | undefined): boolean {
   // timingSafeEqual throws on a length mismatch, so that is checked first.
   if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
 
-  const expiry = Number(payload);
-  return Number.isFinite(expiry) && expiry > Math.floor(Date.now() / 1000);
+  // Digits only: Number() would also accept "", " 1e99" or "Infinity".
+  if (!/^\d{1,12}$/.test(payload)) return false;
+  return Number(payload) > Math.floor(Date.now() / 1000);
 }
 
 export const grantCookie = {
