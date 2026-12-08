@@ -8,7 +8,23 @@ import { LatestWriting } from "@/components/sections/latest-writing";
 import { Contact } from "@/components/sections/contact";
 import { JsonLd } from "@/components/seo/json-ld";
 import { site } from "@/content/site";
-import { absoluteUrl, graph, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
+import type { Metadata } from "next";
+import { absoluteUrl, graph, openGraphFor, PERSON_ID, twitterFor, WEBSITE_ID } from "@/lib/seo";
+
+/**
+ * The homepage's own canonical URL and share block. The title and description
+ * come from the root layout's defaults; these two are declared here, not
+ * there, so that no other route inherits the homepage's address.
+ */
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    ...openGraphFor({ title: site.role, description: site.metaDescription, url: "/" }),
+    // The homepage titles itself fully rather than using the "X | Name" form.
+    title: site.seoTitle,
+  },
+  twitter: twitterFor(site.seoTitle, site.metaDescription),
+};
 
 /**
  * The homepage carries a ProfilePage node (this page is about a person).

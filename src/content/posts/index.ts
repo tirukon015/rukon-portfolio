@@ -2,6 +2,7 @@ import "server-only";
 import type { Block, BlogPost, PostCategory, PostSection } from "./types";
 import { projectBlogPost } from "@/lib/confidentiality/projector";
 import { getOriginalSlug, getPublicSlug } from "@/lib/confidentiality/registry";
+import { brandedTitle, TITLE_MAX } from "@/lib/seo";
 
 export type {
   Block,
@@ -558,28 +559,46 @@ export function blogPageHref(page: number) {
 }
 
 /** Plain text from inline markdown: links keep their label, code loses its backticks. */
-function plain(text: string) {
+export function plainText(text: string) {
   return text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1");
+}
+const plain = plainText;
+
+/** A cut description shorter than this says too little; cut at a word instead. */
+export const META_DESCRIPTION_MIN = 100;
+export const META_DESCRIPTION_MAX = 160;
+
+/**
+ * Splits text into sentences. A sentence ends at `.`, `!` or `?` only when
+ * whitespace or the end of the text follows, so the full stop inside
+ * `Next.js`, `proxy.ts` or `2.5` is not a boundary. (It used to be: the old
+ * pattern excluded every full stop from a sentence's body, so a description
+ * containing `Next.js` lost everything up to the dot and resumed at "js".)
+ */
+export function splitSentences(text: string): string[] {
+  return text.match(/[\s\S]+?[.!?]+(?=\s|$)\s*/g) ?? [];
 }
 
 /**
  * The meta description: the article's own words, cut to fit a search result.
  * `seoDescription` wins; otherwise whole sentences of `description` up to 160
- * characters, falling back to a word boundary. The full description stays on
- * the page and in the structured data.
+ * characters, falling back to a word boundary when whole sentences would
+ * leave most of the snippet unused. The result is always a prefix of the
+ * source text (plus an ellipsis when cut mid-sentence): nothing is dropped
+ * from the middle. The full description stays on the page and in the
+ * structured data.
  */
-export function metaDescriptionFor(post: BlogPost, max = 160): string {
+export function metaDescriptionFor(post: BlogPost, max = META_DESCRIPTION_MAX): string {
   const text = plain(post.seoDescription ?? post.description).trim();
   if (text.length <= max) return text;
-  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [];
   let out = "";
-  for (const s of sentences) {
+  for (const s of splitSentences(text)) {
     if ((out + s).trim().length > max) break;
     out += s;
   }
-  if (out.trim().length >= 70) return out.trim();
+  if (out.trim().length >= META_DESCRIPTION_MIN) return out.trim();
   const cut = text.slice(0, max - 1);
-  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
 
 /**
@@ -594,6 +613,16 @@ export function faqFor(post: BlogPost): { question: string; answer: string }[] {
     .map((s) => ({ question: s.heading.trim(), answer: plain(s.body[0] as string) }))
     .filter((p) => p.answer.length >= 40);
   return pairs.length >= 2 ? pairs : [];
+}
+
+/**
+ * The article's <title>: `seoTitle` (or the headline) with the short brand
+ * where it fits. See `brandedTitle` in lib/seo.ts for the reasoning.
+ */
+export const ARTICLE_TITLE_MAX = TITLE_MAX;
+
+export function articleTitleFor(post: BlogPost): string {
+  return brandedTitle(post.seoTitle ?? post.title);
 }
 
 /** Falls back to `description` so every card and meta tag has copy. */
