@@ -18,8 +18,7 @@ import type { AccessRequest } from "./types";
  * Rotating a secret invalidates every token it signed; there is no grace key.
  */
 
-export const SESSION_COOKIE_NAME = "portfolio_auth_session";
-export const ADMIN_COOKIE_NAME = "portfolio_admin_session";
+export { ADMIN_COOKIE_NAME, SESSION_COOKIE_NAME } from "./cookie-names";
 export const DEFAULT_SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 24; // 24 hours
 

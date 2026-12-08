@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ShieldCheck, LogOut } from "lucide-react";
 
 interface Props {
@@ -10,15 +9,17 @@ interface Props {
 
 export function AccessStatusIndicator({ isAuthorized }: Props) {
   const [loggingOut, setLoggingOut] = useState(false);
-  const router = useRouter();
 
   if (!isAuthorized) return null;
 
   async function handleLogout() {
     setLoggingOut(true);
     await fetch("/api/access/logout", { method: "POST" });
-    router.push("/?logged_out=true");
-    router.refresh();
+    // A full page load, not a client-side navigation: it discards every
+    // page the router has cached from the signed-in session, and it moves the
+    // visitor from the session route tree back to the public one.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the full load is the point
+    window.location.assign("/?logged_out=true");
   }
 
   return (

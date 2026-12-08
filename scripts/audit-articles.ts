@@ -8,10 +8,24 @@
  * internal links into the portfolio (projects, articles), broken internal
  * links, links to projects that do not exist, thin content, and a missing
  * related-project link where the body clearly discusses a project.
+ *
+ * It also checks the metadata a page actually emits, not only the source
+ * fields: the <title> built by articleTitleFor() and the meta description
+ * built by metaDescriptionFor(). The description must be a prefix of the
+ * article's own description (an ellipsis is allowed), so a truncation bug
+ * that drops words from the middle or starts mid-word fails the audit.
  * With --strict it exits non-zero on errors (not on advisory notes).
  */
 import fs from "node:fs";
-import { sortedPosts, RELATED_POSTS_MAX } from "../src/content/posts";
+import {
+  sortedPosts,
+  RELATED_POSTS_MAX,
+  ARTICLE_TITLE_MAX,
+  META_DESCRIPTION_MAX,
+  articleTitleFor,
+  metaDescriptionFor,
+  plainText,
+} from "../src/content/posts";
 import { projects } from "../src/content/projects";
 import { usedCategories } from "../src/content/posts";
 import { categoryMeta } from "../src/content/categories";
@@ -44,6 +58,8 @@ const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
 
 const titles = new Map<string, string[]>();
 const descs = new Map<string, string[]>();
+const emittedTitles = new Map<string, string[]>();
+const emittedMetas = new Map<string, string[]>();
 const stats = { internalLinks: 0, projectLinks: 0, articleLinks: 0, questionHeadings: 0, withRelatedProjects: 0, orphans: 0 };
 /** Inbound article links per slug: body links and the related posts the page actually renders. */
 const inbound = new Map<string, Set<string>>(posts.map((p) => [p.slug, new Set<string>()]));
@@ -57,6 +73,25 @@ for (const p of posts) {
   if (p.description.length < 70) add(p.slug, "error", `description ${p.description.length} chars (<70)`);
   if (p.description.length > 170) add(p.slug, "note", `description ${p.description.length} chars (>170 truncates)`);
   if (!p.sections.length) add(p.slug, "error", "no sections");
+
+  // The emitted <title>.
+  const emittedTitle = articleTitleFor(p);
+  emittedTitles.set(emittedTitle, [...(emittedTitles.get(emittedTitle) ?? []), p.slug]);
+  if (emittedTitle.length > ARTICLE_TITLE_MAX) add(p.slug, "note", `emitted title ${emittedTitle.length} chars (>${ARTICLE_TITLE_MAX} may truncate in results)`);
+  if (!emittedTitle.trim() || /undefined|\[object/.test(emittedTitle)) add(p.slug, "error", "emitted title is empty or malformed");
+
+  // The emitted meta description.
+  const meta = metaDescriptionFor(p);
+  const source = plainText(p.seoDescription ?? p.description).trim();
+  const cut = meta.endsWith("…");
+  const metaBody = cut ? meta.slice(0, -1) : meta;
+  emittedMetas.set(meta, [...(emittedMetas.get(meta) ?? []), p.slug]);
+  if (!source.startsWith(metaBody)) add(p.slug, "error", "meta description is not a prefix of the description (text was dropped or reordered)");
+  if (!cut && meta !== source && !/[.!?]["')]?$/.test(meta)) add(p.slug, "error", "meta description was cut without an ellipsis or a sentence end");
+  if (meta.length > META_DESCRIPTION_MAX) add(p.slug, "error", `meta description ${meta.length} chars (>${META_DESCRIPTION_MAX})`);
+  if (meta.length < 70) add(p.slug, "error", `meta description ${meta.length} chars (<70)`);
+  if (/^[a-z]/.test(meta) && !/^[a-z]/.test(source)) add(p.slug, "error", "meta description starts mid-word");
+  if (/\s{2,}|undefined|\[object|[\[\]`]/.test(meta)) add(p.slug, "error", "meta description contains markup or a malformed value");
 
   const text = allText(p);
   const wc = words(text);
@@ -95,6 +130,8 @@ for (const p of posts) {
 for (const [slug, from] of inbound) if (!from.size) { stats.orphans++; add(slug, "error", "orphan: no other article links to it (body or Keep reading)"); }
 for (const [t, s] of titles) if (s.length > 1) for (const slug of s) add(slug, "error", `duplicate title "${t}" (${s.join(", ")})`);
 for (const [, s] of descs) if (s.length > 1) for (const slug of s) add(slug, "error", `duplicate description (${s.join(", ")})`);
+for (const [t, s] of emittedTitles) if (s.length > 1) for (const slug of s) add(slug, "error", `duplicate emitted title "${t}" (${s.join(", ")})`);
+for (const [, s] of emittedMetas) if (s.length > 1) for (const slug of s) add(slug, "error", `duplicate emitted meta description (${s.join(", ")})`);
 
 const errors = findings.filter((f) => f.level === "error");
 const notes = findings.filter((f) => f.level === "note");

@@ -14,7 +14,20 @@ type State = "locked" | "form" | "submitting" | "granted";
 
 const SESSION_KEY = "cv-access-granted";
 
-export function CVAccess({ source = "direct" }: { source?: string }) {
+/** Where a visitor came from, as the `?from=` links on the homepage label it. */
+const SOURCES = new Set(["hero", "about", "contact"]);
+
+/**
+ * Read in the browser when the form is submitted, not on the server: reading
+ * `searchParams` in the page made /cv render on every request for the sake of
+ * one optional label.
+ */
+function requestSource(): string {
+  const from = new URLSearchParams(window.location.search).get("from");
+  return from && SOURCES.has(from) ? from : "direct";
+}
+
+export function CVAccess() {
   const [state, setState] = useState<State>("locked");
   const [contact, setContact] = useState<Contact | null>(null);
   const [documentAvailable, setDocumentAvailable] = useState<boolean>(false);
@@ -122,7 +135,7 @@ export function CVAccess({ source = "direct" }: { source?: string }) {
       const res = await fetch("/api/cv/request-access", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName, email, source }),
+        body: JSON.stringify({ fullName, email, source: requestSource() }),
       });
       const json = await res.json();
 
