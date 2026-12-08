@@ -77,11 +77,11 @@ confidential name reaches public output.
 
 ## 6. Known and open
 
-- Every HTML page is rendered per request and sent
-  `Cache-Control: private, no-store` (the root layout reads the session
-  cookie). This does not block indexing. Making the public pages static is
-  prepared as a separate change that builds on the analytics and
-  authentication pull requests, and should be reviewed after those.
+- Public pages are prerendered and sent with a shared-cache lifetime
+  (`s-maxage`); a request that carries a session cookie is answered from a
+  separate tree with `Cache-Control: private, no-store` (ARCHITECTURE §3).
+  After the deploy that introduces this, check the response headers of `/`,
+  one project page and one article, and the Core Web Vitals report.
 - Sixteen article titles are 61 to 69 characters, so a search result may cut
   the last word or two. They were left as written: shortening them would
   remove the terms that describe the article.

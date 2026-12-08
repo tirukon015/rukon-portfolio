@@ -107,6 +107,8 @@ const noIndexSources = [
   { source: "/access/:path+", value: "noindex, nofollow" },
   { source: "/admin/:path*", value: "noindex, nofollow" },
   { source: "/api/:path*", value: "noindex, nofollow" },
+  // The session route tree (src/proxy.ts answers 404 to a direct request).
+  { source: "/private/:path*", value: "noindex, nofollow" },
 ];
 
 const nextConfig: NextConfig = {
