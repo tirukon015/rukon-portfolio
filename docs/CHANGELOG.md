@@ -101,6 +101,25 @@ visitor, and anything a future developer must know. Git history has the detail.
   runs `scripts/verify-auth-config.ts` (101 checks). See PROJECT_SPEC §6a.
 - `.env.example` is now tracked, with placeholders only.
 
+## 2026-12-08 (Google Analytics 4)
+
+### Added
+- Google Analytics 4 through the official `GoogleAnalytics` component
+  (`@next/third-parties` 16.4.6, pinned to the Next version), rendered once in
+  the root layout via `components/analytics/google-analytics.tsx`.
+- `NEXT_PUBLIC_GA_ID`: analytics loads only when it is set. Set it in Vercel
+  for Production only; it is unset locally and in Preview.
+- `isAdminSession()` in `lib/confidentiality/auth.ts`.
+
+### For developers
+- The tag is not rendered for an authorized session, for a valid admin
+  session, or on a document loaded under `/admin`, so confidential names and
+  the owner's own visits stay out of Google Analytics.
+- No manual `page_view`. GA4 Enhanced Measurement counts client-side
+  navigations from browser history events; adding a second tag or a
+  `usePathname` tracker would double-count (PROJECT_SPEC §8, §9.10).
+- There is no consent banner yet (FEATURES, Known gaps).
+
 ## 2026-12-03 (polish pass after the audit)
 
 ### Changed
