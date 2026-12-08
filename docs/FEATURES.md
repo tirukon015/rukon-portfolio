@@ -89,6 +89,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | JSON-LD: Person, WebSite, ProfilePage, CreativeWork, TechArticle, BreadcrumbList, articles | Live | `components/seo/json-ld.tsx` |
 | Sitemap, robots, site OG image, icon | Live | `app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.svg`, `apple-icon.png`, `favicon.ico` |
 | Security headers (no CSP, by decision) | Live | `next.config.ts` |
+| Google Analytics 4 via the official Google tag; automatic page views; not loaded for authorized or admin sessions or under `/admin` | Built; live once `NEXT_PUBLIC_GA_ID` is set in Vercel Production | `components/analytics/google-analytics.tsx`, `app/layout.tsx` |
 | Reduced-motion support for every animation | Live | `app/globals.css` |
 
 ## Known gaps
@@ -97,3 +98,5 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 - CV access log is not durable (mock service).
 - The CV PDF is tracked in the public repository (see PROJECT_SPEC §6).
 - No Content-Security-Policy yet.
+- No cookie-consent banner or Consent Mode; GA4 sets `_ga` cookies for every
+  tracked visitor.
