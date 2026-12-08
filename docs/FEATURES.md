@@ -12,7 +12,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Sticky header with anchor nav and active-section highlight on `/` | Live | `layout/header.tsx`, `lib/use-active-section.ts` |
 | Route-based active nav on inner pages | Live | `layout/header.tsx` |
 | Mobile menu (below 768 px) | Live | `layout/header.tsx` |
-| Dark / light theme, system default, no flash | Live | `theme-provider.tsx`, `theme-toggle.tsx` |
+| Three themes (Light, Dark, Premium Black) chosen from a header menu, system default for new visitors, no flash | Live | `theme-provider.tsx`, `theme-toggle.tsx` |
 | Breadcrumbs on inner pages (with BreadcrumbList schema) | Live | `ui/breadcrumbs.tsx` |
 | Custom 404 (noindex, no canonical) | Live | `app/not-found.tsx` (unmatched URLs), `app/(site)/not-found.tsx` (a page calling `notFound()`) |
 
