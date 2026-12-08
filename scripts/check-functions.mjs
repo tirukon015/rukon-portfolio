@@ -158,12 +158,14 @@ const noStoreOrPrivate = (r) => !/public/.test(r.headers.get("cache-control") ||
   check("cv request: refusal sets no cookie", !refused.headers.get("set-cookie"));
 }
 
-// Access requests and the magic link.
+// Access requests and the magic link. A deployment without ACCESS_SECRET
+// refuses every request with 503 before reading it, which is also correct.
 {
-  check("access request: no name", (await post("/api/access/request", { email: "a@example.com", reason: "reviewing" })).status === 400);
-  check("access request: bad email", (await post("/api/access/request", { name: "A", email: "nope", reason: "reviewing" })).status === 400);
-  check("access request: short reason", (await post("/api/access/request", { name: "A", email: "a@example.com", reason: "x" })).status === 400);
-  check("access request: oversized", (await post("/api/access/request", { name: "A".repeat(151), email: "a@example.com", reason: "reviewing" })).status === 400);
+  const refused = (r) => r.status === 400 || r.status === 503;
+  check("access request: no name", refused(await post("/api/access/request", { email: "a@example.com", reason: "reviewing" })));
+  check("access request: bad email", refused(await post("/api/access/request", { name: "A", email: "nope", reason: "reviewing" })));
+  check("access request: short reason", refused(await post("/api/access/request", { name: "A", email: "a@example.com", reason: "x" })));
+  check("access request: oversized", refused(await post("/api/access/request", { name: "A".repeat(151), email: "a@example.com", reason: "reviewing" })));
 
   const missing = await get("/access/verify");
   check("verify: no token redirects to the form", [302, 307].includes(missing.status) && locationOf(missing) === "/access?error=missing_token", `${missing.status} ${locationOf(missing)}`);
