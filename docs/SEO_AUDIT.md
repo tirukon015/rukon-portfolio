@@ -93,15 +93,19 @@ front, and structured data points at an 800 px portrait.
 
 ## 5. Known limitations
 
-- Every page is rendered per request and sent `Cache-Control: private,
-  no-store`, because the root layout reads the session cookie. This is the
-  largest remaining performance item. The change that makes public pages
-  static is written and verified on top of the analytics and authentication
-  pull requests, and has to follow them.
+- Sections 3 and 4 were measured before public pages became static. Since
+  then public pages are prerendered and sent with `s-maxage`; a request that
+  carries a session cookie is answered from a separate, uncached tree
+  (ARCHITECTURE §3). A new page needs a file in both trees.
+- Rate limiting of admin sign-in is held in memory, so it is per server
+  instance. Access requests are stored in a JSON file, which does not persist
+  across serverless instances. Magic and decision links can be reused until
+  they expire or the request is revoked.
 - The contact form has no rate limit. It can only send to the owner, so the
   exposure is inbox noise and provider quota, not relaying.
-- `main` still contains a fallback admin password and signing secret. The
-  fix is its own pull request and must be merged with the secrets set first.
+- Authentication needs `ACCESS_SECRET`, `ADMIN_SECRET`, `ADMIN_PASSWORD` and
+  `CV_ACCESS_SECRET` in the environment. Without them the affected feature
+  answers 503 instead of falling back to a default.
 - No Content-Security-Policy (see the note in `next.config.ts`).
 - Sixteen article titles of 61 to 69 characters and the 72-character homepage
   title; thirteen descriptions over 160 characters (homepage, `/work`, blog

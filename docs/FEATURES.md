@@ -90,7 +90,6 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Per-page metadata, canonical URLs on `www.rukon.dev` | Live | `lib/seo.ts` |
 | JSON-LD: Person, WebSite, ProfilePage, CreativeWork, TechArticle, BreadcrumbList, articles | Live | `components/seo/json-ld.tsx` |
 | Sitemap (lastmod only where a real date exists), robots, site OG image, icon | Live | `app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.svg`, `apple-icon.png`, `favicon.ico` |
-| `X-Robots-Tag` noindex on `/access`, `/access/*`, `/admin/*`, `/api/*` | Built | `next.config.ts` |
 | Functional check of redirects, error statuses, headers and API refusals (`npm run check:functions`), in CI | Built | `scripts/check-functions.mjs` |
 | Titles with the short brand where the whole fits in 60 characters; meta descriptions cut only at sentence or word boundaries | Built | `lib/seo.ts` (`brandedTitle`), `content/posts/index.ts` (`articleTitleFor`, `metaDescriptionFor`) |
 | Security headers (no CSP, by decision) | Live | `next.config.ts` |
