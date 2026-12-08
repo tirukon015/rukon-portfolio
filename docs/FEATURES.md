@@ -14,7 +14,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Mobile menu (below 768 px) | Live | `layout/header.tsx` |
 | Dark / light theme, system default, no flash | Live | `theme-provider.tsx`, `theme-toggle.tsx` |
 | Breadcrumbs on inner pages (with BreadcrumbList schema) | Live | `ui/breadcrumbs.tsx` |
-| Custom 404 | Live | `app/not-found.tsx` |
+| Custom 404 (noindex, no canonical) | Live | `app/not-found.tsx` |
 
 ## Homepage
 
@@ -54,7 +54,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Related projects ↔ articles | Live | `relatedProjects` in posts |
 | RSS feed | Live | `app/feed.xml/route.ts` |
 | `/llms.txt`: plain-text site map for language models and answer engines (profile, every public project with role, period and stack, topics, all articles), built from the same public projections as the sitemap and checked by `check:site` | Live | `app/llms.txt/route.ts` |
-| `/llms-full.txt` (every public project in full, every article listed) and `/index.md` (the homepage as Markdown), both in the sitemap | Live | `lib/site-markdown.ts`, `app/llms-full.txt/route.ts`, `app/index.md/route.ts` |
+| `/llms-full.txt` (every public project in full, every article listed) and `/index.md` (the homepage as Markdown), reachable and linked from the footer, deliberately not in the sitemap (alternative views, not pages to index) | Live | `lib/site-markdown.ts`, `app/llms-full.txt/route.ts`, `app/index.md/route.ts` |
 | Footer: "Ask your AI about me" links (ChatGPT, Claude, Gemini, Perplexity, Grok, Copilot, Le Chat) with a prefilled question, copy-prompt button, Projects / Pages / For AI tools columns | Live | `layout/footer.tsx`, `lib/ask-ai.ts` |
 | Keep reading: every hand-picked `relatedPosts` entry is shown (up to 5), filled to 3 with same-category posts | Live | `getRelatedPosts()` in `content/posts/index.ts` |
 | Convenience aliases (307): `/about`, `/contact` → homepage sections; `/resume`, `/cv.pdf` → `/cv`; `/projects` → `/work`; `/articles` → `/blog`; `/rss`, `/rss.xml`, `/blog/feed` → `/feed.xml` | Live | `aliasRedirects` in `next.config.ts` |
@@ -87,7 +87,9 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | --- | --- | --- |
 | Per-page metadata, canonical URLs on `www.rukon.dev` | Live | `lib/seo.ts` |
 | JSON-LD: Person, WebSite, ProfilePage, CreativeWork, TechArticle, BreadcrumbList, articles | Live | `components/seo/json-ld.tsx` |
-| Sitemap, robots, site OG image, icon | Live | `app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.svg`, `apple-icon.png`, `favicon.ico` |
+| Sitemap (lastmod only where a real date exists), robots, site OG image, icon | Live | `app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.svg`, `apple-icon.png`, `favicon.ico` |
+| `X-Robots-Tag` noindex on `/access`, `/access/*`, `/admin/*`, `/api/*` | Built | `next.config.ts` |
+| Titles with the short brand where the whole fits in 60 characters; meta descriptions cut only at sentence or word boundaries | Built | `lib/seo.ts` (`brandedTitle`), `content/posts/index.ts` (`articleTitleFor`, `metaDescriptionFor`) |
 | Security headers (no CSP, by decision) | Live | `next.config.ts` |
 | Reduced-motion support for every animation | Live | `app/globals.css` |
 

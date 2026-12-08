@@ -3,6 +3,79 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-08 (SEO: technical fixes, titles, structured data, content)
+
+### Fixed
+- Article meta descriptions: 13 were cut mid-sentence or mid-word by the
+  sentence splitter ("Next.js", "2.5", "proxy.ts" were read as sentence ends).
+  They are now whole sentences up to 160 characters, or a word-boundary cut
+  ending in an ellipsis. Descriptions and excerpts also pass through the
+  confidentiality projection.
+- Confidentiality substitutions that read badly or broke text: a host name was
+  rewritten into a sentence, articles were doubled ("an An …"), and the router
+  system had three public names. One public name now.
+- The 404 page announced the homepage as its canonical URL and `og:url`
+  (inherited from the root layout). It now declares neither; the homepage
+  declares its own in `app/page.tsx`.
+- `/access` was both disallowed in robots.txt and `noindex`, so the noindex
+  could never be read. It is crawlable and `noindex`; `/access/verify`,
+  `/admin` and `/api/` stay disallowed, and `/access/*`, `/admin/*`,
+  `/api/*` send `X-Robots-Tag: noindex, nofollow`.
+- The `/access` title repeated the site name twice.
+- Structured data: `BlogPosting` and its `WebPage` shared one `@id`;
+  `TechArticle` carried `dependencies` and `proficiencyLevel: "Expert"`;
+  `Person.worksFor` named a placeholder organisation; `Person.jobTitle` was a
+  three-part display line; `Person.image` was a 3.8 MB PNG.
+- Sitemap `lastmod`: every URL carried the newest article's date.
+
+### Changed
+- Titles: articles, project pages and case studies use " | Rukon" where the
+  whole fits in 60 characters. Project pages are titled by what the project is
+  (`seoTitle`), not "<name>: Project Overview"; case studies are
+  "<name> Case Study: Architecture & Stack" and their `<h1>` carries a
+  screen-reader-only suffix, so overview and case study no longer share one.
+- Four project pages whose description ran past 160 characters have a shorter
+  meta description (`Project.seoDescription`), cut down from the same text.
+- `/index.md` and `/llms-full.txt` are no longer in the sitemap (still served
+  and linked from the footer). Sitemap `lastmod` only where a date is recorded.
+- `TechArticle` gains dates from the project's git history, `image`,
+  `isPartOf`, `about`, `mainEntityOfPage`.
+- Hero: only the visible theme's portrait is fetched up front. The "Role" fact
+  reads "IT Systems & Operations Lead, Malaysian technology company".
+- Twelve early articles that were 200 to 320 words were expanded from the
+  published case-study facts, with a definition in the first paragraph,
+  question headings, tables or lists, and links to the detailed articles:
+  what-is-a-production-management-system,
+  how-admin-panels-help-manage-operational-data,
+  reporting-from-operational-data,
+  replacing-repetitive-manual-work-with-software,
+  why-internal-software-needs-good-ux,
+  why-system-maintenance-matters-after-deployment,
+  why-developers-should-understand-the-physical-process,
+  what-an-it-systems-role-actually-involves,
+  designing-a-website-in-figma-before-development,
+  from-figma-design-to-production-website,
+  translating-figma-components-into-reusable-code,
+  designing-for-desktop-and-mobile-before-development. Each has `updated` set.
+  The three design-to-build articles now take distinct angles (the decision,
+  the steps, the components) and link to each other.
+- Seven more articles gained an in-body link to a related article.
+
+### For developers
+- `Project` gained `seoTitle`, `seoDescription`, `published`, `updated`.
+  Bump `updated` when a project's text is materially revised; leave dates
+  unset rather than guess.
+- `scripts/audit-articles.ts` checks the emitted title and description of
+  every article (prefix of the source, no mid-word cut, no markup, length,
+  duplicates).
+- New: `docs/SEARCH_CONSOLE.md` (what is indexed, what is not, manual steps).
+- Not in this change: pages are still rendered per request
+  (`private, no-store`). Serving them statically is a separate change that
+  depends on the analytics and authentication pull requests.
+- KEYWORD_STRATEGY: removed unmeasured Core Web Vitals figures, the "100% SSG"
+  claim, apex-host canonicals and a script that does not exist; added a
+  measurement and Search Console section.
+
 ## 2026-12-03 (polish pass after the audit)
 
 ### Changed

@@ -94,12 +94,33 @@ const aliasRedirects = [
   { from: "/blog/feed", to: "/feed.xml" },
 ];
 
+/**
+ * Routes that must never be indexed, said in a response header as well as in
+ * the page. A header covers responses that have no <head> (redirects, JSON,
+ * the token route), and unlike robots.txt it removes a URL from an index
+ * rather than only asking crawlers not to fetch it.
+ */
+const noIndexSources = [
+  // The request form may be fetched and its links followed; it is only kept
+  // out of the index, which is what its own robots meta tag says too.
+  { source: "/access", value: "noindex" },
+  { source: "/access/:path+", value: "noindex, nofollow" },
+  { source: "/admin/:path*", value: "noindex, nofollow" },
+  { source: "/api/:path*", value: "noindex, nofollow" },
+];
+
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/cv/document": ["./private/cv/**/*"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      ...noIndexSources.map(({ source, value }) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value }],
+      })),
+    ];
   },
   async redirects() {
     return [

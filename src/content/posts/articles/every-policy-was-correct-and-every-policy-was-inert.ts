@@ -68,7 +68,7 @@ export const post: BlogPost = {
           "Ask which component actually enforces a guarantee, then verify that component rather than the code around it. If the answer is 'the database', a test that stubs the database is not verification.",
           "Keep testing levels separate and expect each to catch what the others cannot. Unit tests proved the application carried identity correctly. Only a live scenario, run as two different people against the deployed system, could prove the database was applying its own rules.",
           "Treat privileged credentials as a deliberate exception rather than a default. The convenient key is convenient because it skips the mechanism you installed on purpose.",
-          "And be suspicious of a security feature that has never once refused you anything. A policy that has not blocked something is a policy you have not tested; it is only a hypothesis with good syntax.",
+          "And be suspicious of a security feature that has never once refused you anything. A policy that has not blocked something is a policy you have not tested; it is only a hypothesis with good syntax. The two ways I use the feature now are in [Two Ways I Use Supabase Row Level Security](/blog/two-ways-to-use-supabase-row-level-security).",
         ],
       },
     ],

@@ -62,7 +62,7 @@ export const post: BlogPost = {
         body: [
           "For the gap analysis specifically, each identified gap is returned with the wording in the paper that supports calling it a gap, and displayed that way.",
           "This is the same idea one level up. A gap with its evidence attached is checkable in about four seconds: read the quote, decide whether it means what the tool says it means. A gap without evidence is something you either trust or do not, with no third option.",
-          "That distinction, between an output you can verify and an output you must trust, is most of what separates an AI feature that survives contact with a sceptical user from one that gets used twice.",
+          "That distinction, between an output you can verify and an output you must trust, is most of what separates an AI feature that survives contact with a sceptical user from one that gets used twice. What to do when the provider itself fails is a separate problem, covered in [When Not to Fall Back to Another AI Provider](/blog/when-not-to-fall-back-to-another-ai-provider).",
         ],
       },
     ],

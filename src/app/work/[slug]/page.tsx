@@ -26,11 +26,13 @@ import { getPostsForProject, postExcerpt } from "@/content/posts";
 import { isAuthorizedSession } from "@/lib/confidentiality/auth";
 import {
   absoluteUrl,
+  brandedTitle,
   breadcrumbSchema,
   graph,
   openGraphFor,
   PERSON_ID,
   twitterFor,
+  WEBSITE_ID,
 } from "@/lib/seo";
 
 
@@ -51,11 +53,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const project = getProject(slug);
   if (!project) return {};
 
-  const title = `${project.name}: Project Overview`;
+  // What the project is, not the page type: "RPOMS: Project Overview" told a
+  // searcher nothing. Absolute, so the short brand is used where it fits.
+  const title = brandedTitle(project.seoTitle ?? project.fullName);
   // The summary is a paragraph; search and share snippets want one sentence.
-  const description = project.hrOverview?.valueProposition || project.tagline;
+  const description = project.seoDescription ?? (project.hrOverview?.valueProposition || project.tagline);
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: openGraphFor({
@@ -108,6 +112,9 @@ export default async function ProjectOverviewPage({ params }: { params: Params }
       author: { "@id": PERSON_ID },
       creator: { "@id": PERSON_ID },
       keywords: project.tech.join(", "),
+      isPartOf: { "@id": WEBSITE_ID },
+      mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/work/${project.slug}`) },
+      image: [absoluteUrl(project.shareImage?.src ?? "/opengraph-image")],
       ...(project.links?.length
         ? { sameAs: project.links.filter((l) => l.external).map((l) => l.href) }
         : {}),

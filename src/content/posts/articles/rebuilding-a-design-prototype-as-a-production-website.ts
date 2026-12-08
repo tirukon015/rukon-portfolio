@@ -65,7 +65,7 @@ export const post: BlogPost = {
         body: [
           "Work out what part of the artefact is the specification and what part is the delivery mechanism. Keep the first exactly. Replace the second freely.",
           "Do not treat 'it already works' as a reason to ship the runtime. A prototype's job is to be convincing quickly; a production page's job is to be cheap and correct for every visitor, forever. Those are different jobs with different right answers.",
-          "Expect to find defects, and raise them rather than quietly fixing them into something else. Every one of the four here was reported as a fix with a reason, not absorbed into a redesign.",
+          "Expect to find defects, and raise them rather than quietly fixing them into something else. Every one of the four here was reported as a fix with a reason, not absorbed into a redesign. The checks that keep those fixes in place are in [Verifying a Static Site You Built by Hand](/blog/verifying-a-static-site-you-built-by-hand), and the image work is in [Cutting a Page's Image Payload From 12 MB to Under 3 MB](/blog/cutting-a-page-image-payload-from-12mb-to-under-3mb).",
         ],
       },
     ],
