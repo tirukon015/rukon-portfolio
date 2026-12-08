@@ -11,15 +11,18 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ProjectMark } from "@/components/ui/project-mark";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getProject, getOtherProjects, projects, type CapabilityState } from "@/content/projects";
-import { getPostsForProject, postExcerpt } from "@/content/posts";
+import { getPostsForProject, postExcerpt, publishedAt } from "@/content/posts";
 import { isAuthorizedSession } from "@/lib/confidentiality/auth";
 import {
   absoluteUrl,
+  brandedTitle,
   breadcrumbSchema,
   graph,
   openGraphFor,
   PERSON_ID,
+  TITLE_MAX,
   twitterFor,
+  WEBSITE_ID,
 } from "@/lib/seo";
 
 
@@ -42,11 +45,19 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const project = getProject(slug);
   if (!project) return {};
 
-  const title = `${project.name}: Full Case Study & Technical Architecture`;
-  const description = `${project.name} technical case study. ${project.tagline} Architecture, stack, status and limitations.`;
+  // Distinct from the overview's title, which describes the project: this one
+  // names the document. Absolute, so the short brand is used where it fits.
+  // A long project name drops the subtitle, so the title is not cut short.
+  const long = `${project.name} Case Study: Architecture & Stack`;
+  const title = brandedTitle(long.length <= TITLE_MAX ? long : `${project.name} Case Study`);
+  // The closing phrase is dropped where it would push the description past
+  // what a search result shows, so the project's own tagline is what remains.
+  const lead = `${project.name} technical case study. ${project.tagline}`;
+  const full = `${lead} Architecture, stack, status and limitations.`;
+  const description = full.length <= 160 ? full : lead;
   const share = project.shareImage;
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `/work/${project.slug}/case-study` },
     openGraph: openGraphFor({
@@ -97,7 +108,7 @@ export default async function FullCaseStudyPage({ params }: { params: Params }) 
   const schema = graph(
     {
       "@type": "TechArticle",
-      "@id": absoluteUrl(`/work/${project.slug}/case-study`),
+      "@id": absoluteUrl(`/work/${project.slug}/case-study#article`),
       url: absoluteUrl(`/work/${project.slug}/case-study`),
       name: `${project.fullName}: Technical Case Study`,
       headline: project.tagline,
@@ -106,8 +117,20 @@ export default async function FullCaseStudyPage({ params }: { params: Params }) 
       author: { "@id": PERSON_ID },
       creator: { "@id": PERSON_ID },
       keywords: project.tech.join(", "),
-      dependencies: project.tech.join(", "),
-      proficiencyLevel: "Expert",
+      // `dependencies` (prerequisites for following a how-to) and
+      // `proficiencyLevel` (the reader's level, "Beginner" or "Expert") were
+      // removed: neither describes a case study, and the second read as a
+      // claim about the author.
+      isPartOf: { "@id": WEBSITE_ID },
+      about: { "@id": absoluteUrl(`/work/${project.slug}`) },
+      mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/work/${project.slug}/case-study`) },
+      image: [absoluteUrl(project.shareImage?.src ?? "/opengraph-image")],
+      // Dates read from the project's git history (see `Project.published`);
+      // a project without them simply carries none.
+      ...(project.published ? { datePublished: publishedAt(project.published) } : {}),
+      ...(project.updated ?? project.published
+        ? { dateModified: publishedAt((project.updated ?? project.published)!) }
+        : {}),
     },
     breadcrumbSchema(crumbs)
   );
@@ -169,6 +192,10 @@ export default async function FullCaseStudyPage({ params }: { params: Params }) 
               <div>
                 <h1 className="text-3xl font-bold tracking-tight text-text sm:text-5xl lg:text-6xl">
                   {project.name}
+                  {/* Same look as the overview's heading, a different heading
+                      to a screen reader and a crawler: this page is the case
+                      study, not the project summary. */}
+                  <span className="sr-only">: full technical case study</span>
                 </h1>
                 <p className="mt-3 text-lg text-text-muted sm:text-xl">{project.fullName}</p>
               </div>

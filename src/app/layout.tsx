@@ -37,12 +37,16 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description: site.metaDescription,
-  alternates: { canonical: "/" },
+  /*
+   * No canonical and no og:url here. Metadata set in the root layout is
+   * inherited by every route that does not set its own, and the 404 page is
+   * one of them: it was announcing the homepage as its canonical URL. The
+   * homepage declares both in src/app/page.tsx.
+   */
   authors: [{ name: site.name, url: BASE_URL }],
   creator: site.name,
   openGraph: {
-    ...openGraphFor({ title: site.role, description: site.metaDescription, url: "/" }),
-    // The homepage titles itself fully rather than using the "X | Name" form.
+    ...openGraphFor({ title: site.role, description: site.metaDescription }),
     title: siteTitle,
   },
   twitter: twitterFor(siteTitle, site.metaDescription),
@@ -64,7 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
       </head>
       <body className="min-h-full flex flex-col bg-bg text-text">
-        <JsonLd data={graph(personSchema(isAuthorized), websiteSchema())} />
+        <JsonLd data={graph(personSchema(), websiteSchema())} />
         <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem>
           <AccessStatusIndicator isAuthorized={isAuthorized} />
           <Header />

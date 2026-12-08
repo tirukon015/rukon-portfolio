@@ -69,6 +69,23 @@ export function HeroSpotlight() {
   const coarsePointer = useMediaQuery("(pointer: coarse)");
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
+  // Fetch the hidden theme's portrait once the page is idle (see the note on
+  // the two images below).
+  useEffect(() => {
+    const warm = () => {
+      for (const img of layerRef.current?.querySelectorAll("img") ?? []) {
+        img.fetchPriority = "low";
+        img.loading = "eager";
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warm, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warm, 2500);
+    return () => window.clearTimeout(id);
+  }, []);
+
   useEffect(() => {
     const container = containerRef.current;
     const layer = layerRef.current;
@@ -279,14 +296,20 @@ export function HeroSpotlight() {
           safe, and with nothing to reflow. The dark one keeps its own dark
           backdrop and is blended into the page; the light one is a
           transparent cutout that sits straight on the light background.
-          Both load eagerly so the other theme's image is already there when
-          the toggle is pressed.
+          Neither is preloaded. Marking the dark one `priority` and the light
+          one eager made every visitor download both, one of them never seen.
+          Both are lazy now, which a browser honours for a `display: none`
+          image by not fetching it, and the visible one is fetched at high
+          priority as soon as it is laid out. The effect above then asks for
+          the other theme's image once the page is idle, so it is still
+          already there when the toggle is pressed.
         */}
         <Image
           src="/images/hero-developer.png"
           alt=""
           fill
-          priority
+          loading="lazy"
+          fetchPriority="high"
           sizes="(min-width: 1024px) 50vw, 100vw"
           className="theme-dark-only object-contain object-center"
         />
@@ -294,7 +317,8 @@ export function HeroSpotlight() {
           src="/images/hero-developer-light.webp"
           alt=""
           fill
-          loading="eager"
+          loading="lazy"
+          fetchPriority="high"
           sizes="(min-width: 1024px) 50vw, 100vw"
           className="theme-light-only object-contain object-center"
         />
