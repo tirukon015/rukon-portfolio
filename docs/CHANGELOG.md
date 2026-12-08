@@ -61,6 +61,18 @@ visitor, and anything a future developer must know. Git history has the detail.
   the steps, the components) and link to each other.
 - Seven more articles gained an in-body link to a related article.
 
+### Added (full audit, same day)
+- `npm run check:functions` (`scripts/check-functions.mjs`): 130 HTTP checks of
+  redirects, 404s, security headers, the feed and text views, and every API
+  route's refusals (contact, CV gate, access requests, magic link, admin,
+  private media). It sends nothing that would succeed, so it needs no secret.
+  It runs in CI after the site check.
+- `check:browser` also tests the theme toggle (switch, reload, next page),
+  keyboard focus from the top of the page, and a 430 px width.
+- `X-Powered-By` is no longer sent.
+- `docs/SEO_AUDIT.md`: the audit report, feature inventory, test results and
+  known limitations.
+
 ### For developers
 - `Project` gained `seoTitle`, `seoDescription`, `published`, `updated`.
   Bump `updated` when a project's text is materially revised; leave dates
