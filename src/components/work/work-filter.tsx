@@ -67,9 +67,9 @@ export function WorkFilter({ items }: WorkFilterProps) {
     <div className="mt-10">
       {/* Category filter: toggle buttons, so the pressed state is announced. */}
       <div className="flex flex-wrap items-center gap-2 border-b border-border/80 pb-6" role="group" aria-label="Filter work by category">
-        {pill("all", "All Work", "bg-text text-bg shadow-sm", "bg-bg/20 text-bg")}
+        {pill("all", "All Work", "bg-text text-bg shadow-sm black:shadow-none", "bg-bg/20 text-bg")}
         {projectCategories.map((category) =>
-          pill(category.slug as ProjectCategorySlug, category.label, "bg-accent text-white shadow-sm", "bg-white/20 text-white")
+          pill(category.slug as ProjectCategorySlug, category.label, "bg-accent text-white shadow-sm black:text-black black:shadow-none", "bg-white/20 text-white black:bg-black/10 black:text-black")
         )}
       </div>
 

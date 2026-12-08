@@ -135,18 +135,25 @@ for (const [width, label] of [[1366, "desktop"], [390, "mobile"]]) {
 console.log(`routes: ${urls.length} x desktop+mobile`);
 
 // ----------------------------------------------------- viewport matrix
-for (const w of WIDTHS) {
-  const { context, page, log } = await openPage(w);
-  for (const u of representative) {
-    await page.goto(u, { waitUntil: "load" });
-    await page.waitForTimeout(100);
-    const of = await overflow(page);
-    if (of) fail(`${w}px ${rel(u)}: horizontal overflow ${of.scrollWidth}px: ${of.offenders.join(", ")}`);
-    flush(`${w}px ${rel(u)}`, log);
+for (const themeName of ["default", "black"]) {
+  for (const w of WIDTHS) {
+    const { context, page, log } = await openPage(w);
+    if (themeName === "black") await context.addInitScript(() => localStorage.setItem("theme", "black"));
+    for (const u of representative) {
+      await page.goto(u, { waitUntil: "load" });
+      await page.waitForTimeout(100);
+      const of = await overflow(page);
+      if (of) fail(`${w}px ${rel(u)} (${themeName}): horizontal overflow ${of.scrollWidth}px: ${of.offenders.join(", ")}`);
+      if (themeName === "black") {
+        const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        if (bg !== "rgb(0, 0, 0)") fail(`${w}px ${rel(u)}: Premium Black background is ${bg}`);
+      }
+      flush(`${w}px ${rel(u)} (${themeName})`, log);
+    }
+    await context.close();
   }
-  await context.close();
 }
-console.log(`viewport matrix: ${WIDTHS.length} widths x ${representative.length} routes`);
+console.log(`viewport matrix: ${WIDTHS.length} widths x ${representative.length} routes x 2 themes`);
 
 // --------------------------------------------- project link navigation
 async function clickEachLink(startPath, selector, width, label) {
@@ -190,17 +197,81 @@ console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, he
   };
   await page.goto(BASE + "/", { waitUntil: "load" });
   const theme = () => page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-  const toggle = page.locator('header button[aria-label^="Switch to"]').first();
-  await toggle.waitFor();
-  const before = await theme();
-  await toggle.click();
-  await page.waitForFunction((b) => document.documentElement.getAttribute("data-theme") !== b, before);
-  const after = await theme();
-  check("toggle switches the theme", (before === "dark" && after === "light") || (before === "light" && after === "dark"));
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const trigger = page.locator('header nav[aria-label="Primary"] button[aria-haspopup="menu"]');
+  const option = (value) => page.locator(`[role="menu"] [data-theme-option="${value}"]`);
+  await trigger.waitFor();
+  const pick = async (value) => {
+    await trigger.click();
+    await option(value).click();
+    await page.waitForFunction((v) => document.documentElement.getAttribute("data-theme") === v, value);
+    await page.waitForTimeout(400); // the colour transition
+  };
+
+  // All three themes, each from the menu, with no reload and no URL change.
+  const urlBefore = page.url();
+  const seen = {};
+  for (const value of ["light", "dark", "black"]) {
+    await pick(value);
+    seen[value] = await background();
+    check(`selects ${value}`, (await theme()) === value);
+    await trigger.click();
+    const checked = await page.locator('[role="menu"] [aria-checked="true"]').getAttribute("data-theme-option");
+    check(`menu marks ${value} as active`, checked === value);
+    check("menu lists three themes", (await page.locator('[role="menu"] [role="menuitemradio"]').count()) === 3);
+    await page.keyboard.press("Escape");
+    check("Escape closes the menu", (await page.locator('[role="menu"]').count()) === 0);
+  }
+  check("the three themes have three different backgrounds", new Set(Object.values(seen)).size === 3);
+  check("Premium Black is true black", seen.black === "rgb(0, 0, 0)");
+  check("switching themes does not change the URL", page.url() === urlBefore);
+
+  // Persistence: reload, another page, and a client-side navigation.
   await page.reload({ waitUntil: "load" });
-  check("the choice survives a reload", (await theme()) === after);
-  await page.goto(BASE + "/blog", { waitUntil: "load" });
-  check("the choice carries to another page", (await theme()) === after);
+  check("the choice survives a reload", (await theme()) === "black" && (await background()) === "rgb(0, 0, 0)");
+  await page.goto(BASE + "/cv", { waitUntil: "load" });
+  check("the choice carries to another page", (await theme()) === "black");
+  await page.locator('header nav[aria-label="Primary"] a[href="/blog"]').click();
+  await page.waitForURL("**/blog");
+  check("the choice survives client-side navigation", (await theme()) === "black");
+
+  // Keyboard only: open, move, choose.
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  check("Enter opens the menu with the active theme focused", (await page.evaluate(() => document.activeElement?.getAttribute("data-theme-option"))) === "black");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark");
+  check("arrow keys and Enter choose a theme", (await theme()) === "dark");
+  check("focus returns to the selector", await page.evaluate(() => document.activeElement?.getAttribute("aria-haspopup") === "menu"));
+
+  // A stored value that is not a theme must not break the page.
+  await page.evaluate(() => localStorage.setItem("theme", "not-a-theme"));
+  await page.reload({ waitUntil: "load" });
+  await trigger.waitFor();
+  await pick("light");
+  check("an invalid stored theme is recoverable", (await theme()) === "light");
+  // A preference saved before the third theme existed still applies.
+  await page.evaluate(() => localStorage.setItem("theme", "dark"));
+  await page.reload({ waitUntil: "load" });
+  check("a saved Dark preference still applies", (await theme()) === "dark");
+
+  // Mobile: the selector in the header bar, menu inside the viewport.
+  {
+    const m = await openPage(360);
+    await m.page.goto(BASE + "/", { waitUntil: "load" });
+    const mTrigger = m.page.locator('header button[aria-haspopup="menu"]:visible');
+    await mTrigger.click();
+    const box = await m.page.locator('[role="menu"]').boundingBox();
+    check("mobile: the menu fits the viewport", !!box && box.x >= 0 && box.x + box.width <= 360);
+    await m.page.locator('[role="menu"] [data-theme-option="black"]').click();
+    await m.page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "black");
+    await m.page.waitForTimeout(400); // the colour transition
+    check("mobile: selects Premium Black", (await m.page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === "rgb(0, 0, 0)");
+    check("mobile: no horizontal overflow in Premium Black", !(await overflow(m.page)));
+    flush("theme (mobile)", m.log);
+    await m.context.close();
+  }
 
   // Tab from the top of the page: every stop must be visible and show focus.
   await page.goto(BASE + "/", { waitUntil: "load" });
@@ -326,9 +397,11 @@ console.log("interactions done");
 
 // --------------------------------------------------------------- axe
 for (const u of representative) {
-  for (const scheme of ["light", "dark"]) {
+  for (const scheme of ["light", "dark", "black"]) {
     const { context, page } = await openPage(1366);
-    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.emulateMedia({ colorScheme: scheme === "light" ? "light" : "dark", reducedMotion: "reduce" });
+    // Premium Black is a stored choice, never a system preference.
+    if (scheme === "black") await context.addInitScript(() => localStorage.setItem("theme", "black"));
     await page.goto(u, { waitUntil: "load" });
     await page.addScriptTag({ content: AXE });
     const res = await page.evaluate(async () => {

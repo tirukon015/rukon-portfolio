@@ -53,6 +53,51 @@
   color-scheme: light;
 }
 
+/*
+ * Premium Black: a third theme, not a darker Dark.
+ *
+ * The page is true black (#000000) everywhere, so on an OLED screen the
+ * canvas is unlit. Hierarchy comes from hairline borders, three barely
+ * separated surfaces and type weight, not from colour: the accent is white,
+ * there are no shadows and no tints. Greys are neutral (equal RGB), never the
+ * blue-grey of the Dark theme.
+ *
+ * Contrast on the lightest surface used behind text (#111111): text 18.9:1,
+ * muted 9.0:1, faint 5.0:1.
+ */
+:root[data-theme="black"] {
+  --color-bg: #000000;
+  --color-bg-elevated: #080808;
+  --color-bg-elevated-2: #111111;
+  --color-border: #1c1c1c;
+  --color-border-strong: #2e2e2e;
+
+  --color-text: #ffffff;
+  --color-text-muted: #b3b3b3;
+  --color-text-faint: #868686;
+
+  --color-accent: #ffffff;
+  --color-accent-strong: #d9d9d9;
+  --color-accent-soft: rgba(255, 255, 255, 0.08);
+  --color-accent-contrast: #000000;
+
+  --shadow-card: none;
+  --shadow-lift: 0 0 0 1px #1c1c1c;
+
+  --grid-line-rgb: 255, 255, 255;
+  /* Black: the cursor glow is drawn but invisible, leaving only the lines. */
+  --grid-glow-rgb: 0, 0, 0;
+
+  color-scheme: dark;
+}
+
+/*
+ * `black:` utilities, for the few places a component hard-codes a colour
+ * that only suits a coloured accent (white text on the accent, a gradient
+ * panel). Light and Dark never match this variant, so they are untouched.
+ */
+@custom-variant black (&:where([data-theme="black"], [data-theme="black"] *));
+
 :root {
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -261,6 +306,16 @@ button,
   --heat-2: #17693f;
   --heat-3: #26a35a;
   --heat-4: #4ade80;
+}
+
+/* Premium Black: the same five steps in neutral grey, ending at white. */
+:root[data-theme="black"] {
+  --heat-0: #0a0a0a;
+  --heat-0-border: #1c1c1c;
+  --heat-1: #2b2b2b;
+  --heat-2: #555555;
+  --heat-3: #9a9a9a;
+  --heat-4: #ffffff;
 }
 
 :root[data-theme="light"] {

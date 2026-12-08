@@ -71,7 +71,7 @@ temporary (307) so a real page can replace one later.
 7. **Latest writing**: most recent articles.
 8. **Contact** (`#contact`): form to `/api/contact`, email link, socials.
 
-Header nav: Work · About · Blog · Resume · Contact, plus the theme toggle. Anchor
+Header nav: Work · About · Blog · Resume · Contact, plus the theme selector (Light, Dark, Premium Black). Anchor
 items highlight by scroll position on `/`, route items by pathname elsewhere.
 
 ## 4. Project pages: the two-level model

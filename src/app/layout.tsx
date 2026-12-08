@@ -70,7 +70,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col bg-bg text-text">
         <JsonLd data={graph(personSchema(), websiteSchema())} />
-        <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem>
+        <ThemeProvider
+          attribute="data-theme"
+          defaultTheme="system"
+          enableSystem
+          themes={["light", "dark", "black"]}
+        >
           {children}
         </ThemeProvider>
       </body>

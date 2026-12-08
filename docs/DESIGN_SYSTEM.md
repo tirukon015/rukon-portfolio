@@ -8,6 +8,22 @@ primitives, not new values. Source of truth: `src/app/globals.css` (tokens) and
 
 - **Dark first.** Dark is the foundation theme (`:root`); light is opted into
   with `:root[data-theme="light"]`. Design and check both.
+- **Three themes.** Light, Dark and Premium Black (`data-theme="black"`).
+  Premium Black is its own design, not a darker Dark: the page is true black
+  (`#000000`), greys are neutral, the accent is white, and there are no
+  shadows, gradients or translucent surfaces. Its tokens: bg `#000000`,
+  bg-elevated `#080808`, bg-elevated-2 `#111111`, border `#1c1c1c`,
+  border-strong `#2e2e2e`, text `#ffffff`, text-muted `#b3b3b3`,
+  text-faint `#868686` (5.0:1 on the lightest surface), accent `#ffffff`,
+  accent-strong `#d9d9d9`, accent-contrast `#000000`.
+- **A component that hard-codes a colour** (white text on the accent, a
+  gradient panel, a blur, a fixed shadow) needs a `black:` utility beside it,
+  for example `text-white black:text-black`. The `black:` variant is defined
+  in `globals.css`; Light and Dark never match it. Prefer tokens, which need
+  nothing.
+- Theme-swapped images (`.theme-dark-only` / `.theme-light-only`) show the
+  dark variant in Premium Black. Status colours (red, amber, green) are the
+  same in all three themes.
 - **Editorial, not template.** Lists and rows over grids of identical cards;
   hierarchy through type and spacing rather than decoration.
 - **Evidence as visuals.** Real screenshots and diagrams, never stock
