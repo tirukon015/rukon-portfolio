@@ -3,6 +3,82 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-08 (SEO: technical fixes, titles, structured data, static rendering)
+
+### Fixed
+- Article meta descriptions: 13 were cut mid-sentence or mid-word by the
+  sentence splitter. They are now whole sentences up to 160 characters, or a
+  word-boundary cut ending in an ellipsis. Descriptions and excerpts are also
+  passed through the confidentiality projection.
+- Confidentiality substitutions that read badly or broke text: a host name was
+  rewritten into a sentence, articles were doubled ("an An …"), and the
+  router system had three public names. One public name now
+  ("Router Retest & Distribution Operations System").
+- The 404 page announced the homepage as its canonical URL and `og:url`
+  (inherited from the root layout). It now declares neither.
+- `/access` was both disallowed in robots.txt and `noindex`, so the noindex
+  could never be read. It is crawlable and `noindex` (meta and
+  `X-Robots-Tag`); `/access/verify`, `/admin` and `/api/` stay disallowed, and
+  `/access/*`, `/admin/*`, `/api/*` send `X-Robots-Tag: noindex, nofollow`.
+- The `/access` title repeated the site name twice.
+- Structured data: `BlogPosting` and its `WebPage` shared one `@id`;
+  `TechArticle` carried `dependencies` and `proficiencyLevel: "Expert"`;
+  `Person.worksFor` named a placeholder organisation; `Person.jobTitle` was a
+  three-part display line; `Person.image` was a 3.8 MB PNG.
+- Sitemap `lastmod`: every URL carried the newest article's date.
+
+### Changed
+- **Public pages are prerendered and cached.** Every page used to be rendered
+  per request and sent `Cache-Control: private, no-store`, because the root
+  layout read the session cookie. Pages now live in two trees behind the same
+  URLs: `app/(site)` (no cookie, public projection, static / hourly ISR) and
+  `app/private` (session verified per request, never cached). `src/proxy.ts`
+  sends a request that carries a session cookie to the second tree and answers
+  404 to direct requests for `/private`. See ARCHITECTURE §3.
+- `/cv` is static: the `?from=` label is read in the browser on submit.
+- Titles: articles, project pages and case studies use " | Rukon" where the
+  whole fits in 60 characters. Project pages are titled by what the project is
+  (`seoTitle`), not "<name>: Project Overview"; case studies are
+  "<name> Case Study: Architecture & Stack" and their `<h1>` carries a
+  screen-reader-only suffix, so overview and case study no longer share one.
+- `/index.md` and `/llms-full.txt` are no longer in the sitemap (still served
+  and linked from the footer).
+- Sitemap `lastmod` only where a date is recorded: articles, article listings,
+  categories, and projects (`Project.updated`). None on `/`, `/work`, `/cv`.
+- `TechArticle` gains `datePublished` / `dateModified` from the project's git
+  history, `image`, `isPartOf`, `about`, `mainEntityOfPage`.
+- Hero: neither theme's portrait is preloaded. Only the visible one is
+  fetched up front; the other is fetched when the page is idle.
+- Hero "Role" fact reads "IT Systems & Operations Lead, Malaysian technology
+  company" (was "…, Established Technology Co.", which read as a company name).
+- Signing out of an authorized session is a full page load.
+- Google Analytics is rendered by `SiteChrome` in the public tree only;
+  behaviour is unchanged (never for an authorized or admin session, never
+  under `/admin`), and `AnalyticsOptOut` covers a session that starts after
+  the tag was loaded.
+
+### For developers
+- Routes moved into the `(site)` route group (URLs unchanged). The four
+  session-dependent pages are views in `components/pages/*`. A new page needs
+  a file in both trees and an entry in `MIRRORED`
+  (`lib/access/session-routing.ts`). Never read a cookie in `app/(site)` or the
+  root layout: it makes the page uncacheable, and `npm test` fails on it.
+- The proxy grants nothing; it only checks that a cookie is present. The
+  session is verified in the private tree. `scripts/verify-auth-config.ts`
+  gained 44 cases for this (145 in all). Cookie names moved to
+  `lib/access/cookie-names.ts`, re-exported by `service.ts`, values unchanged.
+- `Project` gained `seoTitle`, `published`, `updated`. Bump `updated` when a
+  project's text is materially revised; leave dates unset rather than guess.
+- `scripts/audit-articles.ts` now checks the emitted title and description of
+  every article (prefix of the source, no mid-word cut, no markup, length,
+  duplicates).
+- Not changed, known: a page that calls `notFound()` answers 404 with a
+  client-rendered body (as before); 16 article titles and several project
+  descriptions exceed the display limits; blog listing pages share one `<h1>`.
+- KEYWORD_STRATEGY: removed unmeasured Core Web Vitals figures, the "100% SSG"
+  claim, apex-host canonicals and a script that does not exist; added a
+  measurement and Search Console section.
+
 ## 2026-12-08 (authentication secrets: no fallbacks)
 
 ### Security

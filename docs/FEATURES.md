@@ -14,7 +14,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Mobile menu (below 768 px) | Live | `layout/header.tsx` |
 | Dark / light theme, system default, no flash | Live | `theme-provider.tsx`, `theme-toggle.tsx` |
 | Breadcrumbs on inner pages (with BreadcrumbList schema) | Live | `ui/breadcrumbs.tsx` |
-| Custom 404 | Live | `app/not-found.tsx` |
+| Custom 404 (noindex, no canonical) | Live | `app/not-found.tsx` (unmatched URLs), `app/(site)/not-found.tsx` (a page calling `notFound()`) |
 
 ## Homepage
 
@@ -37,7 +37,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | `/work` index with category filter (Systems / Web Apps / Websites / iOS & Mobile) | Live | `work/work-filter.tsx` |
 | Project cards with screenshot thumbnail, badges, highlights, stack | Live | `work/hr-project-card.tsx` |
 | Experiments & personal tools list under the project cards (lightweight rows, not filtered by category) | Live | `work/experiments-list.tsx` |
-| Level 1 overview page per project, with optional preview screenshot | Live | `app/work/[slug]/page.tsx` |
+| Level 1 overview page per project, with optional preview screenshot | Live | `app/(site)/work/[slug]/page.tsx`, `components/pages/project-overview.tsx` |
 | Level 2 case study: workflow strip, related systems, sections with figures (normal / wide, click for full size), notes, status table, tech groups, limitations, roadmap, source links, confidentiality notice | Live | `app/work/[slug]/case-study/page.tsx` |
 | Per-project social image (`shareImage`) | Live | both project routes |
 | Project count | 14 listed: RPOMS (flagship); RPOMS Print Engine, ERTH, ResearchForge, BBTech Laptop Tool, ERTH Router Retest & Distribution (featured); RPOMS AI, ITMS, DriveKeep, SpenDrop, rukon-link, BBTech Laptop Inspection Tool, Startup Research Hub, LinkNest (secondary). WiFi Router Diagnostic Tool is written up but `hidden: true` (no listing, route or sitemap entry) until it is ready to show | `content/projects.ts` |
@@ -50,11 +50,11 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Scheduled publishing: an article dated in the future is hidden from every listing, route, feed and sitemap until its date (Malaysia time); blog and work routes revalidate hourly | Live | `publishedPosts()` in `content/posts/index.ts`, `revalidate = 3600` |
 | Rich blocks: code, callout, flow, image, table, list | Live | `blog/post-body.tsx` |
 | Reading time | Live | `lib/reading-time.ts` |
-| Per-article OG image | Live | `app/blog/[slug]/opengraph-image.tsx` |
+| Per-article OG image | Live | `app/(site)/blog/[slug]/opengraph-image.tsx` |
 | Related projects ↔ articles | Live | `relatedProjects` in posts |
 | RSS feed | Live | `app/feed.xml/route.ts` |
 | `/llms.txt`: plain-text site map for language models and answer engines (profile, every public project with role, period and stack, topics, all articles), built from the same public projections as the sitemap and checked by `check:site` | Live | `app/llms.txt/route.ts` |
-| `/llms-full.txt` (every public project in full, every article listed) and `/index.md` (the homepage as Markdown), both in the sitemap | Live | `lib/site-markdown.ts`, `app/llms-full.txt/route.ts`, `app/index.md/route.ts` |
+| `/llms-full.txt` (every public project in full, every article listed) and `/index.md` (the homepage as Markdown), reachable and linked from the footer, deliberately not in the sitemap (alternative views, not pages to index) | Live | `lib/site-markdown.ts`, `app/llms-full.txt/route.ts`, `app/index.md/route.ts` |
 | Footer: "Ask your AI about me" links (ChatGPT, Claude, Gemini, Perplexity, Grok, Copilot, Le Chat) with a prefilled question, copy-prompt button, Projects / Pages / For AI tools columns | Live | `layout/footer.tsx`, `lib/ask-ai.ts` |
 | Keep reading: every hand-picked `relatedPosts` entry is shown (up to 5), filled to 3 with same-category posts | Live | `getRelatedPosts()` in `content/posts/index.ts` |
 | Convenience aliases (307): `/about`, `/contact` → homepage sections; `/resume`, `/cv.pdf` → `/cv`; `/projects` → `/work`; `/articles` → `/blog`; `/rss`, `/rss.xml`, `/blog/feed` → `/feed.xml` | Live | `aliasRedirects` in `next.config.ts` |
@@ -66,9 +66,9 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | --- | --- | --- |
 | Context-aware confidentiality projection (projects, posts, experience, FAQs, SEO) | Live | `src/lib/confidentiality/projector.ts`, `registry.ts` |
 | Authentic project routes preserved (`/work/rpoms`, `/work/rpoms-print-engine`, `/work/rpoms-ai`, `/work/itms`) with 308 redirects from temporary aliases | Live | `next.config.ts`, `src/lib/confidentiality/registry.ts` |
-| Approval-based access requests (`/access`) | Live | `src/app/access/page.tsx`, `src/app/api/access/request/route.ts` |
-| 1-click email approvals & HMAC magic links | Live | `src/app/api/access/decision/route.ts`, `src/app/access/verify/route.ts` |
-| Admin dashboard (`/admin/access-requests`) with instant session revocation and audit logging | Live | `src/app/admin/access-requests/page.tsx`, `src/components/admin/*` |
+| Approval-based access requests (`/access`) | Live | `src/app/(site)/access/page.tsx`, `src/app/api/access/request/route.ts` |
+| 1-click email approvals & HMAC magic links | Live | `src/app/api/access/decision/route.ts`, `src/app/(site)/access/verify/route.ts` |
+| Admin dashboard (`/admin/access-requests`) with instant session revocation and audit logging | Live | `src/app/(site)/admin/access-requests/page.tsx`, `src/components/admin/*` |
 | Protected media streaming with `Cache-Control: private, no-store` | Live | `src/app/api/media/[...path]/route.ts`, `private/media/` |
 | Authorized session indicator in site header | Live | `src/components/access/access-status-indicator.tsx` |
 | Required secrets with no fallbacks: `ACCESS_SECRET`, `ADMIN_SECRET`, `ADMIN_PASSWORD`, `CV_ACCESS_SECRET`; routes answer 503 when one is missing, too short or a retired default | Live | `src/lib/access/secrets.ts` |
@@ -89,9 +89,11 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | --- | --- | --- |
 | Per-page metadata, canonical URLs on `www.rukon.dev` | Live | `lib/seo.ts` |
 | JSON-LD: Person, WebSite, ProfilePage, CreativeWork, TechArticle, BreadcrumbList, articles | Live | `components/seo/json-ld.tsx` |
-| Sitemap, robots, site OG image, icon | Live | `app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.svg`, `apple-icon.png`, `favicon.ico` |
+| Sitemap (lastmod only where a real date exists), robots, site OG image, icon | Live | `app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.svg`, `apple-icon.png`, `favicon.ico` |
 | Security headers (no CSP, by decision) | Live | `next.config.ts` |
-| Google Analytics 4 via the official Google tag; automatic page views; not loaded for authorized or admin sessions or under `/admin` | Built; live once `NEXT_PUBLIC_GA_ID` is set in Vercel Production | `components/analytics/google-analytics.tsx`, `app/layout.tsx` |
+| Google Analytics 4 via the official Google tag; automatic page views; not loaded for authorized or admin sessions or under `/admin` | Built; live once `NEXT_PUBLIC_GA_ID` is set in Vercel Production | `components/analytics/google-analytics.tsx`, `components/layout/site-chrome.tsx` |
+| Public pages prerendered and cached (static / hourly ISR); a visitor with a session cookie is served the same URLs from a per-request tree that verifies the session | Built | `app/(site)`, `app/private`, `src/proxy.ts`, `lib/access/session-routing.ts` |
+| `X-Robots-Tag` noindex on `/access`, `/access/*`, `/admin/*`, `/api/*`, `/private/*` | Built | `next.config.ts` |
 | Reduced-motion support for every animation | Live | `app/globals.css` |
 
 ## Known gaps

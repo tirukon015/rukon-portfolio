@@ -23,39 +23,34 @@ import { ProjectMark } from "@/components/ui/project-mark";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getProject, getOtherProjects, projects } from "@/content/projects";
 import { getPostsForProject, postExcerpt } from "@/content/posts";
-import { isAuthorizedSession } from "@/lib/confidentiality/auth";
 import {
   absoluteUrl,
+  brandedTitle,
   breadcrumbSchema,
   graph,
   openGraphFor,
   PERSON_ID,
   twitterFor,
+  WEBSITE_ID,
 } from "@/lib/seo";
 
 
-/**
- * Articles are released on an editorial schedule (see `publishedPosts`), so
- * this route re-renders hourly to pick up an article on its publication day.
- */
-export const revalidate = 3600;
-
-export function generateStaticParams() {
+export function projectOverviewStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-type Params = Promise<{ slug: string }>;
-
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug } = await params;
+/** Always the public projection: metadata is public by definition. */
+export function projectOverviewMetadata(slug: string): Metadata {
   const project = getProject(slug);
   if (!project) return {};
 
-  const title = `${project.name}: Project Overview`;
+  // What the project is, not the page type: "RPOMS: Project Overview" told a
+  // searcher nothing. Absolute, so the short brand is used where it fits.
+  const title = brandedTitle(project.seoTitle ?? project.fullName);
   // The summary is a paragraph; search and share snippets want one sentence.
   const description = project.hrOverview?.valueProposition || project.tagline;
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: openGraphFor({
@@ -78,9 +73,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function ProjectOverviewPage({ params }: { params: Params }) {
-  const { slug } = await params;
-  const isAuthorized = await isAuthorizedSession();
+/**
+ * The project overview page, as a view shared by two routes.
+ *
+ * `app/(site)` renders it with `isAuthorized={false}`: no session is read,
+ * so the page is prerendered and cached. `app/private` renders the same view
+ * after verifying the visitor's session (see docs/ARCHITECTURE.md §3). Only
+ * the caller decides which projection is shown; this file never reads a cookie.
+ */
+export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAuthorized: boolean }) {
   const project = getProject(slug, isAuthorized);
   if (!project) notFound();
 
@@ -108,6 +109,9 @@ export default async function ProjectOverviewPage({ params }: { params: Params }
       author: { "@id": PERSON_ID },
       creator: { "@id": PERSON_ID },
       keywords: project.tech.join(", "),
+      isPartOf: { "@id": WEBSITE_ID },
+      mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/work/${project.slug}`) },
+      image: [absoluteUrl(project.shareImage?.src ?? "/opengraph-image")],
       ...(project.links?.length
         ? { sameAs: project.links.filter((l) => l.external).map((l) => l.href) }
         : {}),
