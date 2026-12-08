@@ -57,7 +57,7 @@ Every article and case study on `rukon.dev` follows strict content hygiene rules
 ## 4. Technical SEO Architecture
 
 1. **Rendering and caching:**
-   - Every HTML page is still rendered per request and sent `Cache-Control: private, no-store`, because the root layout reads the session cookie to choose between the public and the authorized projection. Googlebot crawls and indexes such pages normally; the cost is response time and no CDN caching. Serving the public pages statically is a separate change that depends on the authentication work (see `docs/SEARCH_CONSOLE.md` §6).
+   - Public pages are prerendered (static, or regenerated hourly where they list articles) and served from the CDN cache. Until 2026-12-08 every page was rendered per request and sent `Cache-Control: private, no-store`, because the root layout read the session cookie. See `docs/ARCHITECTURE.md` §3 for the two-tree design that fixed it.
    - `robots.ts` disallows `/api/`, `/admin` and `/access/verify`. `/access` is crawlable and `noindex`.
 2. **Canonical URL hygiene:**
    - Every indexable page declares its own canonical on `https://www.rukon.dev/...`; the apex host redirects to `www`. The 404 page declares none.
@@ -70,7 +70,7 @@ Every article and case study on `rukon.dev` follows strict content hygiene rules
 
 ## 5. Measurement & Monitoring
 
-**Google Analytics 4.** Not part of this branch; it is added by its own pull request. When it is live, page views come from Enhanced Measurement, so no manual `page_view` should be added.
+**Google Analytics 4.** Loaded by the official Google tag only when `NEXT_PUBLIC_GA_ID` is set (Vercel, Production only) and only for anonymous visitors. Page views come from Enhanced Measurement ("Page changes based on browser history events"); the code sends none, so do not add a manual `page_view`. To verify after a deploy: open the site in a private window, then GA4 > Reports > Realtime should show the visit and exactly one `page_view` per navigation (DebugView with the Tag Assistant shows the events one by one).
 
 **Google Search Console.** The domain carries a `google-site-verification` DNS record. In the property:
 1. Sitemaps: submit `https://www.rukon.dev/sitemap.xml`. Remove any separately submitted `/index.md` or `/llms-full.txt`.

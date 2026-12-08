@@ -20,6 +20,7 @@ import {
 } from "../src/lib/access/secrets";
 import {
   ADMIN_COOKIE_NAME,
+  SESSION_COOKIE_NAME,
   approveAccessRequest,
   createAdminSession,
   isAccessConfigured,
@@ -31,6 +32,7 @@ import {
   verifyDecisionToken,
   verifyMagicToken,
 } from "../src/lib/access/service";
+import { sessionRouteFor } from "../src/lib/access/session-routing";
 import { createGrantToken, isGrantConfigured, verifyGrantToken } from "../src/lib/cv-access/grant";
 import { POST as adminLogin } from "../src/app/api/admin/login/route";
 import { POST as accessRequest } from "../src/app/api/access/request/route";
@@ -303,6 +305,60 @@ async function main() {
   };
   walk(path.join(process.cwd(), "src"));
   assert(offenders.length === 0, "No source file gives a secret a literal fallback", offenders.join(", "));
+
+  // ------------------------------------------------------------------
+  console.log("\nSession routing (public tree is cookie-free, private tree verifies)...");
+  const route = (p: string, cookie: boolean) => {
+    const r = sessionRouteFor(p, cookie);
+    return r.action === "rewrite" ? `rewrite:${r.pathname}` : r.action;
+  };
+  // No cookie: nothing is ever rewritten to the session tree.
+  for (const p of ["/", "/work", "/work/rpoms", "/work/rpoms/case-study", "/blog", "/blog/some-article", "/cv", "/access"]) {
+    assert(route(p, false) === "pass", `No cookie: ${p} stays on the public tree`);
+  }
+  // The session tree has no public address, with or without a cookie.
+  for (const p of ["/private", "/private/", "/private/work/rpoms", "/PRIVATE/work", "/Private/blog/x"]) {
+    assert(route(p, false) === "not-found", `Direct request for ${p} without a cookie is refused`);
+    assert(route(p, true) === "not-found", `Direct request for ${p} with a cookie is refused`);
+  }
+  // A cookie moves page requests, and only page requests, to the session tree.
+  assert(route("/", true) === "rewrite:/private", "Cookie: / is rendered by the session tree");
+  assert(route("/work/rpoms", true) === "rewrite:/private/work/rpoms", "Cookie: a project page is rendered by the session tree");
+  assert(route("/work/rpoms/case-study", true) === "rewrite:/private/work/rpoms/case-study", "Cookie: a case study is rendered by the session tree");
+  assert(route("/blog/category/ai-and-automation", true) === "rewrite:/private/blog/category/ai-and-automation", "Cookie: a category page is rendered by the session tree");
+  assert(route("/blog/page/2", true) === "rewrite:/private/blog/page/2", "Cookie: a listing page is rendered by the session tree");
+  for (const p of ["/api/media/rpoms/x.png", "/api/access/logout", "/admin/access-requests", "/access/verify", "/blog/some-article/opengraph-image", "/feed.xml", "/sitemap.xml", "/work/a/b/c", "/unknown"]) {
+    assert(route(p, true) === "pass", `Cookie: ${p} is not rewritten`);
+  }
+
+  // The session tree is the only place a page reads the session, and it does.
+  const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf-8");
+  const filesUnder = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const full = path.join(dir, e.name);
+      return e.isDirectory() ? filesUnder(full) : /\.(ts|tsx)$/.test(e.name) ? [full] : [];
+    });
+  const READS_SESSION = /isAuthorizedSession|isAdminSession|from "next\/headers"/;
+  const publicTree = filesUnder(path.join(process.cwd(), "src", "app", "(site)"))
+    // The admin page and the token route authenticate their own request.
+    .filter((f) => !f.includes(`${path.sep}admin${path.sep}`) && !f.endsWith(path.join("access", "verify", "route.ts")));
+  const leaks = publicTree.filter((f) => READS_SESSION.test(fs.readFileSync(f, "utf-8")));
+  assert(leaks.length === 0, "No page in the public (prerendered) tree reads a cookie or a session", leaks.join(", "));
+  assert(!READS_SESSION.test(read("src/app/layout.tsx")), "The root layout reads no cookie and no session");
+  const views = filesUnder(path.join(process.cwd(), "src", "components", "pages"));
+  assert(views.every((f) => !READS_SESSION.test(fs.readFileSync(f, "utf-8"))), "Shared page views take isAuthorized as a prop and read no session themselves");
+  assert(/await isAuthorizedSession\(\)/.test(read("src/app/private/layout.tsx")), "The session layout verifies the session");
+  for (const rel of ["src/app/private/work/page.tsx", "src/app/private/work/[slug]/page.tsx", "src/app/private/work/[slug]/case-study/page.tsx", "src/app/private/blog/[slug]/page.tsx"]) {
+    assert(/isAuthorizedSession\(\)/.test(read(rel)), `${rel} verifies the session itself`);
+  }
+  const publicPages = ["src/app/(site)/work/page.tsx", "src/app/(site)/work/[slug]/page.tsx", "src/app/(site)/work/[slug]/case-study/page.tsx", "src/app/(site)/blog/[slug]/page.tsx"];
+  assert(publicPages.every((rel) => /isAuthorized=\{false\}/.test(read(rel))), "Public routes render the public projection unconditionally");
+
+  // The proxy's matcher repeats the cookie names as literals; they must not drift.
+  const proxySource = read("src/proxy.ts");
+  assert(proxySource.includes(`key: "${SESSION_COOKIE_NAME}"`) && proxySource.includes(`key: "${ADMIN_COOKIE_NAME}"`), "Proxy matcher names both session cookies exactly");
+  assert(SESSION_COOKIE_NAME === "portfolio_auth_session" && ADMIN_COOKIE_NAME === "portfolio_admin_session", "Cookie names are unchanged");
+  assert(!/verifyAccessSession|verifyAdminSession|getSecret|requireSecret|process\.env/.test(proxySource), "The proxy makes no access decision and reads no secret");
 
   console.log("\n==================================================");
   console.log(`SUMMARY: ${passed} PASSED, ${failed} FAILED`);
