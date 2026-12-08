@@ -39,6 +39,22 @@ audit for ordinary changes.
 - Major change (routing, layout, shared components, dependencies):
   `npm run build` plus a broader visual pass.
 
+## Security: secrets and sessions
+- No hard-coded fallback for a secret, password, key or token, in any
+  environment. Read authentication secrets only through
+  `src/lib/access/secrets.ts`; never `process.env.X || "default"`.
+- Fail closed: a missing or invalid secret means the route answers 503 and no
+  token verifies. Never widen access to keep a feature working.
+- Never log or return a secret, a token, a password or a request body that
+  may contain one. Name the variable at most.
+- Compare secrets and signatures in constant time. Keep the expiry inside the
+  signed payload and check it on every request.
+- Any change to authentication, sessions or secrets must keep
+  `npm test` passing (`scripts/verify-auth-config.ts`) and add a case for the
+  new behaviour. See `docs/PROJECT_SPEC.md` §6a.
+- Never commit `.env.local` or a real value. `.env.example` holds
+  placeholders only.
+
 ## Always
 - Update `docs/` when a feature, component, route, integration, architecture or
   design-system rule changes (FEATURES and COMPONENT_MAP most often).

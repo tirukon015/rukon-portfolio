@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { submitAccessRequest } from "@/lib/access/service";
+import { isAccessConfigured, submitAccessRequest } from "@/lib/access/service";
+import { MissingSecretError } from "@/lib/access/secrets";
 
 export const runtime = "nodejs";
 
@@ -7,7 +8,15 @@ function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+const UNAVAILABLE = "Access requests aren't available right now. Please email me instead.";
+
 export async function POST(request: Request) {
+  // Refuse before reading anything: a request recorded by a deployment that
+  // cannot sign an approval could never be granted.
+  if (!isAccessConfigured()) {
+    return NextResponse.json({ error: UNAVAILABLE }, { status: 503 });
+  }
+
   try {
     const body = await request.json();
     const { name, email, company, role, reason } = body;
@@ -43,6 +52,9 @@ export async function POST(request: Request) {
       id: record.id,
     });
   } catch (err) {
+    if (err instanceof MissingSecretError) {
+      return NextResponse.json({ error: UNAVAILABLE }, { status: 503 });
+    }
     console.error("Failed to process access request:", err);
     return NextResponse.json({ error: "An unexpected error occurred. Please try again." }, { status: 500 });
   }
