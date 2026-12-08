@@ -50,6 +50,11 @@ jobs:
       - name: Site check
         run: npm run check:site
 
+      # Redirects, error statuses, security headers, and every API route's
+      # refusals. Sends nothing that would succeed, so it needs no secret.
+      - name: Functional check
+        run: npm run check:functions
+
       # Real browser (the runner's installed Chrome): console, network,
       # overflow at ten widths, project clicks, mobile menu, filters, axe, CLS.
       - name: Browser check

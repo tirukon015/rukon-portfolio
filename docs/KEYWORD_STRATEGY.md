@@ -77,7 +77,7 @@ Every article and case study on `rukon.dev` follows strict content hygiene rules
 2. Pages (indexing): watch "Not indexed" reasons. Expected and fine: `/access` under "Excluded by 'noindex' tag". Not expected: project or article URLs under "Crawled, currently not indexed" or "Duplicate without user-selected canonical".
 3. Performance: review clicks, impressions, CTR and position by query and by page monthly. Pages with impressions and a CTR well below their position's norm are the ones whose title or description to revisit.
 4. Core Web Vitals and HTTPS reports: check after any change to rendering or images.
-5. After the static-rendering deploy: URL Inspection > Test live URL on `/`, one project page and one article, and confirm the rendered HTML and the canonical.
+5. After any deploy that changes metadata: URL Inspection > Test live URL on `/`, one project page and one article, and confirm the rendered HTML and the canonical. The full procedure is in `docs/SEARCH_CONSOLE.md`.
 
 **Maintenance.**
 - Content refreshing: as framework versions change, verify code snippets and append dated updates (set the article's `updated`); bump a project's `updated` in `projects.ts` when its text is materially revised.

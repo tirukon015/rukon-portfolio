@@ -112,6 +112,8 @@ const noIndexSources = [
 ];
 
 const nextConfig: NextConfig = {
+  // The framework name is of no use to a visitor and of some use to a scanner.
+  poweredByHeader: false,
   outputFileTracingIncludes: {
     "/api/cv/document": ["./private/cv/**/*"],
   },

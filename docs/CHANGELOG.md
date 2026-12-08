@@ -3,6 +3,26 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-08 (SEO content, functional checks, audit)
+
+### Changed
+- Twelve early articles of 200 to 320 words were expanded from the published
+  case-study facts (definition first, question headings, tables or lists,
+  links to the detailed articles), each with `updated` set. The three
+  design-to-build articles take distinct angles and link to each other. Seven
+  more articles gained an in-body link.
+- Four project pages and the longer case studies have a meta description that
+  fits in 160 characters (`Project.seoDescription`; the case-study closing
+  phrase is dropped where it would not fit).
+- `X-Powered-By` is no longer sent.
+
+### Added
+- `npm run check:functions` (`scripts/check-functions.mjs`, in CI): HTTP
+  checks of redirects, 404s, security headers, the feed and text views, and
+  every API route's refusals. Sends nothing that would succeed.
+- `check:browser` also tests the theme toggle, keyboard focus and 430 px.
+- `docs/SEARCH_CONSOLE.md`, `docs/SEO_AUDIT.md`.
+
 ## 2026-12-08 (SEO: technical fixes, titles, structured data, static rendering)
 
 ### Fixed

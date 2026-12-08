@@ -41,7 +41,11 @@ export function projectCaseStudyMetadata(slug: string): Metadata {
   // A long project name drops the subtitle, so the title is not cut short.
   const long = `${project.name} Case Study: Architecture & Stack`;
   const title = brandedTitle(long.length <= TITLE_MAX ? long : `${project.name} Case Study`);
-  const description = `${project.name} technical case study. ${project.tagline} Architecture, stack, status and limitations.`;
+  // The closing phrase is dropped where it would push the description past
+  // what a search result shows, so the project's own tagline is what remains.
+  const lead = `${project.name} technical case study. ${project.tagline}`;
+  const full = `${lead} Architecture, stack, status and limitations.`;
+  const description = full.length <= 160 ? full : lead;
   const share = project.shareImage;
   return {
     title: { absolute: title },
