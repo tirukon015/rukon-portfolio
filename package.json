@@ -11,6 +11,7 @@
     "test": "tsx --conditions=react-server scripts/verify-security-full.ts",
     "check:site": "node scripts/check-site.mjs",
     "check:browser": "node scripts/browser-check.mjs",
+    "check:functions": "node scripts/check-functions.mjs",
     "audit:articles": "tsx --conditions=react-server scripts/audit-articles.ts --strict"
   },
   "dependencies": {
