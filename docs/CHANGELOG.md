@@ -3,6 +3,27 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-08 (Premium Black theme)
+
+### Added
+- A third theme, Premium Black: true black page (`#000000`), white type,
+  neutral greys, hairline borders, no shadows, gradients or blur. Light and
+  Dark are unchanged.
+- The theme button in the header opens a three-item menu (Light, Dark,
+  Premium Black) with the active theme marked. It is keyboard operable
+  (Enter, arrow keys, Escape) and the same size as the old toggle.
+- The choice is stored as before (next-themes, `localStorage` key `theme`),
+  so saved Light and Dark preferences still apply. New visitors still follow
+  their system setting, which only ever resolves to Light or Dark.
+
+### For developers
+- Tokens for the theme are in `globals.css` under
+  `:root[data-theme="black"]`. A `black:` Tailwind variant exists for the few
+  components that hard-code a colour; see DESIGN_SYSTEM.
+- `check:browser` tests all three themes: selection, active mark, true-black
+  background, reload, navigation, keyboard, an invalid stored value, mobile,
+  axe in each theme, and the viewport matrix in Premium Black.
+
 ## 2026-12-08 (functional checks and audit report)
 
 ### Added

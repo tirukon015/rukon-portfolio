@@ -185,7 +185,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             <p className="mt-2 text-base text-text-muted sm:text-lg">{project.fullName}</p>
 
             {/* High-Impact Value Proposition Callout */}
-            <div className="mt-6 rounded-2xl border-2 border-accent/30 bg-accent/[0.05] p-5 sm:p-6 shadow-sm">
+            <div className="mt-6 rounded-2xl border-2 border-accent/30 bg-accent/[0.05] p-5 sm:p-6 shadow-sm black:shadow-none">
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-accent block mb-1.5">
                 Core Value Proposition
               </span>
@@ -303,7 +303,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
               technical case study is a separate, intentional deep dive.
               ========================================================================= */}
           {hasCaseStudy ? (
-            <Reveal delayMs={160} className="mt-12 rounded-3xl border-2 border-accent/40 bg-gradient-to-br from-bg-elevated via-bg-elevated to-accent/[0.08] p-8 sm:p-12 shadow-lg">
+            <Reveal delayMs={160} className="mt-12 rounded-3xl border-2 border-accent/40 bg-gradient-to-br from-bg-elevated via-bg-elevated to-accent/[0.08] p-8 sm:p-12 shadow-lg black:border black:border-border-strong black:bg-none black:bg-bg-elevated black:shadow-none">
               <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-2xl">
                   <span className="inline-flex items-center gap-2 rounded-md bg-accent/15 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-accent">
@@ -321,7 +321,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
                   <ButtonLink
                     href={`/work/${project.slug}/case-study`}
                     variant="primary"
-                    className="gap-3 text-base font-semibold px-8 py-4 shadow-md"
+                    className="gap-3 text-base font-semibold px-8 py-4 shadow-md black:shadow-none"
                   >
                     <span>View Full Case Study</span>
                     <ArrowRight size={18} />
