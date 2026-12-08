@@ -6,7 +6,7 @@ export const post: BlogPost = {
     description:
       "How design components in Figma map to reusable UI components in code, and where that mapping gets harder than it looks.",
     date: "2026-08-04",
-    updated: "2026-10-01",
+    updated: "2026-12-08",
     category: "UI/UX & Product",
     tags: ["Figma", "Web Development", "Components"],
     contentType: "Technical Guide",
@@ -17,7 +17,7 @@ export const post: BlogPost = {
       {
         heading: "What does translating Figma components into reusable code involve?",
         body: [
-          "Figma components (a button, a card, a form field) and code components look similar on the surface, but turning one into the other cleanly takes real decisions about variants, states, and structure.",
+          "Translating Figma components into reusable code means deciding which repeated pieces of a design (a button, a card, a form field) become one code component with variants, and which only look alike. The two kinds of component look similar on the surface, but turning one into the other cleanly takes real decisions about variants, states, and structure.",
         ],
       },
       {
@@ -34,7 +34,30 @@ export const post: BlogPost = {
         ],
       },
       {
-        heading: "Key considerations",
+        heading: "Where do design components and code components differ most?",
+        body: [
+          "State. A design tool shows a component in each state as a separate picture. In code, state is behavior, and it has to live somewhere a browser understands. Three translations on ERTH show the pattern.",
+          {
+            type: "table",
+            head: ["In the prototype", "In the production page"],
+            rows: [
+              ["Hover attributes interpreted by the prototype's runtime", "Real CSS hover rules"],
+              ["Open and closed state expressed by rewriting inline display", "The hidden attribute, aria-expanded and a class, with CSS deciding appearance"],
+              ["Desktop or mobile computed from the window width in JavaScript", "A media query at the same breakpoint"],
+            ],
+          },
+          "In each case the look stayed the same and the mechanism changed to one that works without a script running first, and that assistive technology can read.",
+        ],
+      },
+      {
+        heading: "What changes when the same design moves to a component framework?",
+        body: [
+          "After the static build, I rebuilt the ERTH page as a typed Next.js application: 21 section components and a booking dialog with focus management. That rebuild is not yet deployed. The component boundaries follow the page's sections.",
+          "The static build and the framework build answer the question differently on purpose. In the static page, shared appearance became shared CSS rules. In the framework version it became shared components. The design did not change between them. How to keep it from changing is covered in [Porting a Static Page to Next.js Without Visual Drift](/blog/porting-a-static-page-to-nextjs-without-visual-drift).",
+        ],
+      },
+      {
+        heading: "How do you decide what becomes a component?",
         body: [
           "Look for repeated patterns across screens before building each screen separately.",
           "Keep a component's states (default, hover, disabled, error) as variants of one thing, not separate one-off elements.",

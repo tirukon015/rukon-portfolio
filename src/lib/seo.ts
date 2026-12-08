@@ -21,7 +21,23 @@ export type Crumb = { name: string; href: string };
 export const PERSON_ID = `${BASE_URL}/#person`;
 export const WEBSITE_ID = `${BASE_URL}/#website`;
 
-export function personSchema(isAuthorized = false) {
+/**
+ * Titles: the short brand, and only where it fits.
+ *
+ * A search result shows roughly 60 characters of a title. The root layout's
+ * template appends the full name (23 characters), which pushed most article
+ * and case-study titles past that. Pages with long titles of their own use
+ * this instead, as an absolute title: the short brand when the whole still
+ * fits, the page's own words alone when it does not.
+ */
+export const TITLE_MAX = 60;
+export const TITLE_BRAND_SUFFIX = ` | ${site.shortName}`;
+
+export function brandedTitle(title: string): string {
+  return (title + TITLE_BRAND_SUFFIX).length <= TITLE_MAX ? title + TITLE_BRAND_SUFFIX : title;
+}
+
+export function personSchema() {
   return {
     "@type": "Person",
     "@id": PERSON_ID,
@@ -36,13 +52,18 @@ export function personSchema(isAuthorized = false) {
      * it. schema.org does not require the field, and the site still offers a
      * contact route through the form and the footer link.
      */
-    jobTitle: site.role,
-    worksFor: {
-      "@type": "Organization",
-      name: isAuthorized ? "Blue Bee Technologies Sdn. Bhd." : "Established Malaysian technology company",
-    },
+    jobTitle: site.jobTitle,
+    /*
+     * No `worksFor`. The employer is confidential on the public site, and the
+     * node used to name an Organization called "Established Malaysian
+     * technology company": a description presented as an entity. An
+     * organisation that cannot be named is left out, not invented. (It also
+     * took a session check, which is what made every page dynamic.)
+     */
     description: site.statement,
-    image: absoluteUrl("/images/profile.png"),
+    // An 800 px JPEG of the portrait shown in the About section. The node
+    // used to point at the 3.8 MB source PNG.
+    image: absoluteUrl("/images/profile-800.jpg"),
     address: {
       "@type": "PostalAddress",
       addressLocality: "Cyberjaya",
@@ -145,7 +166,12 @@ export const OG_IMAGE = {
 type OgInput = {
   title: string;
   description: string;
-  url: string;
+  /**
+   * The page's own canonical path. Left out only by the root layout's
+   * fallback block, which is inherited by pages that are not a canonical URL
+   * of anything (the 404 page): they must not claim another page's address.
+   */
+  url?: string;
   type?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
@@ -160,7 +186,7 @@ export function openGraphFor(input: OgInput): Metadata["openGraph"] {
   return {
     title: `${input.title} | ${site.name}`,
     description: input.description,
-    url: input.url,
+    ...(input.url ? { url: input.url } : {}),
     siteName: site.name,
     locale: site.locale,
     images: [input.image ?? OG_IMAGE],

@@ -3,6 +3,168 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-08 (functional checks and audit report)
+
+### Added
+- `npm run check:functions` (`scripts/check-functions.mjs`, in CI): HTTP
+  checks of redirects, 404s, security headers, the feed and text views, and
+  every API route's refusals. Sends nothing that would succeed, so it needs
+  no secret.
+- `check:browser` also tests the theme toggle, keyboard focus and 430 px.
+- `X-Powered-By` is no longer sent.
+- `docs/SEO_AUDIT.md`: audit report, feature inventory, known limitations.
+
+## 2026-12-08 (public pages prerendered and cached)
+
+Builds on the three entries below (SEO, authentication secrets, Google
+Analytics) and needs all of them.
+
+### Changed
+- **Public pages are prerendered and cached.** Every page used to be rendered
+  per request and sent `Cache-Control: private, no-store`, because the root
+  layout read the session cookie. Pages now live in two trees behind the same
+  URLs: `app/(site)` (no cookie, public projection, static / hourly ISR) and
+  `app/private` (session verified per request, never cached). `src/proxy.ts`
+  sends a request that carries a session cookie to the second tree and answers
+  404 to direct requests for `/private`. See ARCHITECTURE §3.
+- `/cv` is static: the `?from=` label is read in the browser on submit.
+- Signing out of an authorized session is a full page load.
+- Google Analytics is rendered by `SiteChrome` in the public tree only;
+  behaviour is unchanged (never for an authorized or admin session, never
+  under `/admin`), and `AnalyticsOptOut` covers a session that starts after
+  the tag was loaded.
+- `/private/*` sends `X-Robots-Tag: noindex, nofollow`.
+
+### For developers
+- Routes moved into the `(site)` route group (URLs unchanged). The four
+  session-dependent pages are views in `components/pages/*`. A new page needs
+  a file in both trees and an entry in `MIRRORED`
+  (`lib/access/session-routing.ts`). Never read a cookie in `app/(site)` or the
+  root layout: it makes the page uncacheable, and `npm test` fails on it.
+- The proxy grants nothing; it only checks that a cookie is present. The
+  session is verified in the private tree. `scripts/verify-auth-config.ts`
+  gained 44 cases for this. Cookie names moved to
+  `lib/access/cookie-names.ts`, re-exported by `service.ts`, values unchanged.
+- Not changed, known: a page that calls `notFound()` answers 404 with a
+  client-rendered body (as before).
+
+## 2026-12-08 (SEO: technical fixes, titles, structured data, content)
+
+### Fixed
+- Article meta descriptions: 13 were cut mid-sentence or mid-word by the
+  sentence splitter ("Next.js", "2.5", "proxy.ts" were read as sentence ends).
+  They are now whole sentences up to 160 characters, or a word-boundary cut
+  ending in an ellipsis. Descriptions and excerpts also pass through the
+  confidentiality projection.
+- Confidentiality substitutions that read badly or broke text: a host name was
+  rewritten into a sentence, articles were doubled ("an An …"), and the router
+  system had three public names. One public name now.
+- The 404 page announced the homepage as its canonical URL and `og:url`
+  (inherited from the root layout). It now declares neither; the homepage
+  declares its own in `app/page.tsx`.
+- `/access` was both disallowed in robots.txt and `noindex`, so the noindex
+  could never be read. It is crawlable and `noindex`; `/access/verify`,
+  `/admin` and `/api/` stay disallowed, and `/access/*`, `/admin/*`,
+  `/api/*` send `X-Robots-Tag: noindex, nofollow`.
+- The `/access` title repeated the site name twice.
+- Structured data: `BlogPosting` and its `WebPage` shared one `@id`;
+  `TechArticle` carried `dependencies` and `proficiencyLevel: "Expert"`;
+  `Person.worksFor` named a placeholder organisation; `Person.jobTitle` was a
+  three-part display line; `Person.image` was a 3.8 MB PNG.
+- Sitemap `lastmod`: every URL carried the newest article's date.
+
+### Changed
+- Titles: articles, project pages and case studies use " | Rukon" where the
+  whole fits in 60 characters. Project pages are titled by what the project is
+  (`seoTitle`), not "<name>: Project Overview"; case studies are
+  "<name> Case Study: Architecture & Stack" and their `<h1>` carries a
+  screen-reader-only suffix, so overview and case study no longer share one.
+- Four project pages whose description ran past 160 characters have a shorter
+  meta description (`Project.seoDescription`), cut down from the same text.
+- `/index.md` and `/llms-full.txt` are no longer in the sitemap (still served
+  and linked from the footer). Sitemap `lastmod` only where a date is recorded.
+- `TechArticle` gains dates from the project's git history, `image`,
+  `isPartOf`, `about`, `mainEntityOfPage`.
+- Hero: only the visible theme's portrait is fetched up front. The "Role" fact
+  reads "IT Systems & Operations Lead, Malaysian technology company".
+- Twelve early articles that were 200 to 320 words were expanded from the
+  published case-study facts, with a definition in the first paragraph,
+  question headings, tables or lists, and links to the detailed articles:
+  what-is-a-production-management-system,
+  how-admin-panels-help-manage-operational-data,
+  reporting-from-operational-data,
+  replacing-repetitive-manual-work-with-software,
+  why-internal-software-needs-good-ux,
+  why-system-maintenance-matters-after-deployment,
+  why-developers-should-understand-the-physical-process,
+  what-an-it-systems-role-actually-involves,
+  designing-a-website-in-figma-before-development,
+  from-figma-design-to-production-website,
+  translating-figma-components-into-reusable-code,
+  designing-for-desktop-and-mobile-before-development. Each has `updated` set.
+  The three design-to-build articles now take distinct angles (the decision,
+  the steps, the components) and link to each other.
+- Seven more articles gained an in-body link to a related article.
+
+### For developers
+- `Project` gained `seoTitle`, `seoDescription`, `published`, `updated`.
+  Bump `updated` when a project's text is materially revised; leave dates
+  unset rather than guess.
+- `scripts/audit-articles.ts` checks the emitted title and description of
+  every article (prefix of the source, no mid-word cut, no markup, length,
+  duplicates).
+- New: `docs/SEARCH_CONSOLE.md` (what is indexed, what is not, manual steps).
+- Not in this change: pages are still rendered per request
+  (`private, no-store`). Serving them statically is a separate change that
+  depends on the analytics and authentication pull requests.
+- KEYWORD_STRATEGY: removed unmeasured Core Web Vitals figures, the "100% SSG"
+  claim, apex-host canonicals and a script that does not exist; added a
+  measurement and Search Console section.
+
+## 2026-12-08 (authentication secrets: no fallbacks)
+
+### Security
+- Removed every hard-coded fallback: the default admin password, the default
+  signing keys for admin sessions and visitor access, and the default CV grant
+  key. A deployment without its secrets was signing sessions with values
+  published in this repository.
+- `ACCESS_SECRET`, `ADMIN_SECRET`, `ADMIN_PASSWORD` and `CV_ACCESS_SECRET` are
+  now required, with minimum lengths, and the retired defaults are refused.
+  When one is missing the affected route answers 503 and no existing token
+  verifies. The admin password is no longer interchangeable with the signing key.
+- Admin password and decision-link checks are constant-time; admin sign-in is
+  limited to 5 failed attempts per address per 15 minutes; expiry values must
+  be plain digits; approvals are capped at 90 days; visitor text is escaped in
+  notification emails.
+
+### For developers
+- **Before deploying:** set `ACCESS_SECRET`, `ADMIN_SECRET` and
+  `ADMIN_PASSWORD` (and `CV_ACCESS_SECRET` if absent) in Vercel. Until then
+  admin sign-in and access requests answer 503. Every session and link signed
+  with the old defaults stops working, by design.
+- All secret reads go through `src/lib/access/secrets.ts`. `npm test` now also
+  runs `scripts/verify-auth-config.ts` (101 checks). See PROJECT_SPEC §6a.
+- `.env.example` is now tracked, with placeholders only.
+
+## 2026-12-08 (Google Analytics 4)
+
+### Added
+- Google Analytics 4 through the official `GoogleAnalytics` component
+  (`@next/third-parties` 16.4.6, pinned to the Next version), rendered once in
+  the root layout via `components/analytics/google-analytics.tsx`.
+- `NEXT_PUBLIC_GA_ID`: analytics loads only when it is set. Set it in Vercel
+  for Production only; it is unset locally and in Preview.
+- `isAdminSession()` in `lib/confidentiality/auth.ts`.
+
+### For developers
+- The tag is not rendered for an authorized session, for a valid admin
+  session, or on a document loaded under `/admin`, so confidential names and
+  the owner's own visits stay out of Google Analytics.
+- No manual `page_view`. GA4 Enhanced Measurement counts client-side
+  navigations from browser history events; adding a second tag or a
+  `usePathname` tracker would double-count (PROJECT_SPEC §8, §9.10).
+- There is no consent banner yet (FEATURES, Known gaps).
+
 ## 2026-12-03 (polish pass after the audit)
 
 ### Changed

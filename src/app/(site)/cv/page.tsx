@@ -29,12 +29,7 @@ const crumbs = [
   { name: "CV", href: "/cv" },
 ];
 
-const SOURCES = new Set(["hero", "about", "contact"]);
-
-export default async function CVPage({ searchParams }: PageProps<"/cv">) {
-  const { from } = await searchParams;
-  const source = typeof from === "string" && SOURCES.has(from) ? from : "direct";
-
+export default function CVPage() {
   return (
     <>
       <div className="border-b border-border pt-6">
@@ -42,7 +37,7 @@ export default async function CVPage({ searchParams }: PageProps<"/cv">) {
           <Breadcrumbs items={crumbs} />
         </Container>
       </div>
-      <CVAccess source={source} />
+      <CVAccess />
     </>
   );
 }
