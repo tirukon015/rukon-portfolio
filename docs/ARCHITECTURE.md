@@ -152,6 +152,7 @@ See [DESIGN_SYSTEM](DESIGN_SYSTEM.md).
 | `CV_DOCUMENT_URL`, `CV_DOCUMENT_TOKEN` | optional | Remote CV PDF source |
 | `RESEND_API_KEY` | for contact form | Email delivery |
 | `GITHUB_TOKEN` | for heatmap and stats | GitHub GraphQL contributions; `repo` scope lets the language mix include private repositories |
+| `NEXT_PUBLIC_GA_ID` | optional, Production only | GA4 measurement ID; analytics loads only when set. Public value, inlined at build time |
 
 Template: `.env.example`. Real values live in `.env.local` (git-ignored) and in
 Vercel. Changing a Vercel variable needs a redeploy.

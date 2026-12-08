@@ -93,6 +93,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | `X-Robots-Tag` noindex on `/access`, `/access/*`, `/admin/*`, `/api/*` | Built | `next.config.ts` |
 | Titles with the short brand where the whole fits in 60 characters; meta descriptions cut only at sentence or word boundaries | Built | `lib/seo.ts` (`brandedTitle`), `content/posts/index.ts` (`articleTitleFor`, `metaDescriptionFor`) |
 | Security headers (no CSP, by decision) | Live | `next.config.ts` |
+| Google Analytics 4 via the official Google tag; automatic page views; not loaded for authorized or admin sessions or under `/admin` | Built; live once `NEXT_PUBLIC_GA_ID` is set in Vercel Production | `components/analytics/google-analytics.tsx`, `app/layout.tsx` |
 | Reduced-motion support for every animation | Live | `app/globals.css` |
 
 ## Known gaps
@@ -106,3 +107,5 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 - CV access log is not durable (mock service).
 - The CV PDF is tracked in the public repository (see PROJECT_SPEC §6).
 - No Content-Security-Policy yet.
+- No cookie-consent banner or Consent Mode; GA4 sets `_ga` cookies for every
+  tracked visitor.
