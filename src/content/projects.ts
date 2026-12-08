@@ -117,6 +117,24 @@ export type Project = {
   slug: string;
   name: string;
   fullName: string;
+  /**
+   * The project overview's <title>: the name plus what the thing is, in the
+   * words a search would use, kept under about 50 characters so the short
+   * brand suffix still fits. It describes; it never claims more than the page
+   * does. Written for the public page, so it names no confidential party.
+   */
+  seoTitle?: string;
+  /**
+   * When this write-up first appeared on the site, and when its entry in this
+   * file last changed (YYYY-MM-DD, Malaysian time). Both were read from this
+   * file's git history on 2026-12-08, not estimated. They feed the sitemap's
+   * lastmod and the case study's datePublished / dateModified, so bump
+   * `updated` when a project's text is materially revised, and leave a new
+   * project's dates unset rather than guessing: an absent date is simply
+   * omitted from the sitemap and the structured data.
+   */
+  published?: string;
+  updated?: string;
   tagline: string;
   summary: string;
   category: ProjectCategory;
@@ -183,6 +201,9 @@ export type Project = {
 export const allProjects: Project[] = [
   {
     slug: "rpoms",
+    seoTitle: "RPOMS: Router Refurbishment Operations Management System",
+    published: "2026-08-25",
+    updated: "2026-12-03",
     name: "RPOMS",
     fullName: "Router Production Operations Management System",
     tagline: "An operations platform, WMS/ERP-like in shape, powering a live enterprise router-refurbishment line.",
@@ -827,6 +848,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "rpoms-print-engine",
+    seoTitle: "RPOMS Print Engine: Web Bluetooth Label Printing",
+    published: "2026-09-25",
+    updated: "2026-12-03",
     name: "RPOMS Print Engine",
     fullName: "Offline-first label printing workstation for the RPOMS refurbishment line",
     tagline: "Scan a router, and the right label prints: a browser app that drives a Bluetooth thermal printer with no server in the loop.",
@@ -1163,6 +1187,9 @@ export const allProjects: Project[] = [
   },
   {
     slug: "erth",
+    seoTitle: "National E-Waste Circularity Platform: Website Build",
+    published: "2026-08-25",
+    updated: "2026-11-27",
     name: "ERTH",
     fullName: "ERTH: production homepage, technical SEO and GEO implementation",
     tagline: "A design-tool prototype rebuilt as a production website that ships 3.7 kB of JavaScript.",
@@ -1431,6 +1458,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "researchforge",
+    seoTitle: "ResearchForge: AI Research Paper Assistant",
+    published: "2026-09-02",
+    updated: "2026-09-25",
     name: "ResearchForge",
     fullName: "ResearchForge: AI research paper assistant",
     tagline: "An AI research assistant built to say when the paper doesn't support the answer.",
@@ -1944,6 +1974,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "rpoms-ai",
+    seoTitle: "RPOMS AI: Vision-Model Router Cosmetic Inspection",
+    published: "2026-09-30",
+    updated: "2026-09-30",
     name: "RPOMS AI",
     fullName: "RPOMS AI: router cosmetic inspection where the AI observes and rules decide",
     tagline: "A photo inspection where a vision model describes the damage and a deterministic rule engine makes the call.",
@@ -2116,6 +2149,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "itms",
+    seoTitle: "ITMS: Inventory Management System, Excel to Web",
+    published: "2026-09-30",
+    updated: "2026-12-03",
     name: "ITMS",
     fullName: "ITMS: BBTech's inventory management system, from an Excel workflow to a web application",
     tagline: "An inventory workflow that started in Excel, moved to the web, and gained label printing along the way.",
@@ -2280,6 +2316,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "drivekeep",
+    seoTitle: "DriveKeep: Fuel, Mileage & Maintenance Log for iOS",
+    published: "2026-09-25",
+    updated: "2026-10-20",
     name: "DriveKeep",
     fullName: "DriveKeep: photo-first fuel, mileage and maintenance log for iOS and the web",
     tagline: "Log a refill from two photos, and never mistake a guess for a measurement.",
@@ -2540,6 +2579,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "spendrop",
+    seoTitle: "SpenDrop: Personal Finance & Receipt OCR App",
+    published: "2026-09-25",
+    updated: "2026-12-03",
     name: "SpenDrop",
     fullName: "SpenDrop: tri-platform personal finance and on-device receipt intelligence (iOS, Android, Web)",
     tagline: "Share a payment screenshot, get an expense. Local-first, sub-millisecond saves, with shared bills and multi-platform sync.",
@@ -2774,6 +2816,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "rukon-link",
+    seoTitle: "rukon-link: QR Link Hub with Gated Contact Details",
+    published: "2026-09-30",
+    updated: "2026-10-20",
     name: "rukon-link",
     fullName: "rukon-link: QR link hub with gated contact details and first-party analytics",
     tagline: "A link page for a QR code that shares social links openly and contact details only on request.",
@@ -2887,6 +2932,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "bbtech-laptop-tool",
+    seoTitle: "Laptop QC & SMBIOS Tool: Portable Hardware QC",
+    published: "2026-10-20",
+    updated: "2026-12-03",
     name: "BBTech Laptop Tool",
     fullName: "BBTech Laptop Tool: Portable Hardware QC, SMBIOS Identity & Refurbishment Audit Utility",
     tagline: "Zero-install .NET Framework WPF utility extracting immutable SMBIOS identifiers and logging on-device QC histories.",
@@ -3058,6 +3106,8 @@ export const allProjects: Project[] = [
 
   {
     slug: "router-diagnostic",
+    published: "2026-10-20",
+    updated: "2026-10-20",
     name: "WiFi Router Diagnostic Tool",
     fullName: "WiFi Router Diagnostic Tool: Multi-Vendor Telco Recovery & LAN Serial Extraction",
     tagline: "Automated diagnostic utility recovering bricked routers and extracting LAN serials across Kaon, Huawei, and TP-Link.",
@@ -3198,6 +3248,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "erth-router-distribution",
+    seoTitle: "Router Retest & Distribution Operations System",
+    published: "2026-10-20",
+    updated: "2026-11-27",
     name: "ERTH Router Retest & Distribution",
     fullName: "ERTH Router Retest & Cleaning Operations Management System",
     tagline: "Floor operations platform for router distribution, cleaner productivity points, and daily target tracking.",
@@ -3338,6 +3391,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "startup-research-hub",
+    seoTitle: "Startup Research Hub Malaysia: YC Models & AI Watchlist",
+    published: "2026-10-20",
+    updated: "2026-10-20",
     name: "Startup Research Hub",
     fullName: "Startup Research Hub Malaysia: YC Model Taxonomy & AI Financial Watchlist",
     tagline: "Zero-dependency single-file market intelligence platform featuring 100 YC business models and 50 AI companies.",
@@ -3459,6 +3515,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "bbtech-laptop-inspection-tool",
+    seoTitle: "Automated Laptop Driver Inspection & Repair Tool",
+    published: "2026-10-20",
+    updated: "2026-11-27",
     name: "BBTech Laptop Inspection Tool",
     fullName: "BBTech Laptop Inspection Tool: driver inspection and official-source repair for refurbished laptops",
     tagline: "Press Start Inspection, see every driver that is missing, generic or outdated, and fix it from the official source only.",
@@ -3579,6 +3638,9 @@ export const allProjects: Project[] = [
 
   {
     slug: "link-nest",
+    seoTitle: "LinkNest: Multi-Tenant Link-in-Bio SaaS",
+    published: "2026-10-20",
+    updated: "2026-12-03",
     name: "LinkNest",
     fullName: "LinkNest: Multi-Tenant Digital Identity & Privacy-Preserving Contact Hub",
     tagline: "Multi-tenant digital profile SaaS with privacy-preserving contact requests and WhatsApp presets.",
@@ -3710,6 +3772,9 @@ export const allProjects: Project[] = [
   },
   {
     slug: "neks-cloud",
+    seoTitle: "Neks Cloud: Self-Hosted Personal Cloud Drive",
+    published: "2026-12-03",
+    updated: "2026-12-03",
     name: "Neks Cloud",
     fullName: "Neks Cloud: Self-Hosted Personal Cloud Drive",
     tagline: "A self-hosted cloud drive with resumable uploads of up to 20 GB and in-browser video playback, running on my own server.",
@@ -3871,6 +3936,9 @@ export const allProjects: Project[] = [
   },
   {
     slug: "commerce-operations-hub",
+    seoTitle: "Commerce Operations Hub: Retail Back-Office Prototype",
+    published: "2026-12-03",
+    updated: "2026-12-03",
     name: "Commerce Operations Hub",
     fullName: "Commerce Operations Hub: Front-End Prototype for a Multi-Channel Retail Back Office",
     tagline: "A clickable front-end prototype of a retail operations back office, on synthetic data, with the stock rules written as pure functions.",

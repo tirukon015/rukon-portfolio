@@ -144,7 +144,7 @@ export const ENTITY_REGISTRY: Record<string, ConfidentialEntity> = {
   erth_router_distribution: {
     id: "erth_router_distribution",
     original: "ERTH Router Retest & Distribution",
-    publicAlternative: "Telco Device Operations & Quality System",
+    publicAlternative: "Router Retest & Distribution Operations System",
     classification: "project",
     patterns: [
       /\bERTH Router Retest & Cleaning Operations Management System\b/g,
