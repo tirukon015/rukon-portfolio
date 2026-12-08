@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
 import { JsonLd } from "@/components/seo/json-ld";
-import { AccessStatusIndicator } from "@/components/access/access-status-indicator";
-import { GoogleAnalytics } from "@/components/analytics/google-analytics";
-import { isAdminSession, isAuthorizedSession } from "@/lib/confidentiality/auth";
 import { site } from "@/content/site";
 import {
   BASE_URL,
@@ -53,15 +48,14 @@ export const metadata: Metadata = {
   twitter: twitterFor(siteTitle, site.metaDescription),
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const isAuthorized = await isAuthorizedSession();
-
-  // Analytics loads only when a measurement ID is configured (production), and
-  // never for an authorized session, whose pages show confidential names that
-  // must not reach a third party, or for the owner's own admin session.
-  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
-  const analyticsEnabled = Boolean(gaId) && !isAuthorized && !(await isAdminSession());
-
+/**
+ * The document shell, and nothing that depends on the request. It reads no
+ * cookie and no header, on purpose: a session check here made every page on
+ * the site dynamic and uncacheable. The header, footer, session bar and
+ * analytics are in `SiteChrome`, rendered by the layout of each route tree
+ * (app/(site) and app/private; see docs/ARCHITECTURE.md §3).
+ */
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-MY"
@@ -77,12 +71,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-bg text-text">
         <JsonLd data={graph(personSchema(), websiteSchema())} />
         <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem>
-          <AccessStatusIndicator isAuthorized={isAuthorized} />
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          {children}
         </ThemeProvider>
-        {analyticsEnabled && gaId ? <GoogleAnalytics gaId={gaId} /> : null}
       </body>
     </html>
   );

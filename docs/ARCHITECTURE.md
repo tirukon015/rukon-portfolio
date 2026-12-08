@@ -10,7 +10,7 @@ How the portfolio is built. Baseline `ac88d39`.
 | UI | React 19.2.8, TypeScript 5 (strict), Tailwind CSS v4 via `@tailwindcss/postcss` |
 | Runtime deps | `next`, `react`, `react-dom`, `next-themes`, `lucide-react` only |
 | Lint | ESLint 9 with `eslint-config-next` (core-web-vitals + typescript) |
-| Tests | none configured; verification is `tsc`, lint, build and a browser check |
+| Tests | `npm test` (confidentiality suite + auth/session-routing suite), `audit:articles`, `check:site`, `check:browser` |
 | Hosting | Vercel, deploys `main`; canonical host `www.rukon.dev` |
 
 Keep the dependency list this short. Add a package only when the platform
@@ -21,16 +21,20 @@ cannot do the job.
 ```
 src/
   app/                    routes (App Router)
-    page.tsx              homepage: composes section components
-    layout.tsx            fonts, ThemeProvider, header/footer, site metadata, Person + WebSite JSON-LD
-    work/                 /work, /work/[slug], /work/[slug]/case-study
-    blog/                 /blog, /blog/[slug] (+ opengraph-image), /blog/category/[slug]
-    cv/                   /cv request-access gate
-    api/                  contact, cv/request-access, cv/contact, cv/document
+    layout.tsx            document shell: fonts, ThemeProvider, site metadata, Person + WebSite JSON-LD. No cookie
+    (site)/               the PUBLIC tree (a route group: no URL segment). Prerendered
+      layout.tsx          SiteChrome with analytics
+      page.tsx            homepage: composes section components
+      work/ blog/ cv/     /work, /work/[slug], /work/[slug]/case-study, /blog…, /cv
+      access/ admin/      request form + token route; admin dashboard (authenticates itself)
+    private/              the SESSION tree: the same pages, session verified per request
+    api/                  contact, cv/*, access/*, admin/*, media
+  proxy.ts                rewrites a request with a session cookie to private/; 404s /private/*
     feed.xml/ llms.txt/ llms-full.txt/ index.md/ sitemap.ts robots.ts opengraph-image.tsx icon.svg apple-icon.png not-found.tsx globals.css
   components/
     layout/               header, footer
     sections/             homepage and page sections
+    pages/                views shared by both trees (work index, project, case study, article)
     work/                 project cards and filter
     blog/                 post list and body renderer
     ui/                   primitives (Container, Reveal, Button, Tag, …)
@@ -53,9 +57,36 @@ docs/                     this documentation
   `lib/use-*.ts`.
 - **Rule:** make a component client-side only for interaction or browser APIs.
   Keep data and copy in server components and pass plain props down.
-- **Static generation:** `/work/[slug]`, the case studies, articles and
-  categories use `generateStaticParams` from the content modules, so the build
-  emits every page (90 at baseline). `/cv` is dynamic. `/feed.xml` is `force-static`.
+- **Static generation:** every public page is prerendered. `/work/[slug]`, the
+  case studies, articles and categories use `generateStaticParams` from the
+  content modules; pages that list articles revalidate hourly (the editorial
+  schedule). `/cv` is static (the `?from=` label is read in the browser).
+  `/feed.xml` is `force-static`.
+- **Two route trees, one set of URLs.** Confidential names are shown only to a
+  visitor with an approved session, and a page that reads a cookie cannot be
+  prerendered or cached. So the pages exist twice:
+  - `app/(site)` reads no cookie, always renders the public projection, and is
+    served from the cache. Never add a session check here.
+  - `app/private` renders the same views after `isAuthorizedSession()`, per
+    request, never cached. Its layout shows the session bar and no analytics.
+  - `src/proxy.ts` rewrites a page request to `/private/...` when it carries
+    the visitor or admin session cookie, and answers 404 to any direct request
+    for `/private`. Its matcher uses `has: cookie`, so it does not run at all
+    for an anonymous visitor.
+  - The proxy checks only that a cookie is **present**. It grants nothing: the
+    signature, expiry and revocation are checked in the private tree, and a
+    cookie that does not verify gets the public projection. The failure mode of
+    the routing is "signed-in visitor sees the public page", never the reverse.
+  - The four session-dependent pages live in `components/pages/*` as views that
+    take `isAuthorized` as a prop; both trees' route files are thin wrappers.
+    Pages that are the same for everyone are re-exported into `app/private` so
+    the session bar stays on every page. A new page needs a file in both trees
+    and an entry in `MIRRORED` (`lib/access/session-routing.ts`).
+  - Metadata is always built from the public projection, in both trees.
+  - Signing out is a full page load, which also drops the router's cached
+    pages from the signed-in session.
+  - `scripts/verify-auth-config.ts` asserts all of this (no session read in the
+    public tree, the root layout or the views; routing table; cookie names).
 - **Revalidation:** the GitHub fetches revalidate: the heatmap every 3600 s (tag
   `github-contributions`), the stats every 86400 s (tag `github-stats`). Both go
   through `lib/github/graphql.ts`, the only module that reads `GITHUB_TOKEN`.
@@ -125,6 +156,23 @@ that verify a token answer false. See PROJECT_SPEC §6a.
 - `openGraphFor()` / `twitterFor()` always re-apply site defaults (a child
   route's `openGraph` replaces the parent's rather than merging); both accept an
   optional per-page image (projects pass `shareImage`).
+- Titles: the root template appends the full name. Articles, project pages and
+  case studies use `brandedTitle()` as an absolute title instead: " | Rukon"
+  when the whole fits in 60 characters, the page's own words alone when not.
+  Projects take `seoTitle` from `projects.ts`.
+- The root layout sets no canonical and no `og:url` (a 404 would inherit
+  them); every page declares its own, the homepage in `app/(site)/page.tsx`.
+- `Person` carries one `jobTitle` (`site.jobTitle`) and no `worksFor`: the
+  employer is confidential, and an organisation that cannot be named is
+  left out. The node is identical for every visitor.
+- Ids: a page keeps its URL as `@id` (`WebPage`, `CollectionPage`,
+  `CreativeWork` for a project); an article on it is `<url>#article`.
+- Dates in structured data and sitemap `lastmod` come from real records only:
+  an article's `date` / `updated`, a project's `published` / `updated` (read
+  from git history). Pages with no such record carry none.
+- `/llms.txt`, `/llms-full.txt` and `/index.md` are not in the sitemap.
+- `/access` is crawlable but `noindex` (meta + `X-Robots-Tag`), so the
+  directive can be read; `/access/verify`, `/admin`, `/api/` are disallowed.
 - JSON-LD through `components/seo/json-ld.tsx`: `Person` + `WebSite` in the
   layout, `ProfilePage` on `/`, `CreativeWork` / `TechArticle` + `BreadcrumbList`
   on project pages, article schema on posts. Structured data must mirror visible content.

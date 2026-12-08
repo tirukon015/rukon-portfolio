@@ -31,7 +31,7 @@ Production host: `https://www.rukon.dev` (apex redirects to `www`; see
 | `/blog` | static | Article index with category filter |
 | `/blog/[slug]` | SSG | Article; per-article OG image at `/blog/[slug]/opengraph-image` |
 | `/blog/category/[slug]` | SSG | Category page (6 categories) |
-| `/cv` | dynamic | CV request-access gate and viewer |
+| `/cv` | static | CV request-access gate and viewer |
 | `/feed.xml` | static | RSS feed of articles |
 | `/sitemap.xml`, `/robots.txt` | static | Generated from content |
 | `/llms.txt` | static (hourly) | Plain-text site map for language models, from public data only |
@@ -53,7 +53,7 @@ delete a redirect**; indexed links depend on them. Convenience aliases for
 guessed URLs (`/about`, `/resume`, `/rss.xml`, …) are `aliasRedirects`, deliberately
 temporary (307) so a real page can replace one later.
 
-## 3. Homepage structure (in order, `src/app/page.tsx`)
+## 3. Homepage structure (in order, `src/app/(site)/page.tsx`)
 
 1. **Hero** (`#hero`): statement headline, paragraph, CTA "See the work" and a
    Resume link, "now" facts (Role / Shipped / Live / Status), and the portrait
@@ -176,11 +176,16 @@ Rules, all enforced in `src/lib/access/secrets.ts` and tested by `npm test`:
 | Google Analytics 4 | Visitor analytics (property "Portfolio", stream "Rukon Portfolio") | `NEXT_PUBLIC_GA_ID`, Production only | the tag is not rendered; nothing is sent |
 | Vercel | Hosting | n/a | n/a |
 
-**Analytics rules.** The Google tag is rendered once, in the root layout,
-through `components/analytics/google-analytics.tsx`. It is left out entirely
-for an authorized session (unlocked pages show confidential names, and
-Enhanced Measurement reports outbound link URLs), for a valid admin session,
-and on any document loaded under `/admin`. Page titles are always built from
+**Analytics rules.** The Google tag is rendered once per document, by
+`SiteChrome` in the public route tree only, through
+`components/analytics/google-analytics.tsx`. The session tree (`app/private`)
+never renders it, and `src/proxy.ts` sends every request that carries a
+visitor or admin session cookie to that tree, so it is left out for an
+authorized session (unlocked pages show confidential names, and Enhanced
+Measurement reports outbound link URLs) and for the owner's admin session. It
+is also left out on any document loaded under `/admin`. A session that began
+on a public page which had already loaded the tag is switched off with
+Google's `ga-disable-<id>` flag (`AnalyticsOptOut`). Page titles are always built from
 the public projection (`generateMetadata` never passes `isAuthorized`), so a
 title cannot carry a confidential name. Page views come from GA4 Enhanced
 Measurement ("Page changes based on browser history events"), not from code.
