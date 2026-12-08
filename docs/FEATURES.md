@@ -71,6 +71,8 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Admin dashboard (`/admin/access-requests`) with instant session revocation and audit logging | Live | `src/app/admin/access-requests/page.tsx`, `src/components/admin/*` |
 | Protected media streaming with `Cache-Control: private, no-store` | Live | `src/app/api/media/[...path]/route.ts`, `private/media/` |
 | Authorized session indicator in site header | Live | `src/components/access/access-status-indicator.tsx` |
+| Required secrets with no fallbacks: `ACCESS_SECRET`, `ADMIN_SECRET`, `ADMIN_PASSWORD`, `CV_ACCESS_SECRET`; routes answer 503 when one is missing, too short or a retired default | Live | `src/lib/access/secrets.ts` |
+| Admin sign-in: constant-time password check, 5 failed attempts per address per 15 minutes (per server instance) | Live | `src/app/api/admin/login/route.ts` |
 
 ## CV access
 
@@ -95,7 +97,12 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 
 ## Known gaps
 
-- No automated tests; checks are `tsc`, lint, build and a browser pass.
+- No UI test suite; checks are `tsc`, lint, `npm test` (confidentiality and
+  authentication-configuration scripts), build and a browser pass.
+- The access-request store is a JSON file under `private/data/`; it is not
+  durable on serverless hosting.
+- Decision and magic links are plain GET links and can be used more than once
+  until the approval expires; the admin sign-in limit is in memory only.
 - CV access log is not durable (mock service).
 - The CV PDF is tracked in the public repository (see PROJECT_SPEC §6).
 - No Content-Security-Policy yet.
