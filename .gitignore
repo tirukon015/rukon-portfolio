@@ -42,6 +42,8 @@ next-env.d.ts
 
 .vercel
 .env*
+# The template is tracked; it holds placeholders only.
+!.env.example
 
 # The CV document served via the gated server-side /api/cv/document API route
 private/*

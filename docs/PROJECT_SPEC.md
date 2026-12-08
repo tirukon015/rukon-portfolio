@@ -123,6 +123,39 @@ implementation is the documented next step.
 > the PDF can be downloaded from GitHub without the gate. Decide whether to keep
 > that trade-off or move the PDF to `CV_DOCUMENT_URL` storage.
 
+## 6a. Portfolio access, admin sign-in and their secrets
+
+Confidential names are shown only to a visitor with an approved access request
+(`/access` → owner approves by email link or in `/admin/access-requests` →
+magic link → session cookie). The owner signs in to the admin dashboard with a
+password.
+
+| Secret | Protects | Minimum | If missing or invalid in production |
+| --- | --- | --- | --- |
+| `ACCESS_SECRET` | Decision links, magic links, visitor session cookies (HMAC-SHA256) | 32 chars | `/api/access/request` answers 503; approvals answer 503; no link or session verifies |
+| `ADMIN_SECRET` | Admin session cookie (HMAC-SHA256) | 32 chars | `/api/admin/login` answers 503; no admin session verifies |
+| `ADMIN_PASSWORD` | Admin sign-in | 12 chars | `/api/admin/login` answers 503 |
+| `CV_ACCESS_SECRET` | CV grant cookie (§6) | 16 chars | `/api/cv/request-access` answers 503; no grant verifies |
+
+Rules, all enforced in `src/lib/access/secrets.ts` and tested by `npm test`:
+
+- **No fallbacks.** A missing, too-short or retired-default value means the
+  feature is closed. Nothing is ever signed or checked with a built-in value.
+- **Four separate values.** The password is not a signing key and the keys are
+  not shared between purposes.
+- **Development** generates a random signing key per process when one is
+  unset, so local flows work with no setup. The admin password is never
+  generated: set `ADMIN_PASSWORD` in `.env.local` to use the dashboard locally.
+- **Expiry.** Admin session 24 h; visitor session until the approval expires
+  (1 to 90 days, default 7); CV grant 12 h. Expiry is inside the signed payload
+  and is checked on every request. A visitor session is also checked against
+  the stored request, so revoking takes effect immediately.
+- **Rotation.** Changing a secret in Vercel and redeploying invalidates every
+  token that secret signed. There is no grace key: rotate `ADMIN_SECRET` to
+  sign the owner out everywhere, `ACCESS_SECRET` to end every visitor session
+  and outstanding link.
+- **Logs and responses** name a variable at most; they never contain a value.
+
 ## 7. Responsive behaviour
 
 - Designed mobile-first; verified at 390, 834 and 1440 px with no horizontal
