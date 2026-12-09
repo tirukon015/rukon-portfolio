@@ -107,8 +107,10 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
   authentication and database scripts), build, and the scripted site,
   function and browser checks.
 - Storage features need `DATABASE_URL`; without it they answer 503 (DATABASE §6).
-- The CV PDF is no longer tracked, but old commits of the public repository
-  still contain it until history is rewritten (SECURITY §6).
+- The CV PDF and phone number were removed from Git history on 2026-12-09.
+  GitHub still serves the old commits by SHA and through closed pull-request
+  refs until its Support purges them, and one release asset still holds the
+  number (SECURITY §6).
 - The Content-Security-Policy allows inline scripts (SECURITY §5).
 - One admin password, no second factor.
 - No cookie-consent banner or Consent Mode; GA4 sets `_ga` cookies for every

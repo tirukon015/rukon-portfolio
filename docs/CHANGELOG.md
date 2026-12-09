@@ -3,12 +3,23 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-09 (History rewrite)
+
+### Security
+- Git history was rewritten to remove the CV PDF, an older resume PDF and
+  the phone number from every commit. All branches and the tag were
+  force-pushed; every commit SHA changed. The files on `main` did not.
+
+### For developers
+- Clones made before this date hold the old history. Re-clone, or reset each
+  local branch to its remote; do not push old branches. Old commit links in
+  notes or issues no longer match. Details and what remains: SECURITY §6.
+
 ## 2026-12-09 (Production readiness: storage, security, CV)
 
 ### Security
 - The CV PDF is no longer in the repository. It is stored in a private
-  PostgreSQL table and uploaded by the owner in the admin dashboard. Old
-  commits still contain it until history is rewritten (SECURITY §6).
+  PostgreSQL table and uploaded by the owner in the admin dashboard.
 - The phone number and private email that were a fallback in
   `protected-contact.ts` are gone from the source. No phone is released
   unless `CV_CONTACT_PHONE` is set.

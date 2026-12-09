@@ -119,9 +119,8 @@ Requests are recorded in PostgreSQL (`cv_access_requests`). No phone number
 is released unless `CV_CONTACT_PHONE` is set.
 
 > **Historical exposure:** the PDF was tracked in this **public** repository
-> until 2026-12-09. It is no longer in the tree, but old commits still hold
-> it until history is rewritten, which needs the owner's approval
-> (SECURITY §6).
+> until 2026-12-09. History was rewritten that day to remove it; what the
+> rewrite could not reach is listed in SECURITY §6.
 
 ## 6a. Portfolio access, admin sign-in and their secrets
 

@@ -1,19 +1,21 @@
 # Production readiness report
 
-State of `https://www.rukon.dev` on 2026-12-09, after release commit
-`6069225` on `main`. Every result below was produced by a command that was
+State of `https://www.rukon.dev` on 2026-12-09. The release was commit
+`6069225`; history was rewritten later the same day, so that commit is now
+a different SHA on `main` with identical files (section C). Every result below was produced by a command that was
 run; anything not run is listed as not run. No secret value appears here.
 
 ## Verdict
 
-**NOT READY FOR PRODUCTION**, for three reasons that only the owner can
+**NOT READY FOR PRODUCTION**, for reasons that only the owner can
 clear. The code is complete and released; the public site is live and passes
 every check.
 
-1. **The CV PDF is still downloadable from old commits** of the public
-   repository. It is gone from the current tree. Removing it from history
-   needs a rewrite and force-push of every branch, which needs the owner's
-   approval (SECURITY §6).
+1. **GitHub still serves the removed CV by old commit SHA.** History was
+   rewritten and every branch and tag is clean, but the old commits stay
+   reachable by SHA and through closed pull-request refs until GitHub
+   Support purges them, and a release asset still contains the phone number
+   (SECURITY §6).
 2. **No database is connected in Production.** Until `DATABASE_URL` is set,
    access requests answer 503 and the CV download answers 503
    (DEPLOYMENT §2). Creating a database means accepting a provider's terms on
@@ -51,8 +53,9 @@ happened; rewriting history reduces it but cannot undo it.
 | --- | --- |
 | CV PDF in the current tree | removed; `/private/` ignored |
 | CV PDF at a static URL on production | 404 (checked) |
-| CV PDF in Git history | **still present** (3 commits, 20 remote branches at the time of checking) |
-| Phone number in source | removed; still in history |
+| CV PDF, resume PDF, phone number in branches and tags | removed by history rewrite; fresh clone scanned clean |
+| Same content by old commit SHA and `refs/pull/*` on GitHub | **still served** until GitHub Support purges it |
+| Release `v1.0.0` bundle asset | **contains the phone number** in two compiled files |
 | Phone number released by production | none (variable not set; checked) |
 | Magic links single use, hashed at rest | verified in tests and in a browser locally |
 | Emailed links act only on POST | verified |
@@ -156,7 +159,8 @@ Skipped or not run, and why:
 
 ## J. Owner actions, in order
 
-1. Decide on the history rewrite for the CV PDF (SECURITY §6).
+1. Ask GitHub Support to purge the old commits and pull-request refs, and
+   delete or replace the `v1.0.0` release asset (SECURITY §6).
 2. Connect a PostgreSQL database to Production and redeploy (DEPLOYMENT §2).
 3. Sign in at `/admin/access-requests` and upload the CV.
 4. Set `RESEND_API_KEY`, and `EMAIL_FROM` on a verified domain (DEPLOYMENT §3).
