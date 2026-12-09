@@ -1,9 +1,8 @@
 /**
  * CV access: the contract between the UI and whatever is storing access records.
  *
- * The UI depends on this file and never on an implementation, so replacing the
- * mock with Supabase is a change in one factory (`./index.ts`) rather than a
- * change in the page.
+ * The UI depends on this file and never on an implementation, so the store
+ * behind it is chosen in one factory (`./index.ts`).
  */
 
 /** What the visitor supplies. Name and email only: see the note on identity below. */
@@ -19,7 +18,7 @@ export type CVAccessRequest = {
 /**
  * A stored access record.
  *
- * Mirrors the future `cv_access_requests` table:
+ * Mirrors the `cv_access_requests` table:
  *
  *   id           uuid primary key
  *   full_name    text not null

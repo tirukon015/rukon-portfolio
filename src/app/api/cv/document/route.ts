@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { CV_DOWNLOAD_FILENAME } from "@/lib/cv-access";
 import { loadCVDocument } from "@/lib/cv-access/document";
+import { readCookie } from "@/lib/access/request-cookies";
 import { grantCookie, verifyGrantToken } from "@/lib/cv-access/grant";
 
 export const runtime = "nodejs";
@@ -8,18 +9,13 @@ export const runtime = "nodejs";
 /**
  * The only route that can produce the CV.
  *
- * The document lives outside `public/`, so this is the single door to it, and
+ * The document lives in private storage with no URL of its own, so this is the
+ * single door to it, and
  * it is shut unless the request carries a grant this server signed. The page's
  * own idea of whether access was granted is never consulted.
  */
 export async function GET(request: Request) {
-  const cookie = request.headers
-    .get("cookie")
-    ?.split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(`${grantCookie.name}=`));
-
-  const token = cookie?.slice(grantCookie.name.length + 1);
+  const token = readCookie(request, grantCookie.name);
 
   if (!verifyGrantToken(token)) {
     return NextResponse.json(
@@ -36,7 +32,7 @@ export async function GET(request: Request) {
   if (!document.ok) {
     console.error(
       document.reason === "not-configured"
-        ? "CV grant verified but no document source is configured (set CV_DOCUMENT_URL)."
+        ? "CV grant verified but no document is stored (upload one in the admin dashboard)."
         : "CV grant verified but the document could not be fetched from private storage."
     );
     return NextResponse.json(

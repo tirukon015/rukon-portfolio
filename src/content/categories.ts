@@ -32,7 +32,7 @@ export const categoryMeta: CategoryMeta[] = [
     slug: "building-real-systems",
     title: "Building Real Systems",
     description:
-      "Operational software for a physical process: modelling the floor in software, the data model, imports, paperwork and reporting, and what happens when the model and the floor disagree.",
+      "Operational software for a physical process: modelling the floor, the data model, imports, paperwork and reporting, and what happens when the two disagree.",
     anchorProject: "rpoms",
   },
   {

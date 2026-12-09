@@ -1,25 +1,57 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
 /**
- * Baseline security headers.
+ * Content-Security-Policy.
  *
- * The site served none of these. They are all response headers rather than
- * anything the pages have to cooperate with, so none of them can change how
- * the site looks or behaves.
+ * Every public page is prerendered and served from the edge cache, so there is
+ * no request in which to mint a nonce: a nonce-based policy would make every
+ * page dynamic and undo that. This is the policy Next documents for static
+ * pages instead. It keeps 'unsafe-inline' for scripts and styles, because the
+ * framework's hydration data, the theme script that runs before first paint
+ * and the JSON-LD blocks are all inline.
  *
- * Deliberately not included: a Content-Security-Policy. Next injects inline
- * scripts for hydration and the theme provider writes an inline style before
- * paint, so a useful CSP here needs per-request nonces threaded through the
- * document. That is a real change with a real chance of breaking the theme
- * flash-prevention, and it does not belong in a content update.
+ * What it still does: nothing loads from, connects to, frames, or posts a form
+ * to an origin that is not listed here. An injected script could not pull code
+ * from elsewhere or send data anywhere but this site and Google Analytics,
+ * plugins are off, and the page cannot be framed by another site.
+ *
+ * The Google entries are the ones Google lists for GA4 without Signals.
+ * Fonts are self-hosted by next/font and there are no third-party images.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
+  "font-src 'self' data:",
+  `connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com${isDev ? " ws:" : ""}`,
+  "frame-src 'self'",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "manifest-src 'self'",
+  "worker-src 'self' blob:",
+  // Only where the site is really served over HTTPS: on a plain-HTTP local
+  // server this would send the browser looking for https://localhost.
+  ...(process.env.VERCEL ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
+/**
+ * Security headers, on every response.
  */
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Older browsers; frame-ancestors above is the modern equivalent.
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
   },
   {
     key: "Strict-Transport-Security",
@@ -114,15 +146,18 @@ const noIndexSources = [
 const nextConfig: NextConfig = {
   // The framework name is of no use to a visitor and of some use to a scanner.
   poweredByHeader: false,
-  outputFileTracingIncludes: {
-    "/api/cv/document": ["./private/cv/**/*"],
-  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       ...noIndexSources.map(({ source, value }) => ({
         source,
         headers: [{ key: "X-Robots-Tag", value }],
+      })),
+      // The addresses of these two pages contain a token. Listed after the
+      // site-wide rule so that this value is the one sent.
+      ...["/access/verify", "/api/access/decision"].map((source) => ({
+        source,
+        headers: [{ key: "Referrer-Policy", value: "same-origin" }],
       })),
     ];
   },

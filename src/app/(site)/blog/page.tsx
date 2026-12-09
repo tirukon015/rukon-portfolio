@@ -21,7 +21,7 @@ import {
 export const revalidate = 3600;
 
 const description =
-  "Notes on production and operations systems, full-stack development, AI applications and web development, written from real project work in Cyberjaya rather than from tutorials.";
+  "Notes on operations systems, full-stack development, AI applications and web development, written from real project work in Cyberjaya, not from tutorials.";
 
 export const metadata: Metadata = {
   title: "Blog",

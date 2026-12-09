@@ -31,11 +31,15 @@ export async function GET(
     return new NextResponse("Asset path missing.", { status: 400 });
   }
 
-  // Prevent directory traversal attacks
-  const safePath = path.normalize(path.join(...segments)).replace(/^(\.\.[\/\\])+/, "");
-  const filePath = path.join(process.cwd(), "private", "media", safePath);
+  // Resolve, then require the result to still be inside the media directory.
+  // Stripping "../" from the front of a path is not enough on its own.
+  const baseDir = path.resolve(process.cwd(), "private", "media");
+  const filePath = path.resolve(baseDir, ...segments);
+  if (!filePath.startsWith(baseDir + path.sep)) {
+    return new NextResponse("Asset not found.", { status: 404 });
+  }
 
-  if (!fs.existsSync(filePath)) {
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
     return new NextResponse("Asset not found.", { status: 404 });
   }
 

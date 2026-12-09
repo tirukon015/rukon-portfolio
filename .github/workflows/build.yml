@@ -11,6 +11,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # A throwaway PostgreSQL for the database suite. It holds test data only.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: portfolio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/portfolio_test
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,8 +46,13 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Confidentiality and data tests
+      # Confidentiality, auth configuration (no database), then migrations,
+      # sessions, authorization, rate limits and CV storage against PostgreSQL.
+      - name: Confidentiality, authentication and database tests
         run: npm test
+
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Article audit (links, duplicates, metadata)
         run: npm run audit:articles

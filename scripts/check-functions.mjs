@@ -169,30 +169,56 @@ const noStoreOrPrivate = (r) => !/public/.test(r.headers.get("cache-control") ||
 
   const missing = await get("/access/verify");
   check("verify: no token redirects to the form", [302, 307].includes(missing.status) && locationOf(missing) === "/access?error=missing_token", `${missing.status} ${locationOf(missing)}`);
-  const forged = await get("/access/verify?token=abc.def.ghi");
-  check("verify: forged token refused", [302, 307].includes(forged.status) && locationOf(forged) === "/access?error=invalid_or_expired", `${forged.status} ${locationOf(forged)}`);
+  // Opening a link only shows a confirmation page. Nothing is read or spent
+  // until the button on it is pressed, so a mail scanner changes nothing.
+  const opened = await get("/access/verify?token=abc.def.ghi");
+  const openedHtml = await opened.text();
+  check("verify: opening a link shows a confirmation page", opened.status === 200 && /<form method="post" action="\/access\/verify"/.test(openedHtml), `status ${opened.status}`);
+  check("verify: opening a link sets no cookie", !opened.headers.get("set-cookie"));
+  check("verify: confirmation page is uncacheable and keeps its address from other sites", /no-store/.test(opened.headers.get("cache-control") || "") && opened.headers.get("referrer-policy") === "same-origin");
+  const forged = await post("/access/verify", "token=abc.def.ghi", { "Content-Type": "application/x-www-form-urlencoded" });
+  check("verify: forged token refused", forged.status === 303 && locationOf(forged) === "/access?error=invalid_or_expired", `${forged.status} ${locationOf(forged)}`);
   check("verify: forged token sets no cookie", !forged.headers.get("set-cookie"));
+  const crossSite = await post("/access/verify", "token=abc.def.ghi", { "Content-Type": "application/x-www-form-urlencoded", Origin: "https://evil.example" });
+  check("verify: cross-site post refused", crossSite.status === 403, `status ${crossSite.status}`);
 
   check("decision: missing parameters", (await get("/api/access/decision")).status === 400);
   const decision = await get("/api/access/decision?id=x&action=approve&token=forged");
   check("decision: forged token", [403, 503].includes(decision.status), `status ${decision.status}`);
+  const decisionPost = await post("/api/access/decision", "id=req_1_abcd1234&action=approve&token=forged", { "Content-Type": "application/x-www-form-urlencoded" });
+  check("decision: forged token cannot be posted either", [403, 503].includes(decisionPost.status), `status ${decisionPost.status}`);
 }
 
 // Admin: nothing without a session, and a wrong password gets no session.
 {
   const login = await post("/api/admin/login", { password: `wrong-${Date.now()}` });
-  check("admin login: wrong password", [401, 503].includes(login.status), `status ${login.status}`);
+  // 429 when this check has been run several times in a quarter of an hour.
+  check("admin login: wrong password", [401, 429, 503].includes(login.status), `status ${login.status}`);
   check("admin login: no cookie on failure", !login.headers.get("set-cookie"));
-  check("admin login: empty body", [400, 401, 500, 503].includes((await post("/api/admin/login", {})).status));
+  check("admin login: empty body", [400, 401, 429, 503].includes((await post("/api/admin/login", {})).status));
+  const crossLogin = await post("/api/admin/login", { password: "x" }, { "Content-Type": "application/json", Origin: "https://evil.example" });
+  check("admin login: cross-site post refused", [403, 503].includes(crossLogin.status), `status ${crossLogin.status}`);
 
-  const action = await post("/api/admin/requests/some-id/action", { action: "approve" });
-  check("admin action: no session", [401, 503].includes(action.status), `status ${action.status}`);
-  const forged = await get("/api/admin/requests/some-id/action", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", cookie: "portfolio_admin_session=9999999999.forged" },
-    body: JSON.stringify({ action: "approve" }),
-  });
-  check("admin action: forged session", [401, 503].includes(forged.status), `status ${forged.status}`);
+  const sameSite = { "Content-Type": "application/json", Origin: new URL(BASE).origin };
+  const action = await post("/api/admin/requests/some-id/action", { action: "approve" }, sameSite);
+  check("admin action: no session", action.status === 401, `status ${action.status}`);
+  const forged = await post("/api/admin/requests/some-id/action", { action: "approve" }, { ...sameSite, cookie: "portfolio_admin_session=abababababababababababababababab.9999999999.forged" });
+  check("admin action: forged session", forged.status === 401, `status ${forged.status}`);
+  const noOrigin = await post("/api/admin/requests/some-id/action", { action: "approve" });
+  check("admin action: no Origin header refused", noOrigin.status === 403, `status ${noOrigin.status}`);
+  const crossAction = await post("/api/admin/requests/some-id/action", { action: "approve" }, { "Content-Type": "application/json", Origin: "https://evil.example" });
+  check("admin action: cross-site post refused", crossAction.status === 403, `status ${crossAction.status}`);
+
+  // The CV upload and its status are the admin's alone.
+  check("admin cv: status needs a session", (await get("/api/admin/cv")).status === 401);
+  const upload = await get("/api/admin/cv", { method: "PUT", headers: { "Content-Type": "application/pdf", Origin: new URL(BASE).origin }, body: "%PDF-1.7 not really" });
+  check("admin cv: upload needs a session", upload.status === 401, `status ${upload.status}`);
+  const crossUpload = await get("/api/admin/cv", { method: "PUT", headers: { "Content-Type": "application/pdf", Origin: "https://evil.example" }, body: "%PDF-1.7 not really" });
+  check("admin cv: cross-site upload refused", crossUpload.status === 403, `status ${crossUpload.status}`);
+
+  // Sign-out changes state, so it is POST only and same-site only.
+  check("logout: GET refused", (await get("/api/access/logout")).status === 405 && (await get("/api/admin/logout")).status === 405);
+  check("logout: no Origin header refused", (await post("/api/access/logout", {})).status === 403 && (await post("/api/admin/logout", {})).status === 403);
 
   const page = await get("/admin/access-requests");
   const html = await page.text();
@@ -216,6 +242,44 @@ const noStoreOrPrivate = (r) => !/public/.test(r.headers.get("cache-control") ||
   const html = await r.text();
   check("forged session: page still renders", r.status === 200);
   check("forged session: no authorized bar", !/Authorized session|Sign out/i.test(html));
+}
+
+// The CV is not a file this site serves. The only way to it is the gated route.
+{
+  for (const path of ["/private/cv/Touhidul-Islam-Rukon-CV.pdf", "/cv/Touhidul-Islam-Rukon-CV.pdf", "/Touhidul-Islam-Rukon-CV.pdf", "/_next/static/media/Touhidul-Islam-Rukon-CV.pdf", "/api/media/../cv/Touhidul-Islam-Rukon-CV.pdf"]) {
+    const r = await get(path);
+    const type = r.headers.get("content-type") || "";
+    check(`cv not served at ${path}`, r.status !== 200 || !/pdf/.test(type), `status ${r.status} ${type}`);
+  }
+  const gated = await get("/api/cv/document");
+  check("cv document: 401 without a grant", gated.status === 401 && /no-store/.test(gated.headers.get("cache-control") || ""));
+}
+
+// Content-Security-Policy and the other security headers, on every kind of response.
+{
+  for (const path of ["/", "/work/rpoms", "/blog", "/cv", "/access", "/admin/access-requests", "/api/cv/document", "/no-such-page"]) {
+    const r = await get(path);
+    const csp = r.headers.get("content-security-policy") || "";
+    const missing = ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"].filter((d) => !csp.includes(d));
+    check(`csp on ${path}`, missing.length === 0, `missing ${missing.join(", ") || "header"}`);
+    check(`csp on ${path} has no unsafe-eval or wildcard source`, !/unsafe-eval/.test(csp) && !/(^|[\s;])\*([\s;]|$)/.test(csp) && !/\shttps?:(\s|;|$)/.test(csp));
+    check(`hsts on ${path}`, /max-age=\d{8}/.test(r.headers.get("strict-transport-security") || ""));
+    check(`nosniff on ${path}`, r.headers.get("x-content-type-options") === "nosniff");
+    check(`referrer-policy on ${path}`, Boolean(r.headers.get("referrer-policy")));
+    check(`frame protection on ${path}`, r.headers.get("x-frame-options") === "SAMEORIGIN");
+    check(`permissions-policy on ${path}`, /camera=\(\)/.test(r.headers.get("permissions-policy") || ""));
+  }
+}
+
+// Cross-site form posts are refused before anything is read.
+{
+  const cross = { "Content-Type": "application/json", Origin: "https://evil.example" };
+  check("contact: cross-site post refused", (await post("/api/contact", { name: "A", email: "a@example.com", subject: "S", message: "M" }, cross)).status === 403);
+  check("cv request: cross-site post refused", (await post("/api/cv/request-access", { fullName: "A", email: "a@example.com" }, cross)).status === 403);
+  check("access request: cross-site post refused", [403, 503].includes((await post("/api/access/request", { name: "A", email: "a@example.com", reason: "reviewing" }, cross)).status));
+  // The hidden field: accepted and discarded, so a script learns nothing.
+  const honeypot = await post("/api/contact", { name: "A", email: "a@example.com", subject: "S", message: "M", website: "http://spam.example" });
+  check("contact: honeypot submission discarded", honeypot.status === 200);
 }
 
 // API responses are kept out of search indexes.

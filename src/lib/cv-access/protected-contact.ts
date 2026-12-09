@@ -1,39 +1,34 @@
+import { site } from "@/content/site";
+
 /**
- * The three contact fields that are only released after an access grant.
+ * The contact fields that are released only after an access grant.
  *
- * Read from the environment, never written into source. This repository is
- * public, so a value committed here would be published the moment it was
- * pushed, which is exactly what the gate exists to prevent. Environment
- * variables keep them out of the repository and out of the client bundle: this
- * module is imported only by the route handler, so nothing here is ever sent to
- * a browser that has not earned it.
+ * The phone number is read from the environment and is written nowhere in
+ * source: this repository is public, so a value committed here would be
+ * published the moment it was pushed, which is what the gate exists to
+ * prevent. The email address and the city are already on the public pages, so
+ * those two fall back to the public values when their variables are unset.
  *
- * ==========================================================================
- * FUTURE SUPABASE INTEGRATION POINT
- * ==========================================================================
- * When `cv_access_requests` and the protected profile live in Supabase, replace
- * the body of `loadProtectedContact` with a service-role read. The route above
- * it does not care where the values come from.
+ * This module is imported only by the route handler, so nothing here reaches
+ * a browser that has not been granted access.
  */
 
 export type ProtectedContact = {
   email: string;
+  /** Empty when CV_CONTACT_PHONE is not configured; the page then omits it. */
   phone: string;
   address: string;
 };
 
-export type ProtectedContactResult =
-  | { ok: true; contact: ProtectedContact }
-  | { ok: false; reason: "not-configured" };
+export type ProtectedContactResult = { ok: true; contact: ProtectedContact };
 
 export function loadProtectedContact(): ProtectedContactResult {
-  const email = process.env.CV_CONTACT_EMAIL?.trim() || "tirukon015@gmail.com";
-  const phone = process.env.CV_CONTACT_PHONE?.trim() || "[REDACTED-PHONE]";
-  const address = process.env.CV_CONTACT_ADDRESS?.trim() || "Cyberjaya, Selangor, Malaysia";
-
   return {
     ok: true,
-    contact: { email, phone, address },
+    contact: {
+      email: process.env.CV_CONTACT_EMAIL?.trim() || site.email,
+      phone: process.env.CV_CONTACT_PHONE?.trim() || "",
+      address: process.env.CV_CONTACT_ADDRESS?.trim() || "Cyberjaya, Selangor, Malaysia",
+    },
   };
 }
-
