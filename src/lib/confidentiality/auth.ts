@@ -30,7 +30,7 @@ export async function isAuthorizedSession(): Promise<boolean> {
 export async function isAdminSession(): Promise<boolean> {
   try {
     const cookieStore = await cookies();
-    return verifyAdminSession(cookieStore.get(ADMIN_COOKIE_NAME)?.value);
+    return await verifyAdminSession(cookieStore.get(ADMIN_COOKIE_NAME)?.value);
   } catch {
     // Same build-time fallback as above: no request, so no admin.
     return false;

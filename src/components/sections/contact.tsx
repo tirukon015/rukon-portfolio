@@ -25,6 +25,20 @@ export function Contact() {
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
 
+    // Checked here so a slip is caught without a round trip. The server
+    // checks the same things again and is the one that counts.
+    const value = (key: string) => String(data[key] ?? "").trim();
+    if (!value("name") || !value("email") || !value("subject") || !value("message")) {
+      setStatus("error");
+      setErrorMessage("Please fill in every field.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value("email"))) {
+      setStatus("error");
+      setErrorMessage("Enter a valid email address.");
+      return;
+    }
+
     setStatus("sending");
     setErrorMessage("");
 
@@ -113,6 +127,12 @@ export function Contact() {
                 <Field label="Email" name="email" type="email" autoComplete="email" required />
               </div>
               <Field label="Subject" name="subject" type="text" required />
+              {/* Not for people: hidden from sight, from assistive technology and
+                  from the tab order. A script that fills it is ignored. */}
+              <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+                <label htmlFor="website">Leave this field empty</label>
+                <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
               <div>
                 <label htmlFor="message" className="block font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
                   Message

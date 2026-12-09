@@ -45,10 +45,10 @@ next-env.d.ts
 # The template is tracked; it holds placeholders only.
 !.env.example
 
-# The CV document served via the gated server-side /api/cv/document API route
-private/*
-!private/cv/
-!private/cv/Touhidul-Islam-Rukon-CV.pdf
+# Nothing under private/ is ever committed. This repository is public: a file
+# here is a published file. The CV lives in the database (see docs/SECURITY.md);
+# a copy under private/cv/ is for local development only.
+/private/
 
 # Local agent artifacts
 .claude/

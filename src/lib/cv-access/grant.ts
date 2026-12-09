@@ -70,11 +70,14 @@ export function verifyGrantToken(token: string | undefined): boolean {
 export const grantCookie = {
   name: COOKIE_NAME,
   maxAge: MAX_AGE_SECONDS,
-  options: {
-    httpOnly: true,
-    sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: MAX_AGE_SECONDS,
+  // Read when the cookie is set, not when this module loads.
+  get options() {
+    return {
+      httpOnly: true,
+      sameSite: "lax" as const,
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: MAX_AGE_SECONDS,
+    };
   },
 };

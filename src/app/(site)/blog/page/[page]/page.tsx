@@ -20,14 +20,16 @@ function parse(raw: string) {
 }
 
 const description =
-  "Notes on production and operations systems, full-stack development, AI applications and web development, written from real project work in Cyberjaya rather than from tutorials.";
+  "Notes on operations systems, full-stack development, AI applications and web development, written from real project work in Cyberjaya, not from tutorials.";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const n = parse((await params).page);
   const data = getBlogPage(n);
   if (!data || n === 1) return {};
   const title = `Blog, page ${n} of ${data.totalPages}`;
-  const desc = `Page ${n} of ${data.totalPages}. ${description}`;
+  // The page number leads, so each listing page has its own description;
+  // the shared sentence is shortened to leave room for it.
+  const desc = `Page ${n} of ${data.totalPages}. Notes on operations systems, full-stack development, AI and web development, written from real project work, not tutorials.`;
   return {
     title,
     description: desc,

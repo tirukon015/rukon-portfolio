@@ -22,7 +22,7 @@ import {
 
 const title = "Work";
 const description =
-  "Case studies of real systems: a Next.js and PostgreSQL operations platform, a Web Bluetooth label engine, an AI inspection system, an inventory management system, a production website, a live AI research assistant and iOS apps.";
+  "Case studies of real systems: a Next.js and PostgreSQL operations platform, a Web Bluetooth label engine, AI inspection, a live AI research tool and iOS apps.";
 
 export const workIndexMetadata: Metadata = {
   title,

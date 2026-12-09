@@ -3,6 +3,54 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-09 (Production readiness: storage, security, CV)
+
+### Security
+- The CV PDF is no longer in the repository. It is stored in a private
+  PostgreSQL table and uploaded by the owner in the admin dashboard. Old
+  commits still contain it until history is rewritten (SECURITY §6).
+- The phone number and private email that were a fallback in
+  `protected-contact.ts` are gone from the source. No phone is released
+  unless `CV_CONTACT_PHONE` is set.
+- Magic links are single use, and only their hash is stored. Links in emails
+  open a confirmation page; nothing changes until its button is pressed, so a
+  mail scanner cannot approve a request or use up a link.
+- Sign-out and revocation end the session on the server. Admin sessions are
+  rows in the database, not just a signed cookie.
+- Every state-changing route refuses cross-site requests.
+- A Content-Security-Policy is sent on every response (inline scripts are
+  still allowed; see SECURITY §5).
+- The access form gives one answer whatever the outcome and returns no id.
+
+### Added
+- PostgreSQL storage (`DATABASE_URL`) for access requests, the audit log, CV
+  access records, admin sessions and rate limits, with checksummed
+  forward-only migrations that run before a Production build.
+- Shared rate limits for admin sign-in, access requests, magic links, the CV
+  form and the contact form.
+- Contact form: validation in the browser, a hidden trap field, duplicate
+  suppression.
+- Admin dashboard: CV upload, "New link", in-page notices, storage warning.
+- `docs/SECURITY.md`, `docs/DATABASE.md`, `docs/DEPLOYMENT.md`,
+  `docs/PRODUCTION_READINESS_REPORT.md`.
+
+### Changed
+- Thirteen meta descriptions over 160 characters were shortened by removing
+  words (home, `/work`, blog listings, one category, five case studies).
+- The article on the CV gate was updated to describe the current storage.
+
+### For developers
+- Before this release access requests were written to a JSON file, which
+  cannot be written on Vercel: production requests were never stored. Nothing
+  existed to migrate. `scripts/db-import-json.mjs` imports a local file.
+- Without `DATABASE_URL` the site serves normally and the storage features
+  answer 503. See DATABASE §6 and DEPLOYMENT §2 for the one-time setup.
+- `npm test` now includes `scripts/verify-database.ts`, which needs a
+  PostgreSQL whose name contains `test` and reports itself skipped without one.
+- The Google tag was tried with a deferred (`lazyOnload`) load. Measured
+  blocking time on a throttled phone did not improve consistently, so the
+  official component was kept unchanged.
+
 ## 2026-12-08 (Premium Black theme)
 
 ### Added
