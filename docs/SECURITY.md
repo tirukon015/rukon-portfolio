@@ -136,18 +136,28 @@ which the origin check would refuse.
   (PDF signature checked, at most 4 MB).
 - It is not served from any static path; `npm run check:functions` requests
   the guessable paths and expects 404.
-- **Historical exposure remains.** The repository is public and the PDF was
-  committed. Until history is rewritten it can still be downloaded from old
-  commits (`git log --all -- private/cv/`), from every remote branch that
-  predates this release, and from any clone or fork made in the meantime
-  (GitHub reported zero forks on 2026-12-09). The same is true of the phone
-  number that an earlier version of `protected-contact.ts` held as a fallback.
-- Removing it means rewriting every branch with `git filter-repo`,
-  force-pushing all of them, deleting stale branches, and asking GitHub
-  Support to purge cached views. That breaks existing clones and commit links
-  and is **not done without the owner's explicit approval**. Even then, a
-  copy taken earlier cannot be recalled: treat the phone number and the CV's
-  contents as disclosed.
+- **History was rewritten on 2026-12-09**, with the owner's approval, using
+  `git filter-repo`. Removed from every commit: `private/cv/Touhidul-Islam-Rukon-CV.pdf`,
+  `public/documents/Touhidul-Islam-Rukon-Resume.pdf`, and the phone number
+  (two written forms, in old versions of `src/content/site.ts` and
+  `src/lib/cv-access/protected-contact.ts`), replaced by `[REDACTED-PHONE]`.
+  All 21 branches and the tag `v1.0.0` were force-pushed. One commit that only
+  changed the PDF became empty and was dropped. The tree of `main` did not
+  change. A fresh clone was scanned afterwards: no PDF, no occurrence.
+- **What the rewrite could not reach:**
+  - GitHub still serves the old commits by their SHA, and the read-only
+    `refs/pull/*` refs of the closed pull requests point at them. Only
+    GitHub Support can remove these (request: purge unreachable objects and
+    pull-request refs for sensitive data removal).
+  - The asset `rukon-portfolio-v1.0.0-production-bundle.zip` on release
+    `v1.0.0` contains the phone number in two compiled files. It is not Git
+    history; delete or replace the asset to remove it.
+  - Any clone, download or crawl made before the rewrite. GitHub reported
+    zero forks. Treat the phone number and the CV's contents as disclosed.
+- Local clones made before the rewrite still hold the old history. Do not
+  push from them; re-clone, or reset each branch to its rewritten remote.
+- An offline mirror of the repository as it was before the rewrite is kept
+  by the owner outside the repository. It contains the removed data.
 
 ## 7. Known limitations
 
