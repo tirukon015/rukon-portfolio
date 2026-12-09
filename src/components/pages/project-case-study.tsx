@@ -22,6 +22,8 @@ import {
   TITLE_MAX,
   twitterFor,
   WEBSITE_ID,
+  DESCRIPTION_MAX,
+  fitDescription,
 } from "@/lib/seo";
 
 
@@ -43,9 +45,16 @@ export function projectCaseStudyMetadata(slug: string): Metadata {
   const title = brandedTitle(long.length <= TITLE_MAX ? long : `${project.name} Case Study`);
   // The closing phrase is dropped where it would push the description past
   // what a search result shows, so the project's own tagline is what remains.
+  // Where even that is too long, "technical" goes, and then the tagline is
+  // cut at its last complete clause (fitDescription), never mid-phrase.
   const lead = `${project.name} technical case study. ${project.tagline}`;
   const full = `${lead} Architecture, stack, status and limitations.`;
-  const description = full.length <= 160 ? full : lead;
+  const description =
+    full.length <= DESCRIPTION_MAX
+      ? full
+      : lead.length <= DESCRIPTION_MAX
+        ? lead
+        : fitDescription(`${project.name} case study. ${project.tagline}`);
   const share = project.shareImage;
   return {
     title: { absolute: title },

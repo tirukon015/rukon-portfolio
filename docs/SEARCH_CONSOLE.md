@@ -1,8 +1,12 @@
 # Search Console readiness
 
 What Google should and should not index on rukon.dev, how the site says so,
-and the steps that need the owner's Google account. Written 2026-12-08 against
-the `seo/technical-phase-1` branch. Nothing here guarantees a ranking.
+and the steps that need the owner's Google account. Last verified 2026-12-09.
+Nothing here guarantees a ranking.
+
+**Status of indexing: not verified.** Nothing in this repository can see
+Search Console. A reachable or submitted sitemap is not evidence that a page
+is indexed. Record the real state in §8 after checking it there.
 
 ## 1. Hosts and canonical URLs
 
@@ -14,7 +18,7 @@ the `seo/technical-phase-1` branch. Nothing here guarantees a ranking.
 
 ## 2. What should be indexed
 
-| Pages | Count on 2026-12-08 | In sitemap |
+| Pages (229 sitemap URLs on 2026-12-09) | Count | In sitemap |
 |---|---|---|
 | `/`, `/work`, `/blog`, `/cv` | 4 | yes |
 | Project overviews `/work/<slug>` and case studies `/work/<slug>/case-study` | all public projects | yes |
@@ -82,9 +86,16 @@ confidential name reaches public output.
   separate tree with `Cache-Control: private, no-store` (ARCHITECTURE §3).
   After the deploy that introduces this, check the response headers of `/`,
   one project page and one article, and the Core Web Vitals report.
-- Sixteen article titles are 61 to 69 characters, so a search result may cut
-  the last word or two. They were left as written: shortening them would
-  remove the terms that describe the article.
+- Sixteen article titles are 61 to 69 characters, and the home title is 72,
+  so a search result may cut the last word or two. Each was reviewed on
+  2026-12-09 and left as written: in every case the part at risk is a
+  trailing qualifier, and the leading words already state the topic.
+  Shortening would remove terms that describe the article.
+- Meta descriptions: all 229 are unique and at most 160 characters. Thirteen
+  were over on 2026-12-09 (the home, `/work`, blog listings, one category,
+  five case studies); each was shortened by removing words, not by cutting a
+  sentence. Case-study descriptions that are still too long are cut at the
+  last complete clause by `fitDescription()` in `lib/seo.ts`.
 - Blog listing pages `/blog/page/<n>` share one `<h1>`.
 - A page that calls `notFound()` answers 404 with a client-rendered body.
 
@@ -98,3 +109,23 @@ confidential name reaches public output.
   the sitemap's `lastmod`. Do not bump it without a real change.
 - Two articles on one topic: give each a distinct angle and link them to each
   other in the first paragraph, as the three design-to-build articles do.
+
+## 8. Verification record
+
+Fill in from Search Console. Use only: Verified, Pending, Not verified.
+
+| Item | State | Date | Evidence |
+|---|---|---|---|
+| Property `rukon.dev` ownership verified | Not verified | | |
+| Sitemap `https://www.rukon.dev/sitemap.xml` submitted, status Success | Not verified | | |
+| Discovered URLs equals 229 | Not verified | | |
+| `/` indexed (URL Inspection) | Not verified | | |
+| One project page indexed | Not verified | | |
+| One article indexed | Not verified | | |
+| `/access` reported as excluded by noindex | Not verified | | |
+| GA4 Realtime shows a visit from a normal browser | Not verified | | |
+
+What was verified without a Google account on 2026-12-09: the sitemap
+answers 200 with 229 URLs, every one answers 200 with a self-referencing
+canonical, one `<h1>`, parsable structured data and no `noindex`; robots.txt
+allows them and names the sitemap.

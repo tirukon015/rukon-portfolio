@@ -7,45 +7,20 @@ import {
   verifyAdminPassword,
 } from "@/lib/access/service";
 import { MissingSecretError } from "@/lib/access/secrets";
+import { clientAddress, hitRateLimit, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
+import { crossOriginRefused, isSameOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
 const NO_STORE = { "Cache-Control": "no-store, private" };
 
 /**
- * Failed sign-ins per client, to slow down guessing.
- *
- * Held in memory, so it is per server instance and resets on a cold start: a
- * speed bump, not a lockout. The real protection is a long ADMIN_PASSWORD.
+ * Failed sign-ins are counted per client and across all clients, in the
+ * shared store (lib/rate-limit.ts), so the count survives a cold start and is
+ * the same on every instance. Only failures count: signing in correctly never
+ * locks anyone out. The real protection is still a long ADMIN_PASSWORD.
  */
-const MAX_FAILURES = 5;
-const WINDOW_MS = 15 * 60 * 1000;
-const failures = new Map<string, { count: number; resetAt: number }>();
-
-function clientKey(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-}
-
-function isBlocked(key: string, now: number): boolean {
-  const entry = failures.get(key);
-  if (!entry) return false;
-  if (entry.resetAt <= now) {
-    failures.delete(key);
-    return false;
-  }
-  return entry.count >= MAX_FAILURES;
-}
-
-function recordFailure(key: string, now: number) {
-  // Bounded, so a flood of distinct addresses cannot grow it without limit.
-  if (failures.size > 5000) failures.clear();
-  const entry = failures.get(key);
-  if (!entry || entry.resetAt <= now) {
-    failures.set(key, { count: 1, resetAt: now + WINDOW_MS });
-  } else {
-    entry.count += 1;
-  }
-}
+const GLOBAL_SUBJECT = "all-clients";
 
 function unavailable() {
   return NextResponse.json(
@@ -58,14 +33,16 @@ export async function POST(request: Request) {
   // Checked first: without both secrets nobody can sign in, and saying so is
   // more useful than "wrong password". The response names no variable.
   if (!isAdminLoginConfigured()) return unavailable();
+  if (!isSameOrigin(request, "lenient")) return crossOriginRefused();
 
-  const key = clientKey(request);
-  const now = Date.now();
-  if (isBlocked(key, now)) {
-    return NextResponse.json(
-      { error: "Too many attempts. Try again later." },
-      { status: 429, headers: NO_STORE }
-    );
+  const client = clientAddress(request);
+  const [perClient, global] = await Promise.all([
+    isRateLimited("adminLogin", client),
+    isRateLimited("adminLoginGlobal", GLOBAL_SUBJECT),
+  ]);
+  if (!perClient.allowed || !global.allowed) {
+    const blocked = !perClient.allowed ? perClient : global;
+    return tooManyRequests(blocked.retryAfterSeconds, "Too many attempts. Try again later.");
   }
 
   let password: unknown;
@@ -78,12 +55,11 @@ export async function POST(request: Request) {
 
   try {
     if (!verifyAdminPassword(password)) {
-      recordFailure(key, now);
+      await Promise.all([hitRateLimit("adminLogin", client), hitRateLimit("adminLoginGlobal", GLOBAL_SUBJECT)]);
       return NextResponse.json({ error: "Invalid admin password." }, { status: 401, headers: NO_STORE });
     }
 
-    const session = createAdminSession();
-    failures.delete(key);
+    const session = await createAdminSession();
 
     const response = NextResponse.json({ ok: true }, { headers: NO_STORE });
     response.cookies.set({

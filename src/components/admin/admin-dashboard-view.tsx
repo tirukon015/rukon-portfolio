@@ -2,21 +2,60 @@
 
 import { useState } from "react";
 import { Container } from "@/components/ui/container";
-import { CheckCircle2, XCircle, Ban, LogOut, ShieldCheck, History } from "lucide-react";
+import { CheckCircle2, XCircle, Ban, LogOut, ShieldCheck, History, Link2, FileUp } from "lucide-react";
 import type { AccessRequest, AccessAuditLog } from "@/lib/access/types";
+
+type CvDocumentInfo = { size: number; sha256: string; updatedAt: string };
 
 interface Props {
   initialRequests: AccessRequest[];
   initialLogs: AccessAuditLog[];
+  storage: "ok" | "not-configured" | "unreachable";
+  initialCvDocument: CvDocumentInfo | null;
+  /** False when approval emails cannot reach a visitor, so links are handed over by hand. */
+  visitorEmail: boolean;
 }
 
-export function AdminDashboardView({ initialRequests, initialLogs }: Props) {
+export function AdminDashboardView({ initialRequests, initialLogs, storage, initialCvDocument, visitorEmail }: Props) {
   const [requests, setRequests] = useState<AccessRequest[]>(initialRequests);
   const [logs] = useState<AccessAuditLog[]>(initialLogs);
   const [filter, setFilter] = useState<"all" | "pending" | "approved" | "rejected" | "revoked">("all");
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  // A link is returned by the server once, at the moment it is issued.
+  const [issuedLink, setIssuedLink] = useState<{ id: string; link: string; emailed: boolean } | null>(null);
+  const [cvDocument, setCvDocument] = useState<CvDocumentInfo | null>(initialCvDocument);
+  const [uploading, setUploading] = useState(false);
 
-  async function handleAction(id: string, action: "approve" | "reject" | "revoke", expiresInDays = 7) {
+  async function handleCvUpload(file: File | undefined) {
+    if (!file) return;
+    setNotice(null);
+    if (file.type !== "application/pdf") {
+      setNotice({ tone: "error", text: "Choose a PDF file." });
+      return;
+    }
+    setUploading(true);
+    try {
+      const res = await fetch("/api/admin/cv", {
+        method: "PUT",
+        headers: { "Content-Type": "application/pdf" },
+        body: file,
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setCvDocument(json.document);
+        setNotice({ tone: "ok", text: "CV stored. Visitors with a grant now receive this file." });
+      } else {
+        setNotice({ tone: "error", text: json.error || "The file could not be stored." });
+      }
+    } catch {
+      setNotice({ tone: "error", text: "Network error while uploading." });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleAction(id: string, action: "approve" | "reject" | "revoke" | "reissue", expiresInDays = 7) {
     setLoadingId(id);
     try {
       const res = await fetch(`/api/admin/requests/${id}/action`, {
@@ -25,16 +64,19 @@ export function AdminDashboardView({ initialRequests, initialLogs }: Props) {
         body: JSON.stringify({ action, expiresInDays }),
       });
 
+      setNotice(null);
       if (res.ok) {
         const json = await res.json();
         setRequests((prev) =>
           prev.map((r) => (r.id === id ? json.request : r))
         );
+        setIssuedLink(json.magicLink ? { id, link: json.magicLink, emailed: Boolean(json.emailed) } : null);
       } else {
-        alert("Action failed. Please refresh and check your admin session.");
+        const json = await res.json().catch(() => ({}));
+        setNotice({ tone: "error", text: json.error || "Action failed. Refresh and check your admin session." });
       }
     } catch {
-      alert("Network error.");
+      setNotice({ tone: "error", text: "Network error." });
     } finally {
       setLoadingId(null);
     }
@@ -73,6 +115,56 @@ export function AdminDashboardView({ initialRequests, initialLogs }: Props) {
             <LogOut size={13} />
             <span>Sign Out</span>
           </button>
+        </div>
+
+        {storage !== "ok" && (
+          <p role="alert" data-storage-warning className="mt-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-text">
+            {storage === "not-configured"
+              ? "No database is connected (DATABASE_URL is not set), so access requests cannot be stored and the CV cannot be uploaded. See docs/DATABASE.md."
+              : "The database is not reachable right now. Nothing below is current."}
+          </p>
+        )}
+
+        <div role="status" aria-live="polite">
+          {notice && (
+            <p
+              className={`mt-6 rounded-xl border p-4 text-sm text-text ${
+                notice.tone === "ok" ? "border-emerald-500/40 bg-emerald-500/10" : "border-red-500/40 bg-red-500/10"
+              }`}
+            >
+              {notice.text}
+            </p>
+          )}
+        </div>
+
+        {/* CV document */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-bg-elevated p-4">
+          <div>
+            <span className="font-mono text-xs uppercase tracking-wider text-text-faint">CV document</span>
+            <p className="mt-1 text-sm text-text-muted">
+              {cvDocument
+                ? `Stored ${new Date(cvDocument.updatedAt).toLocaleString()}, ${Math.round(cvDocument.size / 1024)} KB, checksum ${cvDocument.sha256.slice(0, 12)}`
+                : "Nothing stored. Visitors who request the CV are told it is unavailable."}
+            </p>
+          </div>
+          <label
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-4 py-2 font-mono text-xs text-text-muted transition-colors focus-within:border-accent hover:border-border-strong hover:text-text ${
+              storage !== "ok" || uploading ? "pointer-events-none opacity-50" : ""
+            }`}
+          >
+            <FileUp size={13} />
+            <span>{uploading ? "Uploading…" : cvDocument ? "Replace PDF" : "Upload PDF"}</span>
+            <input
+              type="file"
+              accept="application/pdf"
+              className="sr-only"
+              disabled={storage !== "ok" || uploading}
+              onChange={(e) => {
+                void handleCvUpload(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
         </div>
 
         {/* Stats Metrics */}
@@ -142,6 +234,25 @@ export function AdminDashboardView({ initialRequests, initialLogs }: Props) {
                     {req.reason}
                   </p>
 
+                  {issuedLink?.id === req.id && (
+                    <div className="mt-4 rounded-lg border border-border-strong bg-bg p-3">
+                      <p className="text-xs text-text-muted">
+                        {issuedLink.emailed
+                          ? "A single-use link was emailed to the requester. It is also shown here once:"
+                          : visitorEmail
+                            ? "The email could not be sent. Send this single-use link yourself; it is shown once:"
+                            : "Email to visitors is not configured. Send this single-use link yourself; it is shown once:"}
+                      </p>
+                      <input
+                        readOnly
+                        aria-label="Single-use access link"
+                        value={issuedLink.link}
+                        onFocus={(e) => e.currentTarget.select()}
+                        className="mt-2 w-full rounded border border-border bg-bg-elevated px-2 py-1.5 font-mono text-[11px] text-text"
+                      />
+                    </div>
+                  )}
+
                   <div className="mt-4 flex flex-wrap gap-4 font-mono text-[11px] text-text-faint">
                     <span>Submitted: {new Date(req.createdAt).toLocaleDateString()}</span>
                     {req.expiresAt && (
@@ -173,6 +284,17 @@ export function AdminDashboardView({ initialRequests, initialLogs }: Props) {
                         <span>Reject</span>
                       </button>
                     </>
+                  )}
+
+                  {req.status === "approved" && (
+                    <button
+                      onClick={() => handleAction(req.id, "reissue")}
+                      disabled={loadingId === req.id}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 font-mono text-xs text-text-muted transition-colors hover:border-accent hover:text-accent"
+                    >
+                      <Link2 size={13} />
+                      <span>New link</span>
+                    </button>
                   )}
 
                   {req.status === "approved" && (

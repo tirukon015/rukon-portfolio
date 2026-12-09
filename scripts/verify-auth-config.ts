@@ -6,7 +6,8 @@
  * Covers what happens when a secret is missing, too short, a retired public
  * default, or rotated; that tokens are validated strictly; that the routes
  * answer 503 rather than fall back; and that no secret value reaches a log or
- * a response. Nothing here writes to the access-request store.
+ * a response. It runs with no database on purpose: everything here must hold
+ * before storage is reachable. scripts/verify-database.ts covers the rest.
  */
 import { createHmac } from "node:crypto";
 import fs from "node:fs";
@@ -32,6 +33,7 @@ import {
   verifyDecisionToken,
   verifyMagicToken,
 } from "../src/lib/access/service";
+import { setDbForTests } from "../src/lib/db/client";
 import { sessionRouteFor } from "../src/lib/access/session-routing";
 import { createGrantToken, isGrantConfigured, verifyGrantToken } from "../src/lib/cv-access/grant";
 import { POST as adminLogin } from "../src/app/api/admin/login/route";
@@ -65,6 +67,7 @@ function configure(mode: "production" | "development", values: Partial<Record<Se
   env.NODE_ENV = mode;
   for (const name of NAMES) delete env[name];
   delete env.RESEND_API_KEY; // no test may send email
+  delete env.EMAIL_FROM;
   for (const [name, value] of Object.entries(values)) env[name] = value;
 }
 
@@ -101,10 +104,28 @@ const throwsMissing = (fn: () => unknown, variable: SecretName) => {
     return err instanceof MissingSecretError && err.variable === variable;
   }
 };
+const rejectsMissing = async (fn: () => Promise<unknown>, variable: SecretName) => {
+  try {
+    await fn();
+    return false;
+  } catch (err) {
+    return err instanceof MissingSecretError && err.variable === variable;
+  }
+};
 
-const STORE_FILE = path.join(process.cwd(), "private", "data", "access-requests.json");
-const storeSnapshot = () => (fs.existsSync(STORE_FILE) ? fs.readFileSync(STORE_FILE, "utf-8") : null);
-const storeBefore = storeSnapshot();
+// Well-formed identifiers, so a rejection below is about the signature or the
+// expiry and not about the shape of the id.
+const RID = "req_1_abcd1234";
+const RID2 = "req_2_abcd1234";
+const SID = "ab".repeat(16);
+const NONCE = "cd".repeat(16);
+const adminToken = (expiry: number | string, secret: string, sid = SID) =>
+  `${sid}.${expiry}.${hmac(`admin:${sid}:${expiry}`, secret)}`;
+const sessionToken = (expiry: number | string, secret: string, id = RID) =>
+  `${id}.${expiry}.${NONCE}.${hmac(`${id}:${expiry}:${NONCE}`, secret)}`;
+
+// No database for this whole suite, whatever the environment says.
+setDbForTests(null);
 
 const jsonRequest = (url: string, body: unknown, ip = "203.0.113.10") =>
   new Request(url, {
@@ -128,7 +149,7 @@ async function main() {
   assert(!isAccessConfigured(), "Visitor access reports not configured");
   assert(!isAdminLoginConfigured(), "Admin sign-in reports not configured");
   assert(!isGrantConfigured(), "CV grant reports not configured");
-  assert(throwsMissing(() => createAdminSession(), "ADMIN_SECRET"), "Admin session cannot be minted");
+  assert(await rejectsMissing(() => createAdminSession(), "ADMIN_SECRET"), "Admin session cannot be minted");
   assert(throwsMissing(() => verifyAdminPassword(RETIRED.ADMIN_PASSWORD), "ADMIN_PASSWORD"), "Old default password is not accepted; check refuses to run");
   assert(createGrantToken() === null, "CV grant cannot be minted");
 
@@ -149,10 +170,10 @@ async function main() {
 
   // The exploit this change closes: tokens forged with the public defaults.
   const future = nowSeconds() + 3600;
-  assert(!verifyAdminSession(`${future}.${hmac(`admin:${future}`, RETIRED.ADMIN_SECRET)}`), "Admin session forged with the old default key is rejected");
-  assert(!verifyDecisionToken("req_1_abcd", hmac("req_1_abcd:decision", RETIRED.ACCESS_SECRET)), "Decision link forged with the old default key is rejected");
-  assert(!verifyMagicToken(`req_1_abcd.aa.${hmac("req_1_abcd:aa", RETIRED.ACCESS_SECRET)}`).valid, "Magic link forged with the old default key is rejected");
-  assert(!(await verifyAccessSession(`req_1_abcd.${future}.${hmac(`req_1_abcd:${future}`, RETIRED.ACCESS_SECRET)}`)), "Visitor session forged with the old default key is rejected");
+  assert(!(await verifyAdminSession(adminToken(future, RETIRED.ADMIN_SECRET))), "Admin session forged with the old default key is rejected");
+  assert(!verifyDecisionToken(RID, hmac(`${RID}:decision`, RETIRED.ACCESS_SECRET)), "Decision link forged with the old default key is rejected");
+  assert(!(await verifyMagicToken(`${RID}.aa.${hmac(`${RID}:aa`, RETIRED.ACCESS_SECRET)}`)).valid, "Magic link forged with the old default key is rejected");
+  assert(!(await verifyAccessSession(sessionToken(future, RETIRED.ACCESS_SECRET))), "Visitor session forged with the old default key is rejected");
   assert(!verifyGrantToken(`${future}.${hmac(String(future), RETIRED.CV_ACCESS_SECRET)}`), "CV grant forged with the old default key is rejected");
 
   // ------------------------------------------------------------------
@@ -171,34 +192,47 @@ async function main() {
   // ------------------------------------------------------------------
   console.log("\n3. Production with valid secrets (existing behaviour preserved)...");
   configure("production", GOOD);
-  assert(isAccessConfigured() && isAdminLoginConfigured() && isGrantConfigured(), "All features report configured");
+  assert(isAdminLoginConfigured() && isGrantConfigured(), "Admin sign-in and the CV grant report configured");
+  assert(!isAccessConfigured(), "Visitor access needs a database as well as its secret, and reports not configured without one");
+  const stubDb = { query: async () => ({ rows: [], rowCount: 0 }), transaction: async <T,>(fn: (tx: never) => Promise<T>) => fn(stubDb as never) };
+  setDbForTests(stubDb);
+  assert(isAccessConfigured(), "Visitor access reports configured once a database is present");
+  setDbForTests(null);
 
-  const admin = createAdminSession();
-  assert(verifyAdminSession(admin), "Admin session round-trips");
-  const [adminExpiry, adminSig] = admin.split(".");
+  const admin = await createAdminSession();
+  assert(await verifyAdminSession(admin), "Admin session round-trips");
+  const [adminSid, adminExpiry, adminSig] = admin.split(".");
+  assert(/^[a-f0-9]{32}$/.test(adminSid), "Admin session carries a random 128-bit id");
+  assert((await createAdminSession()).split(".")[0] !== adminSid, "Two admin sessions never share an id");
   assert(Number(adminExpiry) - nowSeconds() <= 86400 && Number(adminExpiry) - nowSeconds() > 86000, "Admin session expires in 24 hours");
-  assert(!verifyAdminSession(`${Number(adminExpiry) + 1}.${adminSig}`), "Admin session with an edited expiry is rejected");
-  assert(!verifyAdminSession(`${adminExpiry}.${adminSig.slice(0, -2)}`), "Admin session with a truncated signature is rejected");
-  assert(!verifyAdminSession(undefined) && !verifyAdminSession("") && !verifyAdminSession("a.b.c"), "Missing or malformed admin session is rejected");
+  assert(!(await verifyAdminSession(`${adminSid}.${Number(adminExpiry) + 1}.${adminSig}`)), "Admin session with an edited expiry is rejected");
+  assert(!(await verifyAdminSession(`${adminSid}.${adminExpiry}.${adminSig.slice(0, -2)}`)), "Admin session with a truncated signature is rejected");
+  assert(!(await verifyAdminSession(undefined)) && !(await verifyAdminSession("")) && !(await verifyAdminSession("a.b.c")), "Missing or malformed admin session is rejected");
+  assert(!(await verifyAdminSession(`${"e".repeat(32)}.${adminExpiry}.${adminSig}`)), "Admin session with a swapped session id is rejected");
+  assert(!(await verifyAdminSession(`${future}.${hmac(`admin:${future}`, GOOD.ADMIN_SECRET)}`)), "Admin session in the pre-database two-part format is rejected");
   const past = nowSeconds() - 10;
-  assert(!verifyAdminSession(`${past}.${hmac(`admin:${past}`, GOOD.ADMIN_SECRET)}`), "Expired admin session is rejected even with a valid signature");
+  assert(!(await verifyAdminSession(adminToken(past, GOOD.ADMIN_SECRET))), "Expired admin session is rejected even with a valid signature");
   for (const odd of ["1e99", "Infinity", "", " 9999999999", "0x7fffffff"]) {
-    assert(!verifyAdminSession(`${odd}.${hmac(`admin:${odd}`, GOOD.ADMIN_SECRET)}`), `Non-numeric expiry ${JSON.stringify(odd)} is rejected even when signed`);
+    assert(!(await verifyAdminSession(adminToken(odd, GOOD.ADMIN_SECRET))), `Non-numeric expiry ${JSON.stringify(odd)} is rejected even when signed`);
   }
-  assert(!verifyAdminSession(`${future}.${hmac(`admin:${future}`, GOOD.ACCESS_SECRET)}`), "Admin session signed with the visitor key is rejected");
+  assert(!(await verifyAdminSession(adminToken(future, GOOD.ACCESS_SECRET))), "Admin session signed with the visitor key is rejected");
 
   assert(verifyAdminPassword(GOOD.ADMIN_PASSWORD), "Correct admin password is accepted");
   assert(!verifyAdminPassword(GOOD.ADMIN_PASSWORD + "x") && !verifyAdminPassword("wrong"), "Wrong admin password is rejected");
   assert(!verifyAdminPassword(GOOD.ADMIN_SECRET), "The signing secret is not accepted as the password");
   assert(!verifyAdminPassword(undefined) && !verifyAdminPassword(12345) && !verifyAdminPassword(["x"]) && !verifyAdminPassword(""), "Non-string or empty password is rejected");
 
-  assert(verifyDecisionToken("req_1_abcd", hmac("req_1_abcd:decision", GOOD.ACCESS_SECRET)), "Decision link signed with the configured key verifies");
-  assert(!verifyDecisionToken("req_2_abcd", hmac("req_1_abcd:decision", GOOD.ACCESS_SECRET)), "Decision link for another request is rejected");
-  assert(!verifyDecisionToken("req_1_abcd", "x") && !verifyDecisionToken("req_1_abcd", ""), "Short or empty decision token is rejected without throwing");
+  assert(verifyDecisionToken(RID, hmac(`${RID}:decision`, GOOD.ACCESS_SECRET)), "Decision link signed with the configured key verifies");
+  assert(!verifyDecisionToken(RID2, hmac(`${RID}:decision`, GOOD.ACCESS_SECRET)), "Decision link for another request is rejected");
+  assert(!verifyDecisionToken(RID, "x") && !verifyDecisionToken(RID, ""), "Short or empty decision token is rejected without throwing");
+  assert(!verifyDecisionToken("../etc", hmac("../etc:decision", GOOD.ACCESS_SECRET)), "A correctly signed decision token for a malformed id is rejected");
 
-  assert(!verifyMagicToken("").valid && !verifyMagicToken("a.b").valid && !verifyMagicToken("a.b.c").valid, "Malformed magic link is rejected");
+  assert(!(await verifyMagicToken("")).valid && !(await verifyMagicToken("a.b")).valid && !(await verifyMagicToken("a.b.c")).valid, "Malformed magic link is rejected");
+  assert(!(await verifyMagicToken(`${RID}.aa.${hmac(`${RID}:aa`, GOOD.ACCESS_SECRET)}`)).valid, "A correctly signed magic link is refused when there is no database to check it against");
+  assert(!(await verifyAccessSession(sessionToken(future, GOOD.ACCESS_SECRET))), "A correctly signed visitor session is refused when there is no database to check it against");
+  assert(!(await verifyAccessSession(`${RID}.${future}.${hmac(`${RID}:${future}`, GOOD.ACCESS_SECRET)}`)), "Visitor session in the pre-database three-part format is rejected");
   assert(!(await verifyAccessSession("")) && !(await verifyAccessSession("a.b.c")), "Malformed visitor session is rejected");
-  assert(!(await verifyAccessSession(`req_1_abcd.${past}.${hmac(`req_1_abcd:${past}`, GOOD.ACCESS_SECRET)}`)), "Expired visitor session is rejected even with a valid signature");
+  assert(!(await verifyAccessSession(sessionToken(past, GOOD.ACCESS_SECRET))), "Expired visitor session is rejected even with a valid signature");
 
   const grant = createGrantToken();
   assert(Boolean(grant) && verifyGrantToken(grant ?? undefined), "CV grant round-trips");
@@ -209,15 +243,15 @@ async function main() {
   // ------------------------------------------------------------------
   console.log("\n4. Secret rotation invalidates everything the old secret signed...");
   configure("production", GOOD);
-  const oldAdmin = createAdminSession();
+  const oldAdmin = await createAdminSession();
   const oldGrant = createGrantToken();
-  const oldDecision = hmac("req_1_abcd:decision", GOOD.ACCESS_SECRET);
+  const oldDecision = hmac(`${RID}:decision`, GOOD.ACCESS_SECRET);
   configure("production", ROTATED);
-  assert(!verifyAdminSession(oldAdmin), "Admin session from before ADMIN_SECRET rotation is rejected");
+  assert(!(await verifyAdminSession(oldAdmin)), "Admin session from before ADMIN_SECRET rotation is rejected");
   assert(!verifyGrantToken(oldGrant ?? undefined), "CV grant from before CV_ACCESS_SECRET rotation is rejected");
-  assert(!verifyDecisionToken("req_1_abcd", oldDecision), "Decision link from before ACCESS_SECRET rotation is rejected");
+  assert(!verifyDecisionToken(RID, oldDecision), "Decision link from before ACCESS_SECRET rotation is rejected");
   assert(!verifyAdminPassword(GOOD.ADMIN_PASSWORD) && verifyAdminPassword(ROTATED.ADMIN_PASSWORD), "Only the new admin password works after rotation");
-  assert(verifyAdminSession(createAdminSession()), "New sessions work with the rotated secret");
+  assert(await verifyAdminSession(await createAdminSession()), "New sessions work with the rotated secret");
 
   // ------------------------------------------------------------------
   console.log("\n5. Development with nothing configured...");
@@ -258,7 +292,7 @@ async function main() {
   assert(/HttpOnly/i.test(cookie) && /Secure/i.test(cookie) && /SameSite=lax/i.test(cookie), "Admin cookie is HttpOnly, Secure, SameSite=Lax");
   assert(/Max-Age=86400/i.test(cookie), "Admin cookie lasts 24 hours");
   const cookieValue = decodeURIComponent(cookie.split(";")[0].slice(ADMIN_COOKIE_NAME.length + 1));
-  assert(verifyAdminSession(cookieValue), "The cookie the route sets is a valid admin session");
+  assert(await verifyAdminSession(cookieValue), "The cookie the route sets is a valid admin session");
   res = await adminLogin(new Request("http://localhost/api/admin/login", { method: "POST", body: "{not json" }));
   assert(res.status === 400, "Malformed body answers 400");
 
@@ -269,6 +303,7 @@ async function main() {
   assert(last === 429, "Sixth failed attempt from one address answers 429", `got ${last}`);
   res = await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: GOOD.ADMIN_PASSWORD }, "203.0.113.30"));
   assert(res.status === 429, "A blocked address stays blocked even with the right password");
+  assert(Number(res.headers.get("retry-after")) > 0, "The 429 says when to try again");
   res = await adminLogin(jsonRequest("http://localhost/api/admin/login", { password: GOOD.ADMIN_PASSWORD }, "203.0.113.31"));
   assert(res.status === 200, "Another address is not affected by the block");
 
@@ -280,7 +315,7 @@ async function main() {
 
   // ------------------------------------------------------------------
   console.log("\n7. Nothing leaked, nothing written...");
-  assert(storeSnapshot() === storeBefore, "The access-request store was not created or changed");
+  assert(!fs.existsSync(path.join(process.cwd(), "private", "data", "access-requests.json")) || !/writeFileSync|readFileSync/.test(fs.readFileSync(path.join(process.cwd(), "src", "lib", "access", "store.ts"), "utf-8")), "The access store no longer reads or writes a JSON file");
   const log = captured.join("\n");
   const secretValues = [...Object.values(GOOD), ...Object.values(ROTATED), ...Object.values(RETIRED)];
   assert(!secretValues.some((v) => log.includes(v)), "No secret value appears in anything logged");

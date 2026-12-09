@@ -42,7 +42,8 @@ src/
   content/                ALL site content as typed TS modules (no CMS)
   lib/                    seo, cv-access/, github/, hooks, utils
 public/images/            project screenshots, diagrams, marks, social images
-private/cv/               CV PDF bundled into /api/cv/document
+db/migrations/            forward-only SQL migrations (see DATABASE.md)
+private/                  git-ignored; local-only files (a CV copy for development)
 docs/                     this documentation
 ```
 
@@ -126,27 +127,39 @@ src/content/*.ts  ──►  page / section components  ──►  HTML at build
 - **Public slugs only.** Projects with a confidential affiliation are served at
   their public slugs. `next.config.ts` redirects older aliases and original
   slugs *to* the public slug, never the reverse.
-- There is **no database** and no CMS. Content changes are code changes.
+- Content has no database and no CMS: content changes are code changes.
+  PostgreSQL holds only operational data (access requests, audit log,
+  sessions, rate limits, the CV PDF); see [DATABASE](DATABASE.md).
 
 ## 5. API routes
 
 | Route | Method | Behaviour |
 | --- | --- | --- |
-| `/api/contact` | POST | Validates name/email/message (lengths, email shape, no header newlines) → sends via Resend REST (`fetch`, no SDK). 400 validation, 503 when unconfigured, 502 on provider failure |
-| `/api/cv/request-access` | POST | Validates name/email → records via `getCVAccessService()` (mock, in-memory) → sets the signed grant cookie |
+| `/api/contact` | POST | Same-origin only. Validates name/email/subject/message, drops trap-field submissions, rate limit and duplicate suppression → `sendEmail` (Resend REST). 400 validation, 429 limit, 503 when unconfigured, 502 on provider failure |
+| `/api/cv/request-access` | POST | Validates name/email → records in `cv_access_requests` when a database is configured → sets the signed grant cookie |
+| `/api/access/request` | POST | Stores a pending request; one generic answer whatever the outcome; 503 without secret or database |
+| `/api/access/decision` | GET, POST | GET shows a confirmation page; POST approves or rejects a pending request from a signed owner link |
+| `/access/verify` | GET, POST | GET shows a confirmation page; POST consumes the single-use magic link and sets the session cookie |
+| `/api/access/logout`, `/api/admin/logout` | POST | End the session server-side and clear the cookie |
+| `/api/admin/login` | POST | Password check with shared rate limits; creates an admin session row |
+| `/api/admin/requests/[id]/action` | POST | approve, reissue, reject, revoke; admin session and exact origin required |
+| `/api/admin/cv` | GET, PUT | Stored CV status; upload a PDF (at most 4 MB) to `private_documents` |
 | `/api/cv/contact` | GET | 401 without a valid grant; returns `CV_CONTACT_*` values; `no-store` |
-| `/api/cv/document` | GET | 401 without a valid grant; streams the PDF from `CV_DOCUMENT_URL` or `private/cv/` |
+| `/api/cv/document` | GET | 401 without a valid grant; serves the PDF from `private_documents`, else `CV_DOCUMENT_URL`; a local `private/cv/` file is read only outside production |
 
 `lib/cv-access/` is the only server library with its own structure: `grant.ts`
 (HMAC token and cookie), `protected-contact.ts`, `document.ts`, `types.ts`,
-`mock-service.ts`, and `index.ts` (chooses the implementation; the Supabase
-integration point is documented there).
+`postgres-service.ts`, and `index.ts` (chooses the implementation).
 
 `lib/access/` holds portfolio access and admin sign-in: `secrets.ts` (the
 only reader of `ACCESS_SECRET`, `ADMIN_SECRET`, `ADMIN_PASSWORD` and
 `CV_ACCESS_SECRET`; no fallbacks, values read per call so a build needs none),
 `service.ts` (requests, approvals, token signing and verification), `store.ts`
-(JSON file under `private/data/`). Functions that create a token throw
+(the PostgreSQL repository; the only file with access-request SQL),
+`interstitial.ts` (the confirmation page for emailed links).
+`lib/db/client.ts` owns the connection pool, `lib/rate-limit.ts` the shared
+limits, `lib/request-origin.ts` the cross-site check, `lib/email.ts` delivery.
+See [SECURITY](SECURITY.md). Functions that create a token throw
 `MissingSecretError` without their secret and the routes answer 503; functions
 that verify a token answer false. See PROJECT_SPEC §6a.
 
@@ -196,9 +209,11 @@ See [DESIGN_SYSTEM](DESIGN_SYSTEM.md).
 | `ACCESS_SECRET` | production | HMAC key for portfolio-access decision links, magic links and visitor sessions (≥32 chars) |
 | `ADMIN_SECRET` | production | HMAC key for the admin session cookie (≥32 chars) |
 | `ADMIN_PASSWORD` | for admin sign-in, every environment | Password for `/admin/access-requests` (≥12 chars) |
-| `CV_CONTACT_EMAIL`, `CV_CONTACT_PHONE`, `CV_CONTACT_ADDRESS` | for the gate | Gated contact details |
-| `CV_DOCUMENT_URL`, `CV_DOCUMENT_TOKEN` | optional | Remote CV PDF source |
-| `RESEND_API_KEY` | for contact form | Email delivery |
+| `DATABASE_URL` (or `POSTGRES_URL`) | production | PostgreSQL connection string; without it storage features answer 503 |
+| `CV_CONTACT_EMAIL`, `CV_CONTACT_PHONE`, `CV_CONTACT_ADDRESS` | for the gate | Gated contact details; no phone is released unless set |
+| `CV_DOCUMENT_URL`, `CV_DOCUMENT_TOKEN` | optional | Remote CV PDF source, used when none is stored in the database |
+| `RESEND_API_KEY` | for contact form and notifications | Email delivery |
+| `EMAIL_FROM` | to email visitors | Sender on a domain verified in Resend |
 | `GITHUB_TOKEN` | for heatmap and stats | GitHub GraphQL contributions; `repo` scope lets the language mix include private repositories |
 | `NEXT_PUBLIC_GA_ID` | optional, Production only | GA4 measurement ID; analytics loads only when set. Public value, inlined at build time |
 
@@ -208,12 +223,12 @@ Vercel. Changing a Vercel variable needs a redeploy.
 ## 9. Deployment assumptions
 
 - Vercel builds `main` on push (production). Other branches build previews.
-- `outputFileTracingIncludes` bundles `private/cv/**` into the CV document
-  function.
-- Security headers (nosniff, Referrer-Policy, X-Frame-Options SAMEORIGIN,
-  Permissions-Policy, HSTS) come from `next.config.ts`. **No CSP**, deliberately:
-  Next's inline hydration scripts and the theme script would need per-request
-  nonces (see the comment in `next.config.ts`).
+- A Production build runs `scripts/db-migrate.mjs --if-configured` before
+  `next build` (`vercel-build` script). See [DEPLOYMENT](DEPLOYMENT.md).
+- Security headers (CSP, nosniff, Referrer-Policy, X-Frame-Options SAMEORIGIN,
+  COOP, Permissions-Policy, HSTS) come from `next.config.ts`. The CSP has no
+  nonces because public pages are prerendered, so it allows inline scripts
+  and restricts sources instead (SECURITY §5).
 - Images: default `next/image` optimiser (Next 16 default quality 75), no remote patterns.
 
 ## 10. Architectural decisions (keep unless deliberately revisited)
@@ -224,4 +239,7 @@ Vercel. Changing a Vercel variable needs a redeploy.
 4. **Theme swap in CSS, not JS**, so there is no flash and components stay server components.
 5. **Integrations chosen by environment variables** and failing soft (the
    heatmap hides, contact answers 503) rather than breaking the page.
-6. **No CSP until nonces are threaded properly.**
+6. **CSP without nonces**: static pages cannot carry one, so sources are
+   restricted and inline is allowed. Revisit only if pages stop being static.
+7. **PostgreSQL for operational data only**, reached through one client
+   module and one repository per feature; the site still serves without it.

@@ -31,6 +31,27 @@ export const WEBSITE_ID = `${BASE_URL}/#website`;
  * fits, the page's own words alone when it does not.
  */
 export const TITLE_MAX = 60;
+
+/** Longest meta description a search result shows in full. */
+export const DESCRIPTION_MAX = 160;
+
+/**
+ * Fits a description to DESCRIPTION_MAX without cutting a clause in half.
+ *
+ * Text that fits is returned unchanged. Otherwise it is cut at the last
+ * comma, semicolon, colon or full stop that fits, and closed with a full
+ * stop, so what remains reads as a complete statement and is always a prefix
+ * of the original. Only when no such break exists is it cut at a word.
+ */
+export function fitDescription(text: string, max = DESCRIPTION_MAX): string {
+  const clean = text.trim();
+  if (clean.length <= max) return clean;
+  const head = clean.slice(0, max);
+  const at = Math.max(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(": "), head.lastIndexOf(". "));
+  if (at >= max * 0.6) return `${head.slice(0, at).replace(/[,;:.]+$/, "")}.`;
+  const word = head.slice(0, max - 1);
+  return `${word.slice(0, word.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
+}
 export const TITLE_BRAND_SUFFIX = ` | ${site.shortName}`;
 
 export function brandedTitle(title: string): string {

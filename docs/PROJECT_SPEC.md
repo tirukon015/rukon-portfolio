@@ -113,15 +113,15 @@ list, code, callout, flow, image, table.
 `/cv` is a request-access gate: name + email → `/api/cv/request-access` issues an
 HMAC-signed grant (`CV_ACCESS_SECRET`). With the grant, the page can fetch the
 contact details (`/api/cv/contact`, from `CV_CONTACT_*` env vars, never in client
-bundles) and the PDF (`/api/cv/document`, from `CV_DOCUMENT_URL` or the bundled
-`private/cv/` file). Requests are recorded by a **mock, in-memory** service
-(`src/lib/cv-access/mock-service.ts`), which is not durable; a Supabase
-implementation is the documented next step.
+bundles) and the PDF (`/api/cv/document`, from the `private_documents` table,
+else `CV_DOCUMENT_URL`). The owner uploads the PDF in the admin dashboard.
+Requests are recorded in PostgreSQL (`cv_access_requests`). No phone number
+is released unless `CV_CONTACT_PHONE` is set.
 
-> **Known exposure:** `private/cv/Touhidul-Islam-Rukon-CV.pdf` is tracked in git
-> (`.gitignore` exceptions added in `dbbde9a`) and the repository is **public**, so
-> the PDF can be downloaded from GitHub without the gate. Decide whether to keep
-> that trade-off or move the PDF to `CV_DOCUMENT_URL` storage.
+> **Historical exposure:** the PDF was tracked in this **public** repository
+> until 2026-12-09. It is no longer in the tree, but old commits still hold
+> it until history is rewritten, which needs the owner's approval
+> (SECURITY §6).
 
 ## 6a. Portfolio access, admin sign-in and their secrets
 
@@ -170,9 +170,10 @@ Rules, all enforced in `src/lib/access/secrets.ts` and tested by `npm test`:
 
 | Integration | Used for | Env | If missing |
 | --- | --- | --- | --- |
-| Resend | Contact form email | `RESEND_API_KEY` | `/api/contact` answers 503 |
+| Resend | Contact form, owner notifications, visitor links | `RESEND_API_KEY`, `EMAIL_FROM` | `/api/contact` answers 503; links are shown in the dashboard only |
 | GitHub GraphQL | Contribution heatmap and stats | `GITHUB_TOKEN` (`repo` scope for private-repo languages) | section shows an "unavailable" state; stats block is omitted |
-| CV storage | Gated PDF | `CV_DOCUMENT_URL`, `CV_DOCUMENT_TOKEN` | falls back to `private/cv/` |
+| PostgreSQL | Access requests, audit log, sessions, rate limits, CV PDF | `DATABASE_URL` | storage features answer 503; public pages unaffected |
+| CV storage (optional remote) | Gated PDF when none is in the database | `CV_DOCUMENT_URL`, `CV_DOCUMENT_TOKEN` | `/api/cv/document` answers 503 in production |
 | Google Analytics 4 | Visitor analytics (property "Portfolio", stream "Rukon Portfolio") | `NEXT_PUBLIC_GA_ID`, Production only | the tag is not rendered; nothing is sent |
 | Vercel | Hosting | n/a | n/a |
 
