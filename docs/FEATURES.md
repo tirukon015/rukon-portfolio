@@ -67,12 +67,14 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Context-aware confidentiality projection (projects, posts, experience, FAQs, SEO) | Live | `src/lib/confidentiality/projector.ts`, `registry.ts` |
 | Authentic project routes preserved (`/work/rpoms`, `/work/rpoms-print-engine`, `/work/rpoms-ai`, `/work/itms`) with 308 redirects from temporary aliases | Live | `next.config.ts`, `src/lib/confidentiality/registry.ts` |
 | Approval-based access requests (`/access`) | Live | `src/app/(site)/access/page.tsx`, `src/app/api/access/request/route.ts` |
-| 1-click email approvals & HMAC magic links | Live | `src/app/api/access/decision/route.ts`, `src/app/(site)/access/verify/route.ts` |
-| Admin dashboard (`/admin/access-requests`) with instant session revocation and audit logging | Live | `src/app/(site)/admin/access-requests/page.tsx`, `src/components/admin/*` |
+| Email decision links and single-use HMAC magic links, both acting only on a confirmed POST | Built; needs `DATABASE_URL` in production | `src/app/api/access/decision/route.ts`, `src/app/(site)/access/verify/route.ts` |
+| Admin dashboard (`/admin/access-requests`): approve, reject, new link, revoke, audit log, CV upload; server-side sessions | Built; sign-in live, storage needs `DATABASE_URL` | `src/app/(site)/admin/access-requests/page.tsx`, `src/components/admin/*` |
 | Protected media streaming with `Cache-Control: private, no-store` | Live | `src/app/api/media/[...path]/route.ts`, `private/media/` |
 | Authorized session indicator in site header | Live | `src/components/access/access-status-indicator.tsx` |
 | Required secrets with no fallbacks: `ACCESS_SECRET`, `ADMIN_SECRET`, `ADMIN_PASSWORD`, `CV_ACCESS_SECRET`; routes answer 503 when one is missing, too short or a retired default | Live | `src/lib/access/secrets.ts` |
-| Admin sign-in: constant-time password check, 5 failed attempts per address per 15 minutes (per server instance) | Live | `src/app/api/admin/login/route.ts` |
+| Admin sign-in: constant-time password check, 5 failed attempts per address and 60 in total per 15 minutes | Live (shared across instances once `DATABASE_URL` is set) | `src/app/api/admin/login/route.ts`, `src/lib/rate-limit.ts` |
+| PostgreSQL storage for requests, audit log, sessions, rate limits and the CV, with checksummed migrations | Built; needs `DATABASE_URL` in production | `db/migrations/`, `src/lib/db/client.ts`, `src/lib/access/store.ts` |
+| Cross-site request refusal on every state-changing route | Live | `src/lib/request-origin.ts` |
 
 ## CV access
 
@@ -80,8 +82,8 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | --- | --- | --- |
 | Request-access gate issuing a signed, expiring grant cookie | Live | `api/cv/request-access`, `lib/cv-access/grant.ts` |
 | Gated contact details (server-only) | Live | `api/cv/contact` |
-| Gated PDF download | Live | `api/cv/document` |
-| Access-request log | Partial: in-memory mock, not durable; Supabase planned | `lib/cv-access/mock-service.ts` |
+| Gated PDF download from private database storage | Built; needs `DATABASE_URL` and an uploaded CV in production (503 until then) | `api/cv/document`, `lib/cv-access/document.ts` |
+| Access-request log | Built; needs `DATABASE_URL` | `lib/cv-access/postgres-service.ts` |
 
 ## SEO and platform
 
@@ -92,7 +94,8 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Sitemap (lastmod only where a real date exists), robots, site OG image, icon | Live | `app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.svg`, `apple-icon.png`, `favicon.ico` |
 | Functional check of redirects, error statuses, headers and API refusals (`npm run check:functions`), in CI | Built | `scripts/check-functions.mjs` |
 | Titles with the short brand where the whole fits in 60 characters; meta descriptions cut only at sentence or word boundaries | Built | `lib/seo.ts` (`brandedTitle`), `content/posts/index.ts` (`articleTitleFor`, `metaDescriptionFor`) |
-| Security headers (no CSP, by decision) | Live | `next.config.ts` |
+| Security headers including a Content-Security-Policy (sources restricted; inline allowed, see SECURITY §5) | Live | `next.config.ts` |
+| Contact form: client and server validation, trap field, rate limit, duplicate suppression | Built; delivery needs `RESEND_API_KEY` | `components/sections/contact.tsx`, `api/contact` |
 | Google Analytics 4 via the official Google tag; automatic page views; not loaded for authorized or admin sessions or under `/admin` | Built; live once `NEXT_PUBLIC_GA_ID` is set in Vercel Production | `components/analytics/google-analytics.tsx`, `components/layout/site-chrome.tsx` |
 | Public pages prerendered and cached (static / hourly ISR); a visitor with a session cookie is served the same URLs from a per-request tree that verifies the session | Built | `app/(site)`, `app/private`, `src/proxy.ts`, `lib/access/session-routing.ts` |
 | `X-Robots-Tag` noindex on `/access`, `/access/*`, `/admin/*`, `/api/*`, `/private/*` | Built | `next.config.ts` |
@@ -100,14 +103,13 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 
 ## Known gaps
 
-- No UI test suite; checks are `tsc`, lint, `npm test` (confidentiality and
-  authentication-configuration scripts), build and a browser pass.
-- The access-request store is a JSON file under `private/data/`; it is not
-  durable on serverless hosting.
-- Decision and magic links are plain GET links and can be used more than once
-  until the approval expires; the admin sign-in limit is in memory only.
-- CV access log is not durable (mock service).
-- The CV PDF is tracked in the public repository (see PROJECT_SPEC §6).
-- No Content-Security-Policy yet.
+- No component test suite; checks are `tsc`, lint, `npm test` (confidentiality,
+  authentication and database scripts), build, and the scripted site,
+  function and browser checks.
+- Storage features need `DATABASE_URL`; without it they answer 503 (DATABASE §6).
+- The CV PDF is no longer tracked, but old commits of the public repository
+  still contain it until history is rewritten (SECURITY §6).
+- The Content-Security-Policy allows inline scripts (SECURITY §5).
+- One admin password, no second factor.
 - No cookie-consent banner or Consent Mode; GA4 sets `_ga` cookies for every
   tracked visitor.

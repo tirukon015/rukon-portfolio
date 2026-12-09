@@ -45,7 +45,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | `access-status-indicator.tsx` (client) | Header | `src/components/access/` | authorized banner indicator |
 | `access-request-form.tsx` (client) | `/access` | `src/components/access/` | visitor access request form |
 | `admin-login-form.tsx` (client) | `/admin/access-requests` | `src/components/admin/` | password gate for admin dashboard |
-| `admin-dashboard-view.tsx` (client) | `/admin/access-requests` | `src/components/admin/` | review requests, revoke sessions, audit log |
+| `admin-dashboard-view.tsx` (client) | `/admin/access-requests` | `src/components/admin/` | approve, reject, new link, revoke; audit log; CV upload; storage warning |
 
 ## Work components (`components/work/`)
 

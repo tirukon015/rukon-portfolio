@@ -1,11 +1,32 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { site } from "@/content/site";
+import { getDb, requireDb, type Db } from "@/lib/db/client";
+import { canEmailVisitors, escapeHtml, sendEmail } from "@/lib/email";
+import { hitRateLimit } from "@/lib/rate-limit";
 import { getSecret, requireSecret } from "./secrets";
-import { readAccessData, saveRequest, logAction } from "./store";
-import type { AccessRequest } from "./types";
+import {
+  clearSession,
+  consumeMagicToken,
+  deleteAdminSession,
+  findActiveApprovalByEmail,
+  findRequest,
+  insertAdminSession,
+  insertRequest,
+  isAdminSessionLive,
+  isSessionLive,
+  listAuditLogs,
+  listRequests,
+  logAction,
+  markApproved,
+  markRejected,
+  markRevoked,
+  replaceMagicToken,
+} from "./store";
+import type { AccessAuditLog, AccessRequest } from "./types";
 
 /**
- * Secrets come from ./secrets and have no fallback.
+ * Secrets come from ./secrets and have no fallback. Records live in
+ * PostgreSQL (./store) and have no fallback either.
  *
  * - ACCESS_SECRET signs visitor tokens: the owner's decision link, the magic
  *   link and the session cookie.
@@ -13,9 +34,15 @@ import type { AccessRequest } from "./types";
  * - ADMIN_PASSWORD is what the owner types to get that cookie.
  *
  * Anything that creates a token requires its secret and throws
- * MissingSecretError without it. Anything that verifies a token answers false
- * without it, so a deployment with a missing secret is closed, not open.
- * Rotating a secret invalidates every token it signed; there is no grace key.
+ * MissingSecretError without it. Anything that stores a record requires the
+ * database and throws StorageUnavailableError without it. Anything that
+ * verifies a token answers false when either is missing, so a deployment with
+ * something missing is closed, not open.
+ *
+ * A signature proves this server issued a token. It does not prove the token
+ * is still good: a magic link works once, and a session ends when its holder
+ * signs out or the owner revokes the grant. Both of those are facts in the
+ * database, checked on every use.
  */
 
 export { ADMIN_COOKIE_NAME, SESSION_COOKIE_NAME } from "./cookie-names";
@@ -23,9 +50,14 @@ export const DEFAULT_SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 24; // 24 hours
 
 const MAX_ACCESS_DAYS = 90;
+const REQUEST_ID = /^req_\d{1,16}_[a-f0-9]{8}$/;
 
 function sign(payload: string, secret: string): string {
   return createHmac("sha256", secret).update(payload).digest("base64url");
+}
+
+function sha256(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
 }
 
 /** Constant-time. False when there is no secret to verify against. */
@@ -46,17 +78,13 @@ function parseFutureExpiry(value: string): number | null {
   return expiry > Math.floor(Date.now() / 1000) ? expiry : null;
 }
 
-/** Visitor-supplied text goes into HTML email, so it is escaped first. */
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]!
-  );
+export function isValidRequestId(id: unknown): id is string {
+  return typeof id === "string" && REQUEST_ID.test(id);
 }
 
 /** True when visitor access (requests, magic links, sessions) can work. */
 export function isAccessConfigured(): boolean {
-  return getSecret("ACCESS_SECRET") !== null;
+  return getSecret("ACCESS_SECRET") !== null && getDb() !== null;
 }
 
 /** True when the owner can sign in to the admin dashboard. */
@@ -64,183 +92,219 @@ export function isAdminLoginConfigured(): boolean {
   return getSecret("ADMIN_PASSWORD") !== null && getSecret("ADMIN_SECRET") !== null;
 }
 
+function newMagicToken(id: string, accessSecret: string): string {
+  const raw = randomBytes(24).toString("hex");
+  return `${id}.${raw}.${sign(`${id}:${raw}`, accessSecret)}`;
+}
+
+function magicLinkFor(token: string): string {
+  return `https://${site.canonicalHost}/access/verify?token=${token}`;
+}
+
+async function emailMagicLink(request: AccessRequest, magicLink: string, days?: number): Promise<boolean> {
+  // The test sender reaches only the account owner, so without a verified
+  // sender there is no point trying: the owner hands the link over instead.
+  if (!canEmailVisitors()) return false;
+  const result = await sendEmail({
+    to: request.email,
+    subject: "Your access to Touhidul Islam Rukon's confidential portfolio",
+    html: `
+      <p>Hi ${escapeHtml(request.name)},</p>
+      <p>Your request to view the full confidential portfolio and original case studies on rukon.dev has been approved.</p>
+      <p><a href="${magicLink}" style="background:#1c85b8;color:#fff;padding:10px 20px;text-decoration:none;border-radius:6px;display:inline-block;">View the portfolio</a></p>
+      <p>The link works once${days ? `, and your access lasts ${days} days` : ""}. If you need a new link, submit the request form again with this email address.</p>
+      <p>Best regards,<br/>Touhidul Islam Rukon</p>
+    `,
+  });
+  return result.ok;
+}
+
+export type SubmitResult =
+  /** A new request was recorded. */
+  | { outcome: "created"; request: AccessRequest }
+  /** That address already has an open request; nothing new was stored. */
+  | { outcome: "duplicate" }
+  /** That address already has access; a fresh link was issued instead. */
+  | { outcome: "link-reissued" };
+
 export async function submitAccessRequest(data: {
   name: string;
   email: string;
   company?: string;
   role?: string;
   reason: string;
-}): Promise<AccessRequest> {
+}): Promise<SubmitResult> {
   // Required before anything is recorded: a request that can never be
   // approved should not be accepted.
   const accessSecret = requireSecret("ACCESS_SECRET");
+  const db = requireDb();
 
-  const id = `req_${Date.now()}_${randomBytes(4).toString("hex")}`;
-  const now = new Date().toISOString();
+  const email = data.email.trim().toLowerCase();
 
-  const request: AccessRequest = {
-    id,
-    name: data.name.trim(),
-    email: data.email.trim().toLowerCase(),
-    company: data.company?.trim(),
-    role: data.role?.trim(),
-    reason: data.reason.trim(),
-    status: "pending",
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  saveRequest(request);
-  logAction("request_submitted", id, `Request submitted by ${request.name} (${request.email})`);
-
-  // Send Resend notification if key is configured
-  const apiKey = process.env.RESEND_API_KEY;
-  if (apiKey) {
-    try {
-      const decisionToken = sign(`${id}:decision`, accessSecret);
-      const approveUrl = `https://${site.canonicalHost}/api/access/decision?id=${id}&action=approve&token=${decisionToken}`;
-      const rejectUrl = `https://${site.canonicalHost}/api/access/decision?id=${id}&action=reject&token=${decisionToken}`;
-
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: "Portfolio Access <onboarding@resend.dev>",
-          to: [site.email],
-          subject: `[Portfolio] Confidential Portfolio Access Request: ${request.name.replace(/[\r\n]+/g, " ")}`,
-          html: `
-            <h2>New Portfolio Access Request</h2>
-            <p><strong>Name:</strong> ${escapeHtml(request.name)}</p>
-            <p><strong>Email:</strong> ${escapeHtml(request.email)}</p>
-            <p><strong>Company:</strong> ${escapeHtml(request.company || "N/A")}</p>
-            <p><strong>Role:</strong> ${escapeHtml(request.role || "N/A")}</p>
-            <p><strong>Reason:</strong> ${escapeHtml(request.reason)}</p>
-            <hr />
-            <p><strong>Quick Decision (1-Click):</strong></p>
-            <p>
-              <a href="${approveUrl}" style="background:#1c85b8;color:#fff;padding:8px 16px;text-decoration:none;border-radius:4px;margin-right:10px;">Approve Access</a>
-              <a href="${rejectUrl}" style="background:#e04f4f;color:#fff;padding:8px 16px;text-decoration:none;border-radius:4px;">Reject</a>
-            </p>
-            <p><small>Or manage at <a href="https://${site.canonicalHost}/admin/access-requests">Admin Dashboard</a></small></p>
-          `,
-        }),
+  // Someone who already has access and lost their link gets a new one, by
+  // email only. The caller answers every outcome the same way, so the form
+  // does not reveal who has access.
+  const active = await findActiveApprovalByEmail(db, email);
+  if (active) {
+    const limit = await hitRateLimit("magicLinkEmail", email);
+    if (limit.allowed && canEmailVisitors()) {
+      const token = newMagicToken(active.id, accessSecret);
+      const updated = await db.transaction(async (tx) => {
+        const row = await replaceMagicToken(tx, active.id, sha256(token));
+        if (row) await logAction(tx, "link_reissued", active.id, "New link requested through the access form");
+        return row;
       });
-    } catch (err) {
-      console.error("Failed to dispatch Resend notification email:", err);
+      if (updated) await emailMagicLink(updated, magicLinkFor(token));
     }
+    return { outcome: "link-reissued" };
   }
 
-  return request;
+  const id = `req_${Date.now()}_${randomBytes(4).toString("hex")}`;
+  const request = await db.transaction(async (tx) => {
+    const row = await insertRequest(tx, {
+      id,
+      name: data.name.trim(),
+      email,
+      company: data.company?.trim().slice(0, 200),
+      role: data.role?.trim().slice(0, 200),
+      reason: data.reason.trim(),
+    });
+    if (row) await logAction(tx, "request_submitted", id, `Request submitted by ${row.name} (${row.email})`);
+    return row;
+  });
+  if (!request) return { outcome: "duplicate" };
+
+  const decisionToken = sign(`${id}:decision`, accessSecret);
+  const decisionUrl = (action: "approve" | "reject") =>
+    `https://${site.canonicalHost}/api/access/decision?id=${id}&action=${action}&token=${decisionToken}`;
+
+  await sendEmail({
+    to: site.email,
+    fromName: "Portfolio Access",
+    replyTo: request.email,
+    subject: `[Portfolio] Access request: ${request.name}`,
+    html: `
+      <h2>New portfolio access request</h2>
+      <p><strong>Name:</strong> ${escapeHtml(request.name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(request.email)}</p>
+      <p><strong>Company:</strong> ${escapeHtml(request.company || "N/A")}</p>
+      <p><strong>Role:</strong> ${escapeHtml(request.role || "N/A")}</p>
+      <p><strong>Reason:</strong> ${escapeHtml(request.reason)}</p>
+      <hr />
+      <p>Each button opens a page that asks you to confirm.</p>
+      <p>
+        <a href="${decisionUrl("approve")}" style="background:#1c85b8;color:#fff;padding:8px 16px;text-decoration:none;border-radius:4px;margin-right:10px;">Approve</a>
+        <a href="${decisionUrl("reject")}" style="background:#e04f4f;color:#fff;padding:8px 16px;text-decoration:none;border-radius:4px;">Reject</a>
+      </p>
+      <p><small>Or manage it in the <a href="https://${site.canonicalHost}/admin/access-requests">admin dashboard</a>.</small></p>
+    `,
+  });
+
+  return { outcome: "created", request };
 }
 
-export function listAccessRequests(): AccessRequest[] {
-  return readAccessData().requests;
+export async function listAccessRequests(): Promise<AccessRequest[]> {
+  return listRequests(requireDb());
 }
 
-export function getAccessAuditLogs() {
-  return readAccessData().logs;
+export async function getAccessAuditLogs(): Promise<AccessAuditLog[]> {
+  return listAuditLogs(requireDb());
 }
 
-export async function approveAccessRequest(
-  id: string,
-  expiresInDays = 7
-): Promise<AccessRequest | null> {
+export async function getAccessRequest(id: string): Promise<AccessRequest | null> {
+  if (!isValidRequestId(id)) return null;
+  return findRequest(requireDb(), id);
+}
+
+export type ApprovalResult = {
+  request: AccessRequest;
+  /** Shown to the owner once, so the link can be passed on if email could not. */
+  magicLink: string;
+  emailed: boolean;
+};
+
+export async function approveAccessRequest(id: string, expiresInDays = 7): Promise<ApprovalResult | null> {
   const accessSecret = requireSecret("ACCESS_SECRET");
-
-  const store = readAccessData();
-  const request = store.requests.find((r) => r.id === id);
-  if (!request) return null;
+  const db = requireDb();
+  if (!isValidRequestId(id)) return null;
 
   // The value can come from the admin form; keep it a whole number of days
   // between 1 and MAX_ACCESS_DAYS so a grant always expires.
   const days = Number.isFinite(expiresInDays)
     ? Math.min(Math.max(Math.floor(expiresInDays), 1), MAX_ACCESS_DAYS)
     : 7;
+  const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  const token = newMagicToken(id, accessSecret);
 
-  const now = new Date();
-  const expiresAt = new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString();
-  const rawToken = randomBytes(16).toString("hex");
-  const magicToken = `${id}.${rawToken}.${sign(`${id}:${rawToken}`, accessSecret)}`;
+  const request = await db.transaction(async (tx) => {
+    const row = await markApproved(tx, id, expiresAt, sha256(token));
+    if (row) await logAction(tx, "approved", id, `Approved access for ${row.name} until ${expiresAt.toISOString()}`);
+    return row;
+  });
+  if (!request) return null;
 
-  request.status = "approved";
-  request.approvedAt = now.toISOString();
-  request.updatedAt = now.toISOString();
-  request.expiresAt = expiresAt;
-  request.magicToken = magicToken;
+  const magicLink = magicLinkFor(token);
+  const emailed = await emailMagicLink(request, magicLink, days);
+  return { request, magicLink, emailed };
+}
 
-  saveRequest(request);
-  logAction("approved", id, `Approved access for ${request.name} until ${expiresAt}`);
+/** A new link for a grant that is still live. The old link stops working. */
+export async function reissueMagicLink(id: string): Promise<ApprovalResult | null> {
+  const accessSecret = requireSecret("ACCESS_SECRET");
+  const db = requireDb();
+  if (!isValidRequestId(id)) return null;
 
-  // Dispatch approval email to requester
-  const apiKey = process.env.RESEND_API_KEY;
-  if (apiKey) {
-    try {
-      const magicLink = `https://${site.canonicalHost}/access/verify?token=${magicToken}`;
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: "Touhidul Islam Rukon <onboarding@resend.dev>",
-          to: [request.email],
-          subject: "Your Access to Touhidul Islam Rukon's Confidential Portfolio",
-          html: `
-            <p>Hi ${escapeHtml(request.name)},</p>
-            <p>Your request to view the full confidential portfolio and original case studies on rukon.dev has been approved.</p>
-            <p><a href="${magicLink}" style="background:#1c85b8;color:#fff;padding:10px 20px;text-decoration:none;border-radius:6px;display:inline-block;">View Original Portfolio</a></p>
-            <p>This access link is valid for ${days} days.</p>
-            <p>Best regards,<br/>Touhidul Islam Rukon</p>
-          `,
-        }),
-      });
-    } catch (err) {
-      console.error("Failed to send approval magic link email:", err);
+  const token = newMagicToken(id, accessSecret);
+  const request = await db.transaction(async (tx) => {
+    const row = await replaceMagicToken(tx, id, sha256(token));
+    if (row) await logAction(tx, "link_reissued", id, `New link issued for ${row.name}`);
+    return row;
+  });
+  if (!request) return null;
+
+  const magicLink = magicLinkFor(token);
+  const emailed = await emailMagicLink(request, magicLink);
+  return { request, magicLink, emailed };
+}
+
+export async function rejectAccessRequest(id: string, reason?: string): Promise<AccessRequest | null> {
+  const db = requireDb();
+  if (!isValidRequestId(id)) return null;
+  const cleanReason = typeof reason === "string" && reason.trim() ? reason.trim().slice(0, 500) : null;
+
+  return db.transaction(async (tx) => {
+    const row = await markRejected(tx, id, cleanReason);
+    if (row) {
+      await logAction(tx, "rejected", id, `Rejected access request for ${row.name}. Reason: ${cleanReason || "None specified"}`);
     }
-  }
-
-  return request;
+    return row;
+  });
 }
 
-export function rejectAccessRequest(id: string, reason?: string): AccessRequest | null {
-  const store = readAccessData();
-  const request = store.requests.find((r) => r.id === id);
-  if (!request) return null;
+export async function revokeAccessRequest(id: string): Promise<AccessRequest | null> {
+  const db = requireDb();
+  if (!isValidRequestId(id)) return null;
 
-  request.status = "rejected";
-  request.updatedAt = new Date().toISOString();
-  request.decisionReason = reason;
-  saveRequest(request);
-  logAction("rejected", id, `Rejected access request for ${request.name}. Reason: ${reason || "None specified"}`);
-
-  return request;
-}
-
-export function revokeAccessRequest(id: string): AccessRequest | null {
-  const store = readAccessData();
-  const request = store.requests.find((r) => r.id === id);
-  if (!request) return null;
-
-  request.status = "revoked";
-  request.updatedAt = new Date().toISOString();
-  request.sessionToken = undefined;
-  request.magicToken = undefined;
-  saveRequest(request);
-  logAction("revoked", id, `Revoked access for ${request.name} (${request.email})`);
-
-  return request;
+  return db.transaction(async (tx) => {
+    const row = await markRevoked(tx, id);
+    if (row) await logAction(tx, "revoked", id, `Revoked access for ${row.name} (${row.email})`);
+    return row;
+  });
 }
 
 export function verifyDecisionToken(id: string, token: string): boolean {
+  if (!isValidRequestId(id)) return false;
   return verifySignature(`${id}:decision`, token, getSecret("ACCESS_SECRET"));
 }
 
-export function verifyMagicToken(token: string): { valid: boolean; request?: AccessRequest; sessionToken?: string } {
-  if (!token) return { valid: false };
+/**
+ * Exchanges a magic link for a session. The link is spent by this call: a
+ * second call with the same link, from anyone, is refused.
+ */
+export async function verifyMagicToken(
+  token: string
+): Promise<{ valid: boolean; request?: AccessRequest; sessionToken?: string; maxAge?: number }> {
+  if (!token || token.length > 400) return { valid: false };
   const parts = token.split(".");
   if (parts.length !== 3) return { valid: false };
 
@@ -248,55 +312,97 @@ export function verifyMagicToken(token: string): { valid: boolean; request?: Acc
   if (!accessSecret) return { valid: false };
 
   const [id, rawToken, signature] = parts;
-  if (!verifySignature(`${id}:${rawToken}`, signature, accessSecret)) {
+  if (!isValidRequestId(id) || !verifySignature(`${id}:${rawToken}`, signature, accessSecret)) {
     return { valid: false };
   }
 
-  const store = readAccessData();
-  const request = store.requests.find((r) => r.id === id);
-  if (!request || request.status !== "approved") {
+  const db = getDb();
+  if (!db) return { valid: false };
+
+  try {
+    const nonce = randomBytes(16).toString("hex");
+    const request = await db.transaction(async (tx) => {
+      const row = await consumeMagicToken(tx, id, sha256(token), nonce);
+      if (row) await logAction(tx, "session_authenticated", id, `Session created for ${row.name}`);
+      return row;
+    });
+    if (!request || !request.expiresAt) return { valid: false };
+
+    // The session ends when the grant does.
+    const expiry = Math.floor(new Date(request.expiresAt).getTime() / 1000);
+    const sessionToken = `${id}.${expiry}.${nonce}.${sign(`${id}:${expiry}:${nonce}`, accessSecret)}`;
+    const maxAge = Math.max(1, expiry - Math.floor(Date.now() / 1000));
+    return { valid: true, request, sessionToken, maxAge };
+  } catch (error) {
+    console.error("[access] magic link check failed:", error instanceof Error ? error.name : "error");
     return { valid: false };
   }
+}
 
-  if (request.expiresAt && new Date(request.expiresAt) < new Date()) {
-    return { valid: false };
-  }
+function parseAccessSession(token: string): { id: string; nonce: string } | null {
+  if (!token || token.length > 400) return null;
+  const parts = token.split(".");
+  if (parts.length !== 4) return null;
 
-  // Create persistent session token
-  const expiry = Math.floor(new Date(request.expiresAt || "").getTime() / 1000) || Math.floor(Date.now() / 1000) + DEFAULT_SESSION_MAX_AGE;
-  const sessionToken = `${id}.${expiry}.${sign(`${id}:${expiry}`, accessSecret)}`;
-
-  request.sessionToken = sessionToken;
-  saveRequest(request);
-  logAction("session_authenticated", id, `Session created for ${request.name}`);
-
-  return { valid: true, request, sessionToken };
+  const [id, expiryStr, nonce, signature] = parts;
+  if (!isValidRequestId(id) || !/^[a-f0-9]{32}$/.test(nonce)) return null;
+  if (!verifySignature(`${id}:${expiryStr}:${nonce}`, signature, getSecret("ACCESS_SECRET"))) return null;
+  if (parseFutureExpiry(expiryStr) === null) return null;
+  return { id, nonce };
 }
 
 export async function verifyAccessSession(token: string): Promise<boolean> {
-  if (!token) return false;
-  const parts = token.split(".");
-  if (parts.length !== 3) return false;
+  const session = parseAccessSession(token);
+  if (!session) return false;
 
-  const [id, expiryStr, signature] = parts;
-  if (!verifySignature(`${id}:${expiryStr}`, signature, getSecret("ACCESS_SECRET"))) {
+  const db = getDb();
+  if (!db) return false;
+  try {
+    return await isSessionLive(db, session.id, session.nonce);
+  } catch (error) {
+    // Closed on a database fault: an unverifiable session is not a session.
+    console.error("[access] session check failed:", error instanceof Error ? error.name : "error");
     return false;
   }
-
-  if (parseFutureExpiry(expiryStr) === null) return false;
-
-  const store = readAccessData();
-  const request = store.requests.find((r) => r.id === id);
-  if (!request || request.status !== "approved") {
-    return false;
-  }
-
-  return true;
 }
 
-export function createAdminSession(): string {
+/** Signs a visitor out on the server, so the cookie is dead even if it was copied. */
+export async function endAccessSession(token: string | undefined): Promise<void> {
+  const session = token ? parseAccessSession(token) : null;
+  const db = getDb();
+  if (!session || !db) return;
+  try {
+    await db.transaction(async (tx) => {
+      const row = await clearSession(tx, session.id, session.nonce);
+      if (row) await logAction(tx, "session_revoked", session.id, `Session ended by ${row.name}`);
+    });
+  } catch (error) {
+    console.error("[access] sign-out failed:", error instanceof Error ? error.name : "error");
+  }
+}
+
+/* --------------------------------- admin --------------------------------- */
+
+/**
+ * `<session id>.<expiry>.<signature>`
+ *
+ * With a database the session id is recorded (as a hash) and has to be there
+ * for the cookie to count, which is what lets sign-out end a session. Without
+ * one the signature and the expiry are all there is, as before.
+ */
+export async function createAdminSession(): Promise<string> {
+  const secret = requireSecret("ADMIN_SECRET");
+  const sid = randomBytes(16).toString("hex");
   const expiry = Math.floor(Date.now() / 1000) + ADMIN_SESSION_MAX_AGE;
-  return `${expiry}.${sign(`admin:${expiry}`, requireSecret("ADMIN_SECRET"))}`;
+
+  const db = getDb();
+  if (db) {
+    await db.transaction(async (tx) => {
+      await insertAdminSession(tx, sha256(sid), new Date(expiry * 1000));
+      await logAction(tx, "admin_signed_in", null, "Admin signed in");
+    });
+  }
+  return `${sid}.${expiry}.${sign(`admin:${sid}:${expiry}`, secret)}`;
 }
 
 /**
@@ -317,15 +423,43 @@ export function verifyAdminPassword(candidate: unknown): boolean {
   return timingSafeEqual(a, b);
 }
 
-export function verifyAdminSession(token: string | undefined): boolean {
-  if (!token) return false;
+function parseAdminSession(token: string | undefined): string | null {
+  if (!token || token.length > 300) return null;
   const parts = token.split(".");
-  if (parts.length !== 2) return false;
+  if (parts.length !== 3) return null;
 
-  const [expiryStr, signature] = parts;
-  if (!verifySignature(`admin:${expiryStr}`, signature, getSecret("ADMIN_SECRET"))) {
+  const [sid, expiryStr, signature] = parts;
+  if (!/^[a-f0-9]{32}$/.test(sid)) return null;
+  if (!verifySignature(`admin:${sid}:${expiryStr}`, signature, getSecret("ADMIN_SECRET"))) return null;
+  if (parseFutureExpiry(expiryStr) === null) return null;
+  return sid;
+}
+
+export async function verifyAdminSession(token: string | undefined): Promise<boolean> {
+  const sid = parseAdminSession(token);
+  if (!sid) return false;
+
+  const db = getDb();
+  if (!db) return true;
+  try {
+    return await isAdminSessionLive(db, sha256(sid));
+  } catch (error) {
+    console.error("[access] admin session check failed:", error instanceof Error ? error.name : "error");
     return false;
   }
+}
 
-  return parseFutureExpiry(expiryStr) !== null;
+export async function endAdminSession(token: string | undefined): Promise<void> {
+  const sid = parseAdminSession(token);
+  const db = getDb();
+  if (!sid || !db) return;
+  try {
+    await db.transaction(async (tx: Db) => {
+      if (await deleteAdminSession(tx, sha256(sid))) {
+        await logAction(tx, "admin_signed_out", null, "Admin signed out");
+      }
+    });
+  } catch (error) {
+    console.error("[access] admin sign-out failed:", error instanceof Error ? error.name : "error");
+  }
 }

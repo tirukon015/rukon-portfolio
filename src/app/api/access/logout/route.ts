@@ -1,16 +1,21 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE_NAME } from "@/lib/access/service";
+import { SESSION_COOKIE_NAME, endAccessSession } from "@/lib/access/service";
+import { readCookie } from "@/lib/access/request-cookies";
+import { crossOriginRefused, isSameOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
-export async function POST() {
-  const response = NextResponse.json({ ok: true });
-  response.cookies.delete(SESSION_COOKIE_NAME);
-  return response;
-}
+/**
+ * POST only. A sign-out reachable by GET can be triggered by any page that
+ * embeds an image pointing at it.
+ */
+export async function POST(request: Request) {
+  if (!isSameOrigin(request, "strict")) return crossOriginRefused();
 
-export async function GET(request: Request) {
-  const response = NextResponse.redirect(new URL("/?logged_out=true", request.url));
+  // Ended on the server first, so a copy of the cookie stops working too.
+  await endAccessSession(readCookie(request, SESSION_COOKIE_NAME));
+
+  const response = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store, private" } });
   response.cookies.delete(SESSION_COOKIE_NAME);
   return response;
 }

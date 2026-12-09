@@ -291,7 +291,10 @@ export function CVAccess() {
               </div>
 
               <dl className="flex flex-col gap-5">
-                {protectedContactFields.map((field) => (
+                {/* A field the deployment has no value for is left out once released. */}
+                {protectedContactFields
+                  .filter((field) => !contact || Boolean(contact[field.key]))
+                  .map((field) => (
                   <ProtectedField
                     key={field.key}
                     label={field.label}

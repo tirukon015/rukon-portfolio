@@ -6,6 +6,7 @@ export const post: BlogPost = {
   description:
     "A public portfolio, a CV with a phone number in it, and a public repository. How this site releases three contact fields and one PDF only after a form, without a database and without trusting the browser.",
   date: "2026-09-24",
+  updated: "2026-12-09",
   category: "Full-Stack Development",
   tags: ["Next.js", "Security", "Route Handlers", "HMAC", "Privacy"],
   contentType: "Technical Guide",
@@ -69,7 +70,7 @@ export const post: BlogPost = {
           type: "list",
           items: [
             "In production the signing secret is required. Without it the request route answers 503 rather than issuing a grant it could never verify. In development a random per-process secret is generated, so local work needs no setup and the secret dies with the process.",
-            "The three contact fields are read from environment variables, all or nothing. A partially configured deployment would reveal some fields and silently fail the rest, which reads as a bug to the visitor, so a missing one returns 503 for all three.",
+            "The phone number is read from an environment variable and has no fallback in the source: this repository is public, so a default written into the code would be a published number. If the variable is missing, the page omits the phone row. The email and the city fall back to the values the site already publishes elsewhere.",
             "Every response from the gated routes carries `Cache-Control: no-store, private` and `X-Robots-Tag: noindex, nofollow`. A shared cache must not hold a document that was only released to one visitor, and the document route must not end up in an index.",
             "The locked state on the page renders placeholder geometry, not a blurred value. There is nothing in the markup to un-blur, because the values have not been sent to the browser at all.",
           ],
@@ -77,17 +78,17 @@ export const post: BlogPost = {
       ],
     },
     {
-      heading: "An interface with a mock behind it",
+      heading: "An interface, first with a mock behind it",
       body: [
-        "Recording who asked is the point of the feature, so the request route calls a `CVAccessService` with one method, `requestCVAccess`. The only implementation today is an in-memory mock that logs the record to the server console and keeps it for the life of the process. On a serverless platform that is deliberately not durable: instances come and go, so the record does. It exists so the flow is real end to end and the interface is exercised, not so the log can be relied on.",
-        "The factory that chooses the implementation is the single place a database-backed version would be selected, following the same rule as elsewhere in my work: chosen by which environment variables are present, so no caller changes and the mock stays available for local development. The record type mirrors the future table and deliberately omits IP address, user agent and any fingerprint. Nothing is collected that the access log does not need.",
+        "Recording who asked is the point of the feature, so the request route calls a `CVAccessService` with one method, `requestCVAccess`. The first implementation was an in-memory mock that logged the record to the server console and kept it for the life of the process. On a serverless platform that is not durable: instances come and go, so the record does. It existed so the flow was real end to end and the interface was exercised, not so the log could be relied on.",
+        "In December 2026 the mock was replaced by a PostgreSQL implementation behind the same interface, and no caller changed. The PDF moved at the same time: it had been a file in the repository, which in a public repository is a published file whatever the directory is called, and it is now a row in a private table that only the document route reads. The record type deliberately omits IP address, user agent and any fingerprint. Nothing is collected that the access log does not need.",
       ],
     },
     {
       heading: "What this is not",
       body: [
         "It is not authentication, and it is not confidentiality for the email address. It is a way to keep a phone number and a home address off a public page and out of a public repository while still handing a complete CV to anyone who asks and leaves a name. That is a modest guarantee, and it is an honest one, which I have come to think is the right kind for a personal site.",
-        "The full CV page is at [/cv](/cv). The three routes and the grant module are a few hundred lines of TypeScript with no dependencies beyond Node's `crypto`.",
+        "The full CV page is at [/cv](/cv). The grant module is under a hundred lines of TypeScript with no dependencies beyond Node's `crypto`.",
       ],
     },
   ],

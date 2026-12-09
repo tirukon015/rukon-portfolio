@@ -37,7 +37,7 @@ export const site = {
     "I work across IT systems, operations, web and software: understanding an operational problem, designing the system for it, building and deploying it, then supporting and improving it once people depend on it daily. The Router Production Operations Management System (RPOMS), the operations system running a live router-refurbishment line, is the clearest example; alongside it sit a deployed browser-to-printer label engine, an AI photo-inspection system, a live AI research assistant and native iOS apps.",
   /** Search and share description: the statement, cut to snippet length. */
   metaDescription:
-    "Full-stack developer in Cyberjaya, Malaysia: operations systems, Next.js and TypeScript web apps, PostgreSQL and Supabase backends, AI tools and native iOS apps.",
+    "Full-stack developer in Cyberjaya, Malaysia: operations systems, Next.js and TypeScript web apps, PostgreSQL and Supabase backends, AI tools and iOS apps.",
   /**
    * The homepage <title>. Separate from `role`, which is also drawn into the
    * share image: this names what a search for the work would use, while the
