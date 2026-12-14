@@ -138,8 +138,9 @@
   --color-accent-soft: var(--color-accent-soft);
   --color-accent-contrast: var(--color-accent-contrast);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Geist has no Bengali script; the second name is set on Bangla pages only. */
+  --font-sans: var(--font-geist-sans), var(--font-bengali, sans-serif);
+  --font-mono: var(--font-geist-mono), var(--font-bengali, monospace);
 
   /*
    * Editorial display sizes. Fluid, so the hero headline is large on a wide

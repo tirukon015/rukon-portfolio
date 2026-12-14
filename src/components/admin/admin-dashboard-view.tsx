@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { AdminHeader } from "@/components/admin/admin-header";
 import { Container } from "@/components/ui/container";
-import { CheckCircle2, XCircle, Ban, LogOut, ShieldCheck, History, Link2, FileUp } from "lucide-react";
+import { CheckCircle2, XCircle, Ban, History, Link2, FileUp } from "lucide-react";
 import type { AccessRequest, AccessAuditLog } from "@/lib/access/types";
 
 type CvDocumentInfo = { size: number; sha256: string; updatedAt: string };
@@ -82,11 +83,6 @@ export function AdminDashboardView({ initialRequests, initialLogs, storage, init
     }
   }
 
-  async function handleLogout() {
-    await fetch("/api/admin/logout", { method: "POST" });
-    window.location.reload();
-  }
-
   const filteredRequests = requests.filter((r) => (filter === "all" ? true : r.status === filter));
 
   const pendingCount = requests.filter((r) => r.status === "pending").length;
@@ -96,26 +92,7 @@ export function AdminDashboardView({ initialRequests, initialLogs, storage, init
   return (
     <div className="pt-10 pb-24 sm:pb-32">
       <Container>
-        {/* Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
-          <div>
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-              <ShieldCheck size={14} />
-              <span>Admin Access Console</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-text">
-              Confidentiality Access Requests
-            </h1>
-          </div>
-
-          <button
-            onClick={handleLogout}
-            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-mono text-xs text-text-muted transition-colors hover:border-border-strong hover:text-text"
-          >
-            <LogOut size={13} />
-            <span>Sign Out</span>
-          </button>
-        </div>
+        <AdminHeader title="Confidentiality Access Requests" />
 
         {storage !== "ok" && (
           <p role="alert" data-storage-warning className="mt-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-text">

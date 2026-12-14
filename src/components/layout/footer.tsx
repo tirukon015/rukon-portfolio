@@ -1,10 +1,11 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { CopyPromptButton } from "@/components/copy-prompt-button";
-import { projects } from "@/content/projects";
-import { site, nav, footer } from "@/content/site";
+import { nav } from "@/content/site";
 import { askAiHref, askAiProviders } from "@/lib/ask-ai";
+import { getI18n } from "@/lib/i18n/server";
+import { fill } from "@/lib/i18n/text";
+import { Link } from "@/components/ui/link";
 
 const columnTitle = "font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint";
 const columnLink = "text-sm text-text-muted transition-colors hover:text-text";
@@ -18,9 +19,12 @@ const columnLink = "text-sm text-text-muted transition-colors hover:text-text";
  * (`/llms.txt`, `/llms-full.txt`, `/index.md`, `/feed.xml`) are route
  * handlers, so they are plain anchors rather than `Link`s.
  */
-export function Footer() {
+export async function Footer() {
+  const { t: ui, content } = await getI18n();
+  const { site, footer } = content;
+  const t = ui.footer;
   const footerProjects = footer.projectSlugs
-    .map((slug) => projects.find((p) => p.slug === slug))
+    .map((slug) => content.project(slug))
     .filter((p) => p !== undefined);
 
   return (
@@ -33,11 +37,10 @@ export function Footer() {
         >
           <div className="lg:col-span-5">
             <h2 id="ask-ai-heading" className="text-xl font-semibold tracking-tight text-text sm:text-2xl">
-              Not sure yet? Ask your AI about me
+              {t.askAiHeading}
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-text-muted">
-              Opens ChatGPT, Claude, Gemini, Perplexity, Grok, Copilot or Le Chat with a question about my work and
-              this site. Read what it says, then decide.
+              {t.askAiDescription}
             </p>
           </div>
           <ul className="flex flex-wrap content-start gap-2 lg:col-span-7 lg:justify-end">
@@ -47,7 +50,7 @@ export function Footer() {
                   href={askAiHref(provider.base)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${provider.name}: ask about ${site.shortName} (opens in a new tab)`}
+                  aria-label={fill(t.askAiProviderAria, { provider: provider.name, name: site.shortName })}
                   className="inline-flex items-center rounded-full border border-border-strong px-4 py-2 text-[13px] font-medium text-text transition-colors duration-200 hover:border-accent hover:text-accent-strong"
                 >
                   {provider.name}
@@ -55,7 +58,7 @@ export function Footer() {
               </li>
             ))}
             <li>
-              <CopyPromptButton />
+              <CopyPromptButton labels={{ copy: t.copyPrompt, copied: t.copied, failed: t.copyFailed }} />
             </li>
           </ul>
         </section>
@@ -66,7 +69,7 @@ export function Footer() {
             <Link
               href="/"
               className="text-[15px] font-semibold tracking-tight text-text"
-              aria-label={`${site.name}, home`}
+              aria-label={fill(ui.nav.homeAria, { name: site.name })}
             >
               {site.shortName}
               <span aria-hidden="true" className="text-accent">
@@ -78,7 +81,7 @@ export function Footer() {
 
           <nav aria-labelledby="footer-projects" className="lg:col-span-4">
             <h3 id="footer-projects" className={columnTitle}>
-              Projects
+              {t.projectsHeading}
             </h3>
             <ul className="mt-5 flex flex-col gap-3">
               {footerProjects.map((project) => (
@@ -93,7 +96,7 @@ export function Footer() {
                   href={site.workHref}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-text transition-colors hover:text-accent-strong"
                 >
-                  All projects <ArrowRight size={14} aria-hidden="true" />
+                  {t.allProjects} <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </li>
             </ul>
@@ -102,13 +105,13 @@ export function Footer() {
           <div className="flex flex-col gap-10 lg:col-span-3">
             <nav aria-labelledby="footer-pages">
               <h3 id="footer-pages" className={columnTitle}>
-                Pages
+                {t.pagesHeading}
               </h3>
               <ul className="mt-5 flex flex-col gap-3">
                 {nav.map((item) => (
                   <li key={item.href}>
                     <Link href={item.href} className={columnLink}>
-                      {item.label}
+                      {ui.nav[item.key]}
                     </Link>
                   </li>
                 ))}
@@ -117,7 +120,7 @@ export function Footer() {
 
             <nav aria-labelledby="footer-ai">
               <h3 id="footer-ai" className={columnTitle}>
-                For AI tools
+                {t.aiToolsHeading}
               </h3>
               <ul className="mt-5 flex flex-col gap-3">
                 {footer.aiLinks.map((item) => (
@@ -134,7 +137,7 @@ export function Footer() {
 
         {/* Bottom bar. */}
         <div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <nav aria-label="Elsewhere">
+          <nav aria-label={t.elsewhereAria}>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {footer.social.map((item) => (
                 <li key={item.href}>

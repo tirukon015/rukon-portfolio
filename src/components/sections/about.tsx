@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
-import { about } from "@/content/about";
-import { site } from "@/content/site";
+import { getI18n } from "@/lib/i18n/server";
+import { fill } from "@/lib/i18n/text";
+import { Link } from "@/components/ui/link";
 
 /**
  * A short personal section.
@@ -13,17 +13,19 @@ import { site } from "@/content/site";
  * the project blocks are taken away, and leaves the project detail to the
  * sections that already carry it.
  */
-export function About() {
+export async function About() {
+  const { t, content } = await getI18n();
+  const { about, site } = content;
   return (
-    <section id="about" aria-label="About me" className="border-b border-border py-20 sm:py-24 lg:py-28">
+    <section id="about" aria-label={t.about.ariaLabel} className="border-b border-border py-20 sm:py-24 lg:py-28">
       <Container>
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
           <Reveal className="lg:col-span-4">
-            <span className="font-mono text-xs uppercase tracking-[0.18em] text-accent">About</span>
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-accent">{t.about.eyebrow}</span>
             <div className="mt-6 w-48 overflow-hidden rounded-lg bg-bg-elevated-2 sm:w-60">
               <Image
                 src="/images/profile.png"
-                alt={`Portrait of ${site.name}`}
+                alt={fill(t.about.portraitAlt, { name: site.name })}
                 width={640}
                 height={700}
                 sizes="(min-width: 640px) 240px, 192px"
@@ -61,7 +63,7 @@ export function About() {
                 href={`${site.cvHref}?from=about`}
                 className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
               >
-                Full resume <ArrowRight size={15} />
+                {t.about.fullResume} <ArrowRight size={15} />
               </Link>
             </p>
           </Reveal>

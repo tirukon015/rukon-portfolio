@@ -11,6 +11,11 @@ is indexed. Record the real state in §8 after checking it there.
 ## 1. Hosts and canonical URLs
 
 - Canonical host: `https://www.rukon.dev`. The apex host redirects to it.
+- Every page has its language in its address (`/en/work`). `/` redirects (307)
+  to the visitor's language; a crawler gets `/en`. The addresses used before
+  2026-12-14 redirect permanently (308) to the same page under `/en`.
+- hreflang and sitemap alternates appear once a second language is published,
+  with `x-default` naming the English page.
 - Every indexable page declares its own canonical URL on that host.
 - The 404 page declares no canonical and is `noindex`.
 - Check after a deploy: `npm run check:site` against the started build, and
@@ -18,9 +23,9 @@ is indexed. Record the real state in §8 after checking it there.
 
 ## 2. What should be indexed
 
-| Pages (229 sitemap URLs on 2026-12-09) | Count | In sitemap |
+| Pages (229 sitemap URLs on 2026-12-14, all under `/en`) | Count | In sitemap |
 |---|---|---|
-| `/`, `/work`, `/blog`, `/cv` | 4 | yes |
+| `/en`, `/en/work`, `/en/blog`, `/en/cv` | 4 | yes |
 | Project overviews `/work/<slug>` and case studies `/work/<slug>/case-study` | all public projects | yes |
 | Articles `/blog/<slug>` (published ones only) | 183 | yes |
 | Article listings `/blog/page/<n>` and categories `/blog/category/<slug>` | all | yes |
@@ -34,13 +39,15 @@ where a real date is recorded (articles, listings, categories, projects with
 
 | URL | How it is kept out |
 |---|---|
-| `/access` | crawlable, `noindex` in the page and in `X-Robots-Tag` |
+| `/en/access` | crawlable, `noindex` in the page and in `X-Robots-Tag` |
 | `/access/verify`, `/admin`, `/api/` | disallowed in robots.txt, `X-Robots-Tag: noindex, nofollow` |
-| `/index.md`, `/llms.txt`, `/llms-full.txt` | served, linked from the footer, not in the sitemap; `/index.md` sends a canonical `Link` header to `/` |
+| `/index.md`, `/llms.txt`, `/llms-full.txt` | served, linked from the footer, not in the sitemap; `/index.md` sends a canonical `Link` header to `/en` |
+| A page not yet translated, under a published language | `noindex`, canonical to the English page, not in the sitemap |
+| Addresses of a disabled language | 307 to the fallback language |
 | Unknown URLs | 404 with `noindex` |
 
 A URL that is disallowed in robots.txt cannot have its `noindex` read, which
-is why `/access` is allowed and the token route under it is not.
+is why `/en/access` is allowed and the token route under it is not.
 
 Confidential names never appear on a page Google can fetch: a crawler has no
 session, so it always receives the public projection. `npm test` fails if a
@@ -48,10 +55,16 @@ confidential name reaches public output.
 
 ## 4. Manual steps (need the owner's Google account)
 
+After the move to `/en/…` on 2026-12-14: resubmit the sitemap (step 1) and
+inspect `/en` and one article (step 2). Expect the old addresses to move to
+"Page with redirect" and the new ones to take their place over some weeks, with
+positions moving about meanwhile. No Change of Address is needed: the host is
+the same.
+
 1. Search Console > Sitemaps: submit `https://www.rukon.dev/sitemap.xml`. If
    `/index.md` or `/llms-full.txt` were ever submitted as sitemaps or appear as
    indexed pages, no action is needed beyond the resubmission; they drop out.
-2. URL Inspection > Test live URL for `/`, one `/work/<slug>`, one case study
+2. URL Inspection > Test live URL for `/en`, one `/en/work/<slug>`, one case study
    and one article. Confirm: "URL is available to Google", the user-declared
    canonical equals the URL, and the rendered HTML contains the article text.
 3. URL Inspection > Request indexing for the twelve articles expanded on
@@ -97,7 +110,6 @@ confidential name reaches public output.
   five case studies); each was shortened by removing words, not by cutting a
   sentence. Case-study descriptions that are still too long are cut at the
   last complete clause by `fitDescription()` in `lib/seo.ts`.
-- Blog listing pages `/blog/page/<n>` share one `<h1>`.
 - A page that calls `notFound()` answers 404 with a client-rendered body.
 
 ## 7. Ongoing

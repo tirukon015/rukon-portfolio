@@ -1,9 +1,12 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Block, PostSection } from "@/content/posts";
 import { headingId } from "@/content/posts";
+import type { UiDictionary } from "@/content/locales/en/ui";
+import { getI18n } from "@/lib/i18n/server";
+import { fill } from "@/lib/i18n/text";
 import { Reveal } from "@/components/ui/reveal";
+import { Link } from "@/components/ui/link";
 
 /**
  * Renders an article body.
@@ -12,7 +15,8 @@ import { Reveal } from "@/components/ui/reveal";
  * contents can link to them; each block type has one representation and
  * inline text supports exactly two forms, `[label](href)` and `` `code` ``.
  */
-export function PostBody({ sections }: { sections: PostSection[] }) {
+export async function PostBody({ sections }: { sections: PostSection[] }) {
+  const t = (await getI18n()).t.blog;
   return (
     <div className="mt-12 flex flex-col gap-10">
       {sections.map((section, i) => (
@@ -26,7 +30,7 @@ export function PostBody({ sections }: { sections: PostSection[] }) {
             </h2>
             <div className="mt-4 flex flex-col gap-4">
               {section.body.map((block, j) => (
-                <BlockView key={j} block={block} />
+                <BlockView key={j} block={block} t={t} />
               ))}
             </div>
           </section>
@@ -36,7 +40,7 @@ export function PostBody({ sections }: { sections: PostSection[] }) {
   );
 }
 
-function BlockView({ block }: { block: string | Block }) {
+function BlockView({ block, t }: { block: string | Block; t: UiDictionary["blog"] }) {
   if (typeof block === "string") {
     return <p className="text-base leading-relaxed text-text-muted">{inline(block)}</p>;
   }
@@ -64,7 +68,13 @@ function BlockView({ block }: { block: string | Block }) {
           {/* Focusable so keyboard users can scroll long lines (WCAG 2.1.1). */}
           <pre
             tabIndex={0}
-            aria-label={block.caption ? `Code: ${block.caption}` : block.lang ? `${block.lang} code` : "Code sample"}
+            aria-label={
+              block.caption
+                ? fill(t.codeCaptionAria, { caption: block.caption })
+                : block.lang
+                  ? fill(t.codeLangAria, { lang: block.lang })
+                  : t.codeAria
+            }
             className="overflow-x-auto rounded-lg border border-border bg-bg-elevated p-4 font-mono text-[13px] leading-relaxed text-text"
           >
             <code>{block.code}</code>

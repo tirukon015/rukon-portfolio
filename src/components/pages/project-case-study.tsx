@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Lock, BookOpen, User, Building2, Calendar, Layers } from "lucide-react";
 import { Container } from "@/components/ui/container";
@@ -10,21 +9,27 @@ import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ProjectMark } from "@/components/ui/project-mark";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getProject, getOtherProjects, projects, type CapabilityState } from "@/content/projects";
-import { getPostsForProject, postExcerpt, publishedAt } from "@/content/posts";
+import { TranslationNotice } from "@/components/ui/translation-notice";
+import { projects, type CapabilityState } from "@/content/projects";
+import { postExcerpt, publishedAt } from "@/content/posts";
+import { LOCALE_META } from "@/lib/i18n/locales";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
+import { getI18n } from "@/lib/i18n/server";
+import { fill } from "@/lib/i18n/text";
+import { isPageTranslated } from "@/lib/i18n/translation-status";
 import {
   absoluteUrl,
   brandedTitle,
   breadcrumbSchema,
-  graph,
-  openGraphFor,
-  PERSON_ID,
-  TITLE_MAX,
-  twitterFor,
-  WEBSITE_ID,
   DESCRIPTION_MAX,
   fitDescription,
+  graph,
+  pageUrl,
+  PERSON_ID,
+  TITLE_MAX,
+  WEBSITE_ID,
 } from "@/lib/seo";
+import { Link } from "@/components/ui/link";
 
 
 export function projectCaseStudyStaticParams() {
@@ -34,48 +39,38 @@ export function projectCaseStudyStaticParams() {
 }
 
 /** Always the public projection: metadata is public by definition. */
-export function projectCaseStudyMetadata(slug: string): Metadata {
-  const project = getProject(slug);
+export async function projectCaseStudyMetadata(slug: string): Promise<Metadata> {
+  const { locale, t: ui, content } = await getI18n();
+  const t = ui.seo;
+  const project = content.project(slug);
   if (!project) return {};
 
   // Distinct from the overview's title, which describes the project: this one
   // names the document. Absolute, so the short brand is used where it fits.
   // A long project name drops the subtitle, so the title is not cut short.
-  const long = `${project.name} Case Study: Architecture & Stack`;
-  const title = brandedTitle(long.length <= TITLE_MAX ? long : `${project.name} Case Study`);
+  const long = fill(t.caseStudyTitleLong, { project: project.name });
+  const title = brandedTitle(long.length <= TITLE_MAX ? long : fill(t.caseStudyTitle, { project: project.name }));
   // The closing phrase is dropped where it would push the description past
   // what a search result shows, so the project's own tagline is what remains.
   // Where even that is too long, "technical" goes, and then the tagline is
   // cut at its last complete clause (fitDescription), never mid-phrase.
-  const lead = `${project.name} technical case study. ${project.tagline}`;
-  const full = `${lead} Architecture, stack, status and limitations.`;
+  const lead = fill(t.caseStudyLead, { project: project.name, tagline: project.tagline });
+  const full = `${lead} ${t.caseStudyTail}`;
   const description =
     full.length <= DESCRIPTION_MAX
       ? full
       : lead.length <= DESCRIPTION_MAX
         ? lead
-        : fitDescription(`${project.name} case study. ${project.tagline}`);
-  const share = project.shareImage;
-  return {
+        : fitDescription(fill(t.caseStudyLeadShort, { project: project.name, tagline: project.tagline }));
+  return pageMetadata({
+    locale,
+    path: `/work/${project.slug}/case-study`,
     title: { absolute: title },
     description,
-    alternates: { canonical: `/work/${project.slug}/case-study` },
-    openGraph: openGraphFor({
-      title,
-      description,
-      url: `/work/${project.slug}/case-study`,
-      type: "article",
-      ...(share ? { image: { url: share.src, width: share.width, height: share.height, alt: share.alt } } : {}),
-    }),
-    twitter: twitterFor(title, description, share?.src),
-  };
+    type: "article",
+    image: project.shareImage && { ...project.shareImage, url: project.shareImage.src },
+  });
 }
-
-const stateLabel: Record<CapabilityState, string> = {
-  implemented: "Implemented",
-  available: "Built, not live",
-  "not-connected": "Not connected",
-};
 
 const stateClass: Record<CapabilityState, string> = {
   implemented: "text-accent-strong border-accent",
@@ -91,8 +86,10 @@ const stateClass: Record<CapabilityState, string> = {
  * after verifying the visitor's session (see docs/ARCHITECTURE.md §3). Only
  * the caller decides which projection is shown; this file never reads a cookie.
  */
-export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isAuthorized: boolean }) {
-  const project = getProject(slug, isAuthorized);
+export async function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isAuthorized: boolean }) {
+  const { locale, t: ui, content } = await getI18n();
+  const t = ui.projectCaseStudy;
+  const project = content.project(slug, isAuthorized);
   if (!project) notFound();
 
   // If a project has no case study sections yet, 404
@@ -100,26 +97,28 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
     notFound();
   }
 
-  const others = getOtherProjects(project.slug, isAuthorized);
+  const others = content.otherProjects(project.slug, isAuthorized);
   const next = others.find((p) => p.sections && p.sections.length > 0) || others[0];
-  const relatedPosts = getPostsForProject(project.slug, isAuthorized);
+  const relatedPosts = content.postsForProject(project.slug, isAuthorized);
 
+  const path = `/work/${project.slug}/case-study`;
+  const translated = isPageTranslated(locale, path);
   const crumbs = [
-    { name: "Home", href: "/" },
-    { name: "Work", href: "/work" },
+    { name: t.homeCrumb, href: "/" },
+    { name: t.workCrumb, href: "/work" },
     { name: project.name, href: `/work/${project.slug}` },
-    { name: "Full Case Study", href: `/work/${project.slug}/case-study` },
+    { name: t.fullCaseStudyCrumb, href: `/work/${project.slug}/case-study` },
   ];
 
   const schema = graph(
     {
       "@type": "TechArticle",
-      "@id": absoluteUrl(`/work/${project.slug}/case-study#article`),
-      url: absoluteUrl(`/work/${project.slug}/case-study`),
-      name: `${project.fullName}: Technical Case Study`,
+      "@id": pageUrl(locale, `/work/${project.slug}/case-study#article`),
+      url: pageUrl(locale, `/work/${project.slug}/case-study`),
+      name: fill(ui.seo.caseStudySchemaName, { project: project.fullName }),
       headline: project.tagline,
       abstract: project.summary,
-      inLanguage: "en-MY",
+      inLanguage: LOCALE_META[translated ? locale : "en"].bcp47,
       author: { "@id": PERSON_ID },
       creator: { "@id": PERSON_ID },
       keywords: project.tech.join(", "),
@@ -128,8 +127,8 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
       // removed: neither describes a case study, and the second read as a
       // claim about the author.
       isPartOf: { "@id": WEBSITE_ID },
-      about: { "@id": absoluteUrl(`/work/${project.slug}`) },
-      mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/work/${project.slug}/case-study`) },
+      about: { "@id": pageUrl(locale, `/work/${project.slug}`) },
+      mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl(locale, `/work/${project.slug}/case-study`) },
       image: [absoluteUrl(project.shareImage?.src ?? "/opengraph-image")],
       // Dates read from the project's git history (see `Project.published`);
       // a project without them simply carries none.
@@ -138,12 +137,13 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
         ? { dateModified: publishedAt((project.updated ?? project.published)!) }
         : {}),
     },
-    breadcrumbSchema(crumbs)
+    breadcrumbSchema(crumbs, locale)
   );
 
   return (
     <article className="scroll-smooth bg-bg">
       <JsonLd data={schema} />
+      <TranslationNotice path={path} />
 
       {/* =========================================================================
           LEVEL 3: FULL CASE STUDY & DEEP TECHNICAL ARCHITECTURE
@@ -159,12 +159,12 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
               className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent transition-colors hover:text-accent-strong"
             >
               <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
-              <span>Back to Project Overview</span>
+              <span>{t.backToOverview}</span>
             </Link>
 
             <span className="hidden sm:inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-text-faint">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              Full Technical Case Study
+              {t.fullTechnicalCaseStudy}
             </span>
           </div>
         </Container>
@@ -179,17 +179,17 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-accent/15 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-accent">
                 <BookOpen size={13} className="shrink-0" />
-                Full Case Study
+                {t.fullCaseStudyBadge}
               </span>
 
               <span className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 font-mono text-xs text-text-faint">
                 <Layers size={12} className="shrink-0" />
-                {project.category}
+                {content.projectCategoryLabel(project.category)}
               </span>
 
               {project.confidential && (
                 <span className="inline-flex items-center gap-1 rounded-lg border border-border-strong px-2.5 py-1 font-mono text-xs text-text-faint">
-                  <Lock size={12} className="shrink-0" /> NDA-Safe Architecture
+                  <Lock size={12} className="shrink-0" /> {t.ndaSafeArchitecture}
                 </span>
               )}
             </div>
@@ -201,7 +201,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
                   {/* Same look as the overview's heading, a different heading
                       to a screen reader and a crawler: this page is the case
                       study, not the project summary. */}
-                  <span className="sr-only">: full technical case study</span>
+                  <span className="sr-only">{t.srCaseStudySuffix}</span>
                 </h1>
                 <p className="mt-3 text-lg text-text-muted sm:text-xl">{project.fullName}</p>
               </div>
@@ -220,10 +220,10 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
               <div className="border-b border-border/60 pb-3 sm:border-b-0 sm:border-r sm:pr-4 sm:pb-0">
                 <div className="flex items-center gap-1.5 text-accent">
                   <User size={14} className="shrink-0" />
-                  <span className="font-mono text-[11px] uppercase tracking-wider font-bold">Role</span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider font-bold">{t.role}</span>
                 </div>
                 <div className="mt-1.5 text-sm font-bold text-text">
-                  {project.role || "Sole Developer"}
+                  {project.role || t.soleDeveloper}
                 </div>
                 {project.roleScope && (
                   <p className="mt-1 text-xs text-text-muted">{project.roleScope}</p>
@@ -233,7 +233,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
               <div className="border-b border-border/60 pb-3 sm:border-b-0 lg:border-r lg:pr-4 lg:pb-0">
                 <div className="flex items-center gap-1.5 text-text-faint">
                   <Building2 size={14} className="shrink-0" />
-                  <span className="font-mono text-[11px] uppercase tracking-wider">Affiliation / Client</span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider">{t.affiliationClient}</span>
                 </div>
                 <div className="mt-1.5 text-sm font-medium text-text">{project.affiliation}</div>
               </div>
@@ -241,17 +241,17 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
               <div className="border-b border-border/60 pb-3 sm:border-b-0 sm:border-r sm:pr-4 sm:pb-0">
                 <div className="flex items-center gap-1.5 text-text-faint">
                   <Calendar size={14} className="shrink-0" />
-                  <span className="font-mono text-[11px] uppercase tracking-wider">Timeline</span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider">{t.timeline}</span>
                 </div>
                 <div className="mt-1.5 text-sm font-medium text-text">{project.period}</div>
               </div>
 
               <div>
                 <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint block">
-                  Documentation Level
+                  {t.docLevel}
                 </span>
                 <div className="mt-1.5 text-sm font-semibold text-accent">
-                  {project.sections.length} Engineering Sections
+                  {fill(t.engineeringSections, { count: project.sections.length })}
                 </div>
               </div>
             </div>
@@ -261,14 +261,14 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
 
       {/* Operational Workflow (if present) */}
       {project.workflow.length > 0 ? (
-        <section aria-label="Process Workflow" className="border-b border-border py-12 sm:py-16 bg-bg-elevated/20">
+        <section aria-label={t.workflowAria} className="border-b border-border py-12 sm:py-16 bg-bg-elevated/20">
           <Container>
             <Reveal>
               <div className="flex items-center justify-between border-b border-border/70 pb-4">
                 <h2 className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent">
-                  Operational Workflow & State Machine
+                  {t.workflowTitle}
                 </h2>
-                <span className="font-mono text-xs text-text-faint">End-to-End Pipeline</span>
+                <span className="font-mono text-xs text-text-faint">{t.endToEndPipeline}</span>
               </div>
               <ol className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-4">
                 {project.workflow.map((step, i) => (
@@ -299,7 +299,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
                 <h2 className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent">
                   {project.ecosystem.label}
                 </h2>
-                <span className="font-mono text-xs text-text-faint">Separate systems</span>
+                <span className="font-mono text-xs text-text-faint">{t.separateSystems}</span>
               </div>
               <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
                 {project.ecosystem.systems.map((system) => {
@@ -321,7 +321,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
                           href={href}
                           className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-accent-strong"
                         >
-                          {system.slug ? "Read its case study" : "Read more"}
+                          {system.slug ? t.readCaseStudy : t.readMore}
                           <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                         </Link>
                       ) : null}
@@ -372,7 +372,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
                           href={figure.src}
                           target="_blank"
                           rel="noopener"
-                          aria-label={`Open full size: ${figure.alt}`}
+                          aria-label={fill(t.openFullSizeAria, { alt: figure.alt })}
                           className="block overflow-hidden rounded-2xl border border-border bg-bg-elevated shadow-[var(--shadow-card)] transition-colors hover:border-border-strong"
                         >
                           <Image
@@ -409,11 +409,10 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
           {project.status && project.status.length > 0 ? (
             <Reveal className="mt-20 border-t border-border pt-16">
               <h2 className="text-2xl font-bold tracking-tight text-text">
-                What&apos;s live, and what isn&apos;t
+                {t.statusTitle}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-text-muted">
-                &ldquo;It exists in the repository&rdquo; and &ldquo;it runs in production&rdquo; are
-                different claims. This is the difference, stated rather than left to be assumed.
+                {t.statusSubtitle}
               </p>
               <ul className="mt-6 flex flex-col divide-y divide-border border-t border-b border-border">
                 {project.status.map((item) => (
@@ -421,7 +420,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
                     <span
                       className={`inline-flex h-fit shrink-0 items-center rounded-full border px-3 py-1 font-mono text-[11px] uppercase tracking-wide sm:w-36 sm:justify-center ${stateClass[item.state]}`}
                     >
-                      {stateLabel[item.state]}
+                      {t.statusLabels[item.state]}
                     </span>
                     <span className="flex-1">
                       <span className="block text-sm font-semibold text-text">{item.label}</span>
@@ -438,7 +437,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
           {/* Grouped Tech Stack */}
           {project.techGroups && project.techGroups.length > 0 ? (
             <Reveal className="mt-16 border-t border-border pt-16">
-              <h2 className="text-2xl font-bold tracking-tight text-text">Technical stack</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-text">{t.technicalStack}</h2>
               <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2">
                 {project.techGroups.map((group) => (
                   <div key={group.label}>
@@ -459,7 +458,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
           {/* Limitations */}
           {project.limitations && project.limitations.length > 0 ? (
             <Reveal className="mt-16 border-t border-border pt-16">
-              <h2 className="text-2xl font-bold tracking-tight text-text">Limitations</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-text">{t.limitations}</h2>
               <ul className="mt-5 flex flex-col gap-3">
                 {project.limitations.map((item) => (
                   <li key={item} className="flex gap-3 text-base leading-relaxed text-text-muted">
@@ -477,7 +476,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
           {/* Roadmap */}
           {project.roadmap && project.roadmap.length > 0 ? (
             <Reveal className="mt-16 border-t border-border pt-16">
-              <h2 className="text-2xl font-bold tracking-tight text-text">What&apos;s next</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-text">{t.whatsNext}</h2>
               <ol className="mt-5 flex flex-col gap-3">
                 {project.roadmap.map((item, i) => (
                   <li key={item} className="flex gap-3 text-base leading-relaxed text-text-muted">
@@ -494,7 +493,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
           {/* Source and links */}
           {project.links && project.links.length > 0 ? (
             <Reveal className="mt-16 border-t border-border pt-16">
-              <h2 className="text-2xl font-bold tracking-tight text-text">Source and further reading</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-text">{t.sourceLinks}</h2>
               <div className="mt-6 flex flex-wrap gap-3">
                 {project.links.map((link) => (
                   <ButtonLink
@@ -515,29 +514,23 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
             <Reveal className="mt-14 rounded-2xl border border-border-strong bg-bg-elevated p-6">
               <p className="flex items-start gap-3 text-sm leading-relaxed text-text-muted">
                 <Lock size={16} className="mt-0.5 shrink-0 text-text-faint" />
-                {project.confidentialNotice ?? (
-                  <>
-                    This system is proprietary software built for a live business operation. This page
-                    describes it at a level that&apos;s safe to share publicly: no internal screenshots,
-                    data, or credentials.
-                  </>
-                )}
+                {project.confidentialNotice ?? t.defaultConfidentialNotice}
               </p>
             </Reveal>
           ) : null}
 
           {/* Explicit Back to Overview CTA Banner */}
           <Reveal className="mt-20 rounded-3xl border-2 border-border bg-bg-elevated p-8 sm:p-10 text-center shadow-sm black:shadow-none">
-            <h3 className="text-xl font-bold text-text">Finished the technical breakdown?</h3>
+            <h3 className="text-xl font-bold text-text">{t.finishedTitle}</h3>
             <p className="mt-2 max-w-md mx-auto text-sm text-text-muted">
-              Return to the concise HR overview or discover other projects in the portfolio.
+              {t.finishedDesc}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
               <ButtonLink href={`/work/${project.slug}`} variant="primary">
-                <ArrowLeft size={15} /> Back to Project Overview
+                <ArrowLeft size={15} /> {t.backToOverview}
               </ButtonLink>
               <ButtonLink href="/work" variant="secondary">
-                All Projects
+                {t.allProjects}
               </ButtonLink>
             </div>
           </Reveal>
@@ -546,10 +539,10 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
 
       {/* Related Writing */}
       {relatedPosts.length > 0 ? (
-        <section aria-label="Related writing" className="border-t border-border py-16">
+        <section aria-label={ui.projectOverview.writingFromWork} className="border-t border-border py-16">
           <Container className="max-w-3xl">
             <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-text-faint">
-              Writing from this work
+              {ui.projectOverview.writingFromWork}
             </h2>
             <div className="mt-6 flex flex-col gap-6">
               {relatedPosts.map((post) => (
@@ -581,7 +574,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
             className="group flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-text-muted transition-colors hover:text-accent"
           >
             <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
-            <span>Back to {project.name} Overview</span>
+            <span>{fill(t.backToProjectOverview, { project: project.name })}</span>
           </Link>
 
           {next && next.slug !== project.slug ? (
@@ -589,7 +582,7 @@ export function ProjectCaseStudyView({ slug, isAuthorized }: { slug: string; isA
               href={`/work/${next.slug}/case-study`}
               className="group flex items-center gap-3 text-text-muted transition-colors hover:text-text"
             >
-              <span className="text-xs uppercase tracking-wide text-text-faint">Next Case Study</span>
+              <span className="text-xs uppercase tracking-wide text-text-faint">{t.nextCaseStudy}</span>
               <span className="flex items-center gap-1.5 text-base font-medium text-text">
                 {next.name}
                 <ArrowRight

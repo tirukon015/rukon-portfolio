@@ -54,13 +54,22 @@ jobs:
       - name: Dependency audit (production dependencies)
         run: npm audit --omit=dev --audit-level=high
 
+      - name: Translation files
+        run: npm run check:translations
+
       - name: Article audit (links, duplicates, metadata)
         run: npm run audit:articles
 
       - name: Build Next.js
         run: npm run build
 
+      # VERCEL=1 makes the first-visit router read the country header, as it does
+      # in production. The secrets are throwaway values for this run only.
       - name: Start the production build
+        env:
+          VERCEL: "1"
+          ADMIN_PASSWORD: ci-throwaway-password
+          ADMIN_SECRET: ci-throwaway-admin-secret-0123456789abcdef
         run: |
           npx next start -p 3100 &
           for i in $(seq 1 60); do curl -sf http://localhost:3100/robots.txt >/dev/null && exit 0; sleep 1; done
@@ -70,6 +79,13 @@ jobs:
       # robots, 404s and the confidentiality scan of pages and browser chunks.
       - name: Site check
         run: npm run check:site
+
+      # Signs in as the administrator, changes language settings and checks that
+      # routing and cached pages follow. Puts the defaults back.
+      - name: Language settings, end to end
+        env:
+          ADMIN_PASSWORD: ci-throwaway-password
+        run: npm run check:languages
 
       # Redirects, error statuses, security headers, and every API route's
       # refusals. Sends nothing that would succeed, so it needs no secret.

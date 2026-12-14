@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { Check, Eclipse, Moon, Sun, type LucideIcon } from "lucide-react";
+import type { UiDictionary } from "@/content/locales/en/ui";
+import { fill } from "@/lib/i18n/text";
 import { useMounted } from "@/lib/use-mounted";
 
 /**
@@ -12,10 +14,10 @@ import { useMounted } from "@/lib/use-mounted";
  * the third theme existed keep working unchanged.
  */
 export const THEMES = [
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-  { value: "black", label: "Premium Black", Icon: Eclipse },
-] as const satisfies readonly { value: string; label: string; Icon: LucideIcon }[];
+  { value: "light", Icon: Sun },
+  { value: "dark", Icon: Moon },
+  { value: "black", Icon: Eclipse },
+] as const satisfies readonly { value: string; Icon: LucideIcon }[];
 
 type ThemeValue = (typeof THEMES)[number]["value"];
 
@@ -27,7 +29,7 @@ const isThemeValue = (value: string | undefined): value is ThemeValue =>
  * opening a three-item menu. A menu rather than a cycle, so each theme is
  * named and the active one is marked, not guessed from an icon.
  */
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({ className, t }: { className?: string; t: UiDictionary["theme"] }) {
   const { theme, resolvedTheme, setTheme } = useTheme();
   // Avoid a hydration mismatch: the real theme is only known client-side.
   const mounted = useMounted();
@@ -75,7 +77,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={mounted ? `Theme: ${current.label}. Change theme` : "Change theme"}
+        aria-label={mounted ? fill(t.currentAria, { theme: t[current.value] }) : t.change}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -92,14 +94,14 @@ export function ThemeToggle({ className }: { className?: string }) {
         <div
           id={menuId}
           role="menu"
-          aria-label="Theme"
+          aria-label={t.menuAria}
           className="absolute right-0 top-full z-50 mt-2 w-48 rounded-lg border border-border-strong bg-bg-elevated p-1 shadow-[var(--shadow-lift)]"
           onBlur={(event) => {
             // Tabbing out of the menu closes it.
             if (!rootRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
           }}
         >
-          {THEMES.map(({ value, label, Icon }, index) => {
+          {THEMES.map(({ value, Icon }, index) => {
             const selected = value === active;
             return (
               <button
@@ -136,7 +138,7 @@ export function ThemeToggle({ className }: { className?: string }) {
                 }`}
               >
                 <Icon size={15} aria-hidden="true" />
-                <span className="flex-1 whitespace-nowrap">{label}</span>
+                <span className="flex-1 whitespace-nowrap">{t[value]}</span>
                 {selected ? <Check size={14} aria-hidden="true" /> : null}
               </button>
             );

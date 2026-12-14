@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -21,18 +20,15 @@ import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ProjectMark } from "@/components/ui/project-mark";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getProject, getOtherProjects, projects } from "@/content/projects";
-import { getPostsForProject, postExcerpt } from "@/content/posts";
-import {
-  absoluteUrl,
-  brandedTitle,
-  breadcrumbSchema,
-  graph,
-  openGraphFor,
-  PERSON_ID,
-  twitterFor,
-  WEBSITE_ID,
-} from "@/lib/seo";
+import { TranslationNotice } from "@/components/ui/translation-notice";
+import { projects } from "@/content/projects";
+import { postExcerpt } from "@/content/posts";
+import { LOCALE_META } from "@/lib/i18n/locales";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
+import { getI18n } from "@/lib/i18n/server";
+import { isPageTranslated } from "@/lib/i18n/translation-status";
+import { absoluteUrl, brandedTitle, breadcrumbSchema, graph, pageUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
+import { Link } from "@/components/ui/link";
 
 
 export function projectOverviewStaticParams() {
@@ -40,8 +36,9 @@ export function projectOverviewStaticParams() {
 }
 
 /** Always the public projection: metadata is public by definition. */
-export function projectOverviewMetadata(slug: string): Metadata {
-  const project = getProject(slug);
+export async function projectOverviewMetadata(slug: string): Promise<Metadata> {
+  const { locale, content } = await getI18n();
+  const project = content.project(slug);
   if (!project) return {};
 
   // What the project is, not the page type: "RPOMS: Project Overview" told a
@@ -49,28 +46,14 @@ export function projectOverviewMetadata(slug: string): Metadata {
   const title = brandedTitle(project.seoTitle ?? project.fullName);
   // The summary is a paragraph; search and share snippets want one sentence.
   const description = project.seoDescription ?? (project.hrOverview?.valueProposition || project.tagline);
-  return {
+  return pageMetadata({
+    locale,
+    path: `/work/${project.slug}`,
     title: { absolute: title },
     description,
-    alternates: { canonical: `/work/${project.slug}` },
-    openGraph: openGraphFor({
-      title,
-      description,
-      url: `/work/${project.slug}`,
-      type: "article",
-      ...(project.shareImage
-        ? {
-            image: {
-              url: project.shareImage.src,
-              width: project.shareImage.width,
-              height: project.shareImage.height,
-              alt: project.shareImage.alt,
-            },
-          }
-        : {}),
-    }),
-    twitter: twitterFor(title, description, project.shareImage?.src),
-  };
+    type: "article",
+    image: project.shareImage && { ...project.shareImage, url: project.shareImage.src },
+  });
 }
 
 /**
@@ -81,47 +64,52 @@ export function projectOverviewMetadata(slug: string): Metadata {
  * after verifying the visitor's session (see docs/ARCHITECTURE.md §3). Only
  * the caller decides which projection is shown; this file never reads a cookie.
  */
-export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAuthorized: boolean }) {
-  const project = getProject(slug, isAuthorized);
+export async function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAuthorized: boolean }) {
+  const { locale, t: ui, content } = await getI18n();
+  const t = ui.projectOverview;
+  const project = content.project(slug, isAuthorized);
   if (!project) notFound();
 
-  const others = getOtherProjects(project.slug, isAuthorized);
+  const others = content.otherProjects(project.slug, isAuthorized);
   const next = others[0];
-  const relatedPosts = getPostsForProject(project.slug, isAuthorized);
+  const relatedPosts = content.postsForProject(project.slug, isAuthorized);
   const hasCaseStudy = Boolean(project.sections && project.sections.length > 0);
 
+  const path = `/work/${project.slug}`;
+  const translated = isPageTranslated(locale, path);
   const crumbs = [
-    { name: "Home", href: "/" },
-    { name: "Work", href: "/work" },
+    { name: t.homeCrumb, href: "/" },
+    { name: t.workCrumb, href: "/work" },
     { name: project.name, href: `/work/${project.slug}` },
   ];
 
   const schema = graph(
     {
       "@type": "CreativeWork",
-      "@id": absoluteUrl(`/work/${project.slug}`),
-      url: absoluteUrl(`/work/${project.slug}`),
+      "@id": pageUrl(locale, `/work/${project.slug}`),
+      url: pageUrl(locale, `/work/${project.slug}`),
       name: project.fullName,
       alternateName: project.name,
       headline: project.tagline,
       abstract: project.summary,
-      inLanguage: "en-MY",
+      inLanguage: LOCALE_META[translated ? locale : "en"].bcp47,
       author: { "@id": PERSON_ID },
       creator: { "@id": PERSON_ID },
       keywords: project.tech.join(", "),
       isPartOf: { "@id": WEBSITE_ID },
-      mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/work/${project.slug}`) },
+      mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl(locale, `/work/${project.slug}`) },
       image: [absoluteUrl(project.shareImage?.src ?? "/opengraph-image")],
       ...(project.links?.length
         ? { sameAs: project.links.filter((l) => l.external).map((l) => l.href) }
         : {}),
     },
-    breadcrumbSchema(crumbs)
+    breadcrumbSchema(crumbs, locale)
   );
 
   return (
     <article className="scroll-smooth">
       <JsonLd data={schema} />
+      <TranslationNotice path={path} />
 
       {/* =========================================================================
           LEVEL 2: EXECUTIVE HR-FRIENDLY PROJECT OVERVIEW (THE HOOK)
@@ -134,7 +122,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             <Breadcrumbs items={crumbs} />
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-              HR Project Overview
+              {t.hrOverviewBadge}
             </span>
           </div>
 
@@ -142,12 +130,12 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
           <Reveal className="mt-8 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center rounded-lg bg-accent/10 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                {project.category}
+                {content.projectCategoryLabel(project.category)}
               </span>
 
               {project.confidential ? (
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong px-2.5 py-0.5 font-mono text-xs text-text-faint">
-                  <Lock size={12} className="shrink-0" /> NDA-Safe Overview
+                  <Lock size={12} className="shrink-0" /> {t.ndaSafeOverview}
                 </span>
               ) : (
                 <span className="inline-flex items-center rounded-lg border border-border px-2.5 py-0.5 font-mono text-xs text-text-faint">
@@ -157,13 +145,13 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
 
               {project.kind !== "professional" && (
                 <span className="inline-flex items-center rounded-lg border border-border px-2.5 py-0.5 font-mono text-xs text-text-faint">
-                  {project.kind === "university-project" ? "University Project" : "Personal Project"}
+                  {project.kind === "university-project" ? t.universityProject : t.personalProject}
                 </span>
               )}
 
               {hasCaseStudy && (
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent/[0.04] px-2.5 py-0.5 font-mono text-xs text-accent">
-                  <BookOpen size={11} /> Case Study Ready
+                  <BookOpen size={11} /> {t.caseStudyReady}
                 </span>
               )}
             </div>
@@ -187,7 +175,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             {/* High-Impact Value Proposition Callout */}
             <div className="mt-6 rounded-2xl border-2 border-accent/30 bg-accent/[0.05] p-5 sm:p-6 shadow-sm black:shadow-none">
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-accent block mb-1.5">
-                Core Value Proposition
+                {t.coreValueProp}
               </span>
               <p className="text-lg sm:text-xl font-medium leading-relaxed text-text">
                 {project.hrOverview?.valueProposition || project.tagline}
@@ -224,11 +212,11 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             <div className="border-b border-border/60 pb-4 sm:border-b-0 sm:border-r sm:pr-4 sm:pb-0">
               <dt className="flex items-center gap-1.5 text-accent font-mono text-[11px] uppercase tracking-wider font-bold">
                 <User size={14} className="shrink-0" aria-hidden="true" />
-                Role
+                {t.role}
               </dt>
               <dd className="mt-2">
                 <span className="block text-base font-bold text-text">
-                  {project.hrOverview?.role || "Sole Developer"}
+                  {project.hrOverview?.role || t.soleDeveloper}
                 </span>
                 {project.hrOverview?.roleScope && (
                   <span className="mt-1 block text-xs leading-normal text-text-muted">
@@ -241,7 +229,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             <div className="border-b border-border/60 pb-4 sm:border-b-0 lg:border-r lg:pr-4 lg:pb-0">
               <dt className="flex items-center gap-1.5 text-text-faint font-mono text-[11px] uppercase tracking-wider">
                 <Building2 size={14} className="shrink-0" aria-hidden="true" />
-                Context / Client
+                {t.contextClient}
               </dt>
               <dd className="mt-2 text-sm font-semibold text-text">
                 {project.hrOverview?.context || project.affiliation}
@@ -251,7 +239,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             <div className="border-b border-border/60 pb-4 sm:border-b-0 sm:border-r sm:pr-4 sm:pb-0">
               <dt className="flex items-center gap-1.5 text-text-faint font-mono text-[11px] uppercase tracking-wider">
                 <Calendar size={14} className="shrink-0" aria-hidden="true" />
-                Timeline / Period
+                {t.timelinePeriod}
               </dt>
               <dd className="mt-2 text-sm font-semibold text-text">{project.period}</dd>
             </div>
@@ -259,9 +247,9 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             <div>
               <dt className="flex items-center gap-1.5 text-text-faint font-mono text-[11px] uppercase tracking-wider">
                 <FolderGit2 size={14} className="shrink-0" aria-hidden="true" />
-                Category
+                {t.category}
               </dt>
-              <dd className="mt-2 text-sm font-bold text-accent">{project.category}</dd>
+              <dd className="mt-2 text-sm font-bold text-accent">{content.projectCategoryLabel(project.category)}</dd>
             </div>
            </dl>
           </Reveal>
@@ -270,9 +258,9 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
           <Reveal delayMs={120} className="mt-8 rounded-2xl border border-border bg-bg-elevated p-6 sm:p-8 shadow-[var(--shadow-card)]">
             <div className="flex items-center justify-between border-b border-border/80 pb-4">
               <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                Key Highlights & Practical Impact
+                {t.keyHighlightsTitle}
               </h2>
-              <span className="font-mono text-xs text-text-faint">Executive Scan</span>
+              <span className="font-mono text-xs text-text-faint">{t.executiveScan}</span>
             </div>
 
             <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -287,7 +275,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             {/* Core Tech Stack */}
             <div className="mt-8 border-t border-border pt-6">
               <span className="block font-mono text-[11px] uppercase tracking-wider text-text-faint mb-3">
-                Technologies Used
+                {t.technologiesUsed}
               </span>
               <div className="flex flex-wrap gap-2">
                 {(project.hrOverview?.technologies || project.tech).map((t) => (
@@ -307,13 +295,13 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
               <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-2xl">
                   <span className="inline-flex items-center gap-2 rounded-md bg-accent/15 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-accent">
-                    LEVEL 2 — DEEP TECHNICAL PROOF
+                    {t.deepProofBadge}
                   </span>
                   <h2 className="mt-4 text-2xl font-bold tracking-tight text-text sm:text-3xl lg:text-4xl">
-                    Ready to explore the build?
+                    {t.readyToExplore}
                   </h2>
                   <p className="mt-3 text-base leading-relaxed text-text-muted sm:text-lg">
-                    A detailed look at the end-to-end architecture, process workflows, key engineering decisions, live production capabilities, challenges, and results.
+                    {t.readyToExploreDesc}
                   </p>
                 </div>
 
@@ -323,7 +311,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
                     variant="primary"
                     className="gap-3 text-base font-semibold px-8 py-4 shadow-md black:shadow-none"
                   >
-                    <span>View Full Case Study</span>
+                    <span>{t.viewFullCaseStudy}</span>
                     <ArrowRight size={18} />
                   </ButtonLink>
 
@@ -364,7 +352,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             <Reveal delayMs={200} className="mt-8 rounded-xl border border-border bg-bg-elevated/30 p-4">
               <p className="flex items-center gap-2.5 font-mono text-xs text-text-faint">
                 <Lock size={13} className="shrink-0 text-text-faint" />
-                This system is proprietary commercial software. Information presented here is scoped for public review without disclosing internal credentials or customer records.
+                {t.ndaNotice}
               </p>
             </Reveal>
           )}
@@ -373,10 +361,10 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
 
       {/* Related Writing (if any) */}
       {relatedPosts.length > 0 ? (
-        <section aria-label="Related writing" className="border-t border-border py-14">
+        <section aria-label={ui.projectOverview.writingFromWork} className="border-t border-border py-14">
           <Container className="max-w-3xl">
             <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-text-faint">
-              Writing from this work
+              {ui.projectOverview.writingFromWork}
             </h2>
             <div className="mt-6 flex flex-col gap-6">
               {relatedPosts.map((post) => (
@@ -407,7 +395,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
             href="/work"
             className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-text-muted transition-colors hover:text-accent"
           >
-            <ArrowLeft size={14} /> Back to all projects
+            <ArrowLeft size={14} /> {t.backToAllProjects}
           </Link>
 
           {next ? (
@@ -415,7 +403,7 @@ export function ProjectOverviewView({ slug, isAuthorized }: { slug: string; isAu
               href={`/work/${next.slug}`}
               className="group flex items-center gap-3 text-text-muted transition-colors hover:text-text"
             >
-              <span className="text-xs uppercase tracking-wide text-text-faint">Next project</span>
+              <span className="text-xs uppercase tracking-wide text-text-faint">{t.nextProject}</span>
               <span className="flex items-center gap-1.5 text-base font-medium text-text">
                 {next.name}
                 <ArrowRight

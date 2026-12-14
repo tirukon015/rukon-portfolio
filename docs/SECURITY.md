@@ -73,6 +73,9 @@ leak.
   own origin (`src/lib/request-origin.ts`). Admin actions, sign-out, CV upload
   and the forms require an exact match.
 - Cookies are SameSite=Lax, and nothing changes state on GET.
+- Language settings are changed only with the admin session; every change is
+  recorded in `i18n_audit_logs`. The `portfolio_locale` cookie holds a language
+  code, is checked against the list, and can never send a visitor off the site.
 - A visitor cannot approve their own request: approval needs the admin
   session, or a decision link signed with `ACCESS_SECRET` that is only ever
   emailed to the owner.

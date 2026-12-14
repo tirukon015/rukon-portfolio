@@ -39,28 +39,80 @@ const locationOf = (r) => {
 // ------------------------------------------------------------ redirects
 // One hop each, to a page that answers 200. A chain or a loop fails here.
 const redirects = [
-  ["/blog/category/operations", "/blog/category/building-real-systems", 308],
-  ["/blog/category/ui-ux", "/blog/category/ui-ux-and-product", 308],
-  ["/blog/why-production-operations-need-digital-systems", "/blog/common-problems-manual-production-tracking", 308],
-  ["/work/enterprise-device-operations", "/work/rpoms", 308],
-  ["/work/enterprise-device-operations/case-study", "/work/rpoms/case-study", 308],
-  ["/work/erth", "/work/e-waste-circularity-platform", 308],
-  ["/about", "/#about", 307],
-  ["/contact", "/#contact", 307],
-  ["/resume", "/cv", 307],
-  ["/projects", "/work", 307],
-  ["/projects/rpoms", "/work/rpoms", 307],
-  ["/articles", "/blog", 307],
+  ["/blog/category/operations", "/en/blog/category/building-real-systems", 308],
+  ["/blog/category/ui-ux", "/en/blog/category/ui-ux-and-product", 308],
+  ["/blog/why-production-operations-need-digital-systems", "/en/blog/common-problems-manual-production-tracking", 308],
+  ["/work/enterprise-device-operations", "/en/work/rpoms", 308],
+  ["/work/enterprise-device-operations/case-study", "/en/work/rpoms/case-study", 308],
+  ["/work/erth", "/en/work/e-waste-circularity-platform", 308],
+  ["/about", "/en#about", 307],
+  ["/contact", "/en#contact", 307],
+  ["/resume", "/en/cv", 307],
+  ["/projects", "/en/work", 307],
+  ["/projects/rpoms", "/en/work/rpoms", 307],
+  ["/articles", "/en/blog", 307],
   ["/rss.xml", "/feed.xml", 307],
+  // Pages used to have no language in their address. Permanent, one hop.
+  ["/work", "/en/work", 308],
+  ["/work/rpoms", "/en/work/rpoms", 308],
+  ["/work/rpoms/case-study", "/en/work/rpoms/case-study", 308],
+  ["/blog", "/en/blog", 308],
+  ["/blog/page/2", "/en/blog/page/2", 308],
+  ["/blog/category/ai-and-automation", "/en/blog/category/ai-and-automation", 308],
+  ["/blog/one-pure-function-for-preview-and-commit?utm_source=x", "/en/blog/one-pure-function-for-preview-and-commit?utm_source=x", 308],
+  ["/cv", "/en/cv", 308],
+  ["/access", "/en/access", 308],
+  ["/en/blog/page/1", "/en/blog", 308],
+  // The guessed addresses work under a language too.
+  ["/en/about", "/en#about", 307],
+  ["/en/resume", "/en/cv", 307],
+  ["/en/projects/rpoms", "/en/work/rpoms", 307],
   // Trailing slashes are removed, so each page has one address.
-  ["/blog/", "/blog", 308],
-  ["/work/rpoms/", "/work/rpoms", 308],
+  ["/en/blog/", "/en/blog", 308],
+  ["/en/work/rpoms/", "/en/work/rpoms", 308],
 ];
 for (const [from, to, status] of redirects) {
   const r = await get(from);
   check(`redirect ${from}`, r.status === status && locationOf(r) === to, `got ${r.status} -> ${locationOf(r)}, wanted ${status} -> ${to}`);
-  const target = await get(to.split("#")[0] || "/");
+  const target = await get(to.split("#")[0]);
   check(`redirect target ${to}`, target.status === 200, `status ${target.status}`);
+}
+
+// --------------------------------------------------- the language router
+// `/` sends each visitor to a language. The answer depends on the visitor,
+// so it must never be cached or permanent.
+{
+  const visit = (cookie, headers = {}) => get("/?utm_source=x", { headers: { ...headers, ...(cookie ? { cookie } : {}) } });
+  const plain = await visit();
+  check("/ redirects temporarily", plain.status === 307, `status ${plain.status}`);
+  check("/ goes to English and keeps the query", locationOf(plain) === "/en?utm_source=x", locationOf(plain));
+  check("/ is never cached", /private/.test(plain.headers.get("cache-control") || "") && /no-store/.test(plain.headers.get("cache-control") || ""), plain.headers.get("cache-control"));
+  check("/ varies by cookie", /cookie/i.test(plain.headers.get("vary") || ""), plain.headers.get("vary"));
+  check("/ sets no cookie", !plain.headers.get("set-cookie"));
+  check("/ follows a saved English preference", locationOf(await visit("portfolio_locale=en")) === "/en?utm_source=x");
+  for (const bad of ["xx", "//evil.example", "%0d%0aSet-Cookie:x=1", ""]) {
+    check(`/ ignores the preference "${bad}"`, locationOf(await visit(`portfolio_locale=${bad}`)) === "/en?utm_source=x");
+  }
+  // Off Vercel the country header is the client's own claim and is ignored;
+  // on Vercel the platform overwrites it. Either way it cannot cause an error.
+  check("/ survives a nonsense country", (await visit("", { "x-vercel-ip-country": "<script>" })).status === 307);
+
+  // A language is either published, or its addresses lead to the fallback.
+  const sitemap = await (await get("/sitemap.xml")).text();
+  for (const locale of ["de", "ms", "bn"]) {
+    if (sitemap.includes(`<loc>${ORIGIN}/${locale}`)) {
+      check(`/${locale} is published`, (await get(`/${locale}`)).status === 200);
+      continue;
+    }
+    for (const [path, to] of [["", "/en"], ["/work/rpoms?a=1", "/en/work/rpoms?a=1"], ["/blog", "/en/blog"]]) {
+      const r = await get(`/${locale}${path}`);
+      check(`disabled /${locale}${path} leads to English`, r.status === 307 && locationOf(r) === to, `${r.status} ${locationOf(r)}`);
+      check(`disabled /${locale}${path} is not cached`, /no-store/.test(r.headers.get("cache-control") || ""));
+    }
+    check(`a saved preference for disabled ${locale} is ignored`, locationOf(await visit(`portfolio_locale=${locale}`)) === "/en?utm_source=x");
+    const home = await (await get("/en")).text();
+    check(`the page does not offer ${locale}`, !new RegExp(`href="(${ORIGIN})?/${locale}["/]`).test(home));
+  }
 }
 
 // The deployment's Vercel address is not a second public site. `fetch` cannot
@@ -77,7 +129,7 @@ if (BASE.startsWith("http://")) {
 }
 
 // --------------------------------------------------------- error pages
-for (const path of ["/this-route-does-not-exist", "/blog/no-such-article", "/work/no-such-project", "/work/no-such-project/case-study", "/blog/category/no-such-category", "/blog/page/9999"]) {
+for (const path of ["/this-route-does-not-exist", "/wp-admin/setup.php", "/xx/work", "/EN/work", "/en/this-route-does-not-exist", "/en/blog/no-such-article", "/en/work/no-such-project", "/en/work/no-such-project/case-study", "/en/blog/category/no-such-category", "/en/blog/page/9999", "/private", "/en/private", "/en/private/work/rpoms", "/de/private/work"]) {
   const r = await get(path);
   const html = await r.text();
   check(`404 ${path}`, r.status === 404, `status ${r.status}`);
@@ -87,14 +139,14 @@ for (const path of ["/this-route-does-not-exist", "/blog/no-such-article", "/wor
 
 // A query string must not create a second indexable address.
 {
-  const html = await (await get("/blog?utm_source=test&page=2")).text();
+  const html = await (await get("/en/blog?utm_source=test&page=2")).text();
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-  check("canonical ignores the query string", canonical === `${ORIGIN}/blog`, `got ${canonical}`);
+  check("canonical ignores the query string", canonical === `${ORIGIN}/en/blog`, `got ${canonical}`);
 }
 
 // ------------------------------------------------------ security headers
 {
-  const r = await get("/");
+  const r = await get("/en");
   const want = {
     "x-content-type-options": "nosniff",
     "referrer-policy": "strict-origin-when-cross-origin",
@@ -183,7 +235,7 @@ const noStoreOrPrivate = (r) => !/public/.test(r.headers.get("cache-control") ||
   check("access request: oversized", refused(await post("/api/access/request", { name: "A".repeat(151), email: "a@example.com", reason: "reviewing" })));
 
   const missing = await get("/access/verify");
-  check("verify: no token redirects to the form", [302, 307].includes(missing.status) && locationOf(missing) === "/access?error=missing_token", `${missing.status} ${locationOf(missing)}`);
+  check("verify: no token redirects to the form", [302, 307].includes(missing.status) && locationOf(missing) === "/en/access?error=missing_token", `${missing.status} ${locationOf(missing)}`);
   // Opening a link only shows a confirmation page. Nothing is read or spent
   // until the button on it is pressed, so a mail scanner changes nothing.
   const opened = await get("/access/verify?token=abc.def.ghi");
@@ -192,7 +244,7 @@ const noStoreOrPrivate = (r) => !/public/.test(r.headers.get("cache-control") ||
   check("verify: opening a link sets no cookie", !opened.headers.get("set-cookie"));
   check("verify: confirmation page is uncacheable and keeps its address from other sites", /no-store/.test(opened.headers.get("cache-control") || "") && opened.headers.get("referrer-policy") === "same-origin");
   const forged = await post("/access/verify", "token=abc.def.ghi", { "Content-Type": "application/x-www-form-urlencoded" });
-  check("verify: forged token refused", forged.status === 303 && locationOf(forged) === "/access?error=invalid_or_expired", `${forged.status} ${locationOf(forged)}`);
+  check("verify: forged token refused", forged.status === 303 && locationOf(forged) === "/en/access?error=invalid_or_expired", `${forged.status} ${locationOf(forged)}`);
   check("verify: forged token sets no cookie", !forged.headers.get("set-cookie"));
   const crossSite = await post("/access/verify", "token=abc.def.ghi", { "Content-Type": "application/x-www-form-urlencoded", Origin: "https://evil.example" });
   check("verify: cross-site post refused", crossSite.status === 403, `status ${crossSite.status}`);
@@ -231,6 +283,32 @@ const noStoreOrPrivate = (r) => !/public/.test(r.headers.get("cache-control") ||
   const crossUpload = await get("/api/admin/cv", { method: "PUT", headers: { "Content-Type": "application/pdf", Origin: "https://evil.example" }, body: "%PDF-1.7 not really" });
   check("admin cv: cross-site upload refused", crossUpload.status === 403, `status ${crossUpload.status}`);
 
+  // Language settings: each endpoint refuses without a session, and refuses
+  // another site before looking at the session.
+  check("admin languages: reading needs a session", (await get("/api/admin/i18n")).status === 401);
+  for (const [method, path, body] of [
+    ["PUT", "settings", { fallback: "en" }],
+    ["PATCH", "languages/de", { enabled: true }],
+    ["POST", "countries", { code: "AT", locale: "en", automatic: true }],
+    ["PATCH", "countries/DE", { automatic: false }],
+    ["DELETE", "countries/DE", undefined],
+    ["POST", "restore-defaults", undefined],
+  ]) {
+    const send = (headers) => get(`/api/admin/i18n/${path}`, { method, headers: { "Content-Type": "application/json", ...headers }, body: body && JSON.stringify(body) });
+    const none = await send(sameSite);
+    check(`admin languages: ${method} ${path} needs a session`, none.status === 401, `status ${none.status}`);
+    check(`admin languages: ${method} ${path} refusal is not cached`, /no-store/.test(none.headers.get("cache-control") || ""));
+    const cross = await send({ Origin: "https://evil.example" });
+    check(`admin languages: ${method} ${path} cross-site refused`, cross.status === 403, `status ${cross.status}`);
+    check(`admin languages: ${method} ${path} without Origin refused`, (await send({})).status === 403);
+  }
+  {
+    const page = await get("/admin/language-settings");
+    const html = await page.text();
+    check("language settings page: asks for a password", /type="password"/.test(html) && !/Global fallback/.test(html));
+    check("language settings page: noindex", /noindex/.test(page.headers.get("x-robots-tag") || ""));
+  }
+
   // Sign-out changes state, so it is POST only and same-site only.
   check("logout: GET refused", (await get("/api/access/logout")).status === 405 && (await get("/api/admin/logout")).status === 405);
   check("logout: no Origin header refused", (await post("/api/access/logout", {})).status === 403 && (await post("/api/admin/logout", {})).status === 403);
@@ -253,7 +331,7 @@ const noStoreOrPrivate = (r) => !/public/.test(r.headers.get("cache-control") ||
 // A forged visitor session must get the public page, not an error and not
 // the authorized one.
 {
-  const r = await get("/work", { headers: { cookie: "portfolio_auth_session=x.9999999999.forged" } });
+  const r = await get("/en/work", { headers: { cookie: "portfolio_auth_session=x.9999999999.forged" } });
   const html = await r.text();
   check("forged session: page still renders", r.status === 200);
   check("forged session: no authorized bar", !/Authorized session|Sign out/i.test(html));
@@ -272,7 +350,7 @@ const noStoreOrPrivate = (r) => !/public/.test(r.headers.get("cache-control") ||
 
 // Content-Security-Policy and the other security headers, on every kind of response.
 {
-  for (const path of ["/", "/work/rpoms", "/blog", "/cv", "/access", "/admin/access-requests", "/api/cv/document", "/no-such-page"]) {
+  for (const path of ["/", "/en", "/en/work/rpoms", "/en/blog", "/en/cv", "/en/access", "/admin/access-requests", "/admin/language-settings", "/api/cv/document", "/no-such-page"]) {
     const r = await get(path);
     const csp = r.headers.get("content-security-policy") || "";
     const missing = ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"].filter((d) => !csp.includes(d));

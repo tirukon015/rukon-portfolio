@@ -1,0 +1,159 @@
+# Translation handover
+
+Central record of what needs translating. How to use it and what the statuses
+mean: [README.md](README.md). Updated incrementally; do not regenerate it.
+
+| | |
+| --- | --- |
+| Baseline | 2026-12-14, the release that added languages |
+| Languages live | English only |
+| Open translation items | 3 (§2), one per language |
+| Where to start | [ANTIGRAVITY_INSTRUCTIONS.md](ANTIGRAVITY_INSTRUCTIONS.md) |
+
+## 1. Current state
+
+**English is published. German, Malay and Bangla are built and switched off,
+because no translation exists.** Nobody sees them until the owner enables them.
+
+| | |
+| --- | --- |
+| Supported languages | `en`, `de`, `ms`, `bn`, at `/en/…`, `/de/…`, `/ms/…`, `/bn/…` |
+| Default language | English; every language falls back to it, text by text |
+| i18n architecture | `docs/ARCHITECTURE.md` §3a |
+| Translation files | `src/content/locales/{de,ms,bn}/`, empty today |
+| Protected non-English files | Those three directories. Claude Code does not edit their text |
+| Content management | No CMS. Typed TypeScript modules in `src/content/`; some interface text sits in components (§3) |
+
+Not translations, despite appearances: the languages listed in
+`src/content/cv.ts` (a CV fact) and the blog post
+`rtl-arabic-dashboard-in-nextjs-with-typed-i18n` (about another project).
+
+## 2. Translation tasks
+
+New content and changes to existing content both go here, told apart by `Type`.
+Newest last. Rows written while no second language exists use `none yet`.
+
+| ID | Date | Page | Content ID | Type | English change | Source | Languages | Priority | Status | Agent / evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-0001 | 2026-12-14 | all | launch set (§5.1) | New | First translation into German | §3 | `de` | High | PENDING | |
+| T-0002 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Malay | §3 | `ms` | Medium | PENDING | |
+| T-0003 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Bangla | §3 | `bn` | Medium | PENDING | |
+
+The English changed on 2026-12-14 (home title, page number in the blog heading,
+interface text moved into one dictionary) is covered by these rows.
+
+
+
+## 3. English content inventory
+
+Where all visitor-facing English lives, with the content IDs used in §2. When a
+language is first added, this inventory is the scope; §2 covers only changes
+after that.
+
+### Content modules (`src/content/`)
+
+| Content ID | Appears on | Source |
+| --- | --- | --- |
+| `site:<field>` | Hero, homepage SEO title and description, share data | `site.ts`, `site` |
+| `nav:<label>` | Header, footer | `site.ts`, `nav` |
+| `footer:<field>` | Footer | `site.ts`, `footer` |
+| `about` | `/#about` | `about.ts` |
+| `skills:<name>` | `/#capabilities` | `skills.ts`, `capabilities` and `stack` |
+| `experience:<entry>` | Homepage | `experience.ts` (confidentiality: §5.3) |
+| `education` | Markdown text views only (`ai-text`) | `education.ts` |
+| `cv:<field>` | `/cv` | `cv.ts` |
+| `project:<public slug>` | `/`, `/work`, `/work/<slug>`, `/work/<slug>/case-study` | `projects.ts`, 16 public projects (confidentiality: §5.3) |
+| `experiments` | `/work` | `projects.ts`, `experiments` |
+| `project-categories` | `/work` filter | `project-categories.ts` |
+| `post:<slug>` | `/blog/<slug>`, listings, RSS | `posts/articles/<slug>.ts`, 183 articles |
+| `blog-category:<slug>` | `/blog`, `/blog/category/<slug>` | `categories.ts` |
+
+### Interface text
+
+All of it is in `src/content/locales/en/ui.ts`, one group per area: `nav`,
+`theme`, `language`, `footer`, `hero`, `featuredWork`, `github`,
+`capabilities`, `experience`, `about`, `writing`, `contact`, `work`,
+`projectOverview`, `projectCaseStudy`, `blog`, `cv`, `access`, `errors`, `seo`.
+Content IDs: `ui:<group>`.
+
+These stay English for now, in every language: emails and their confirmation
+pages, the detail of API error messages (forms show a translated general
+message), `/llms.txt`, `/llms-full.txt`, `/index.md`, the RSS feed, and the
+"Ask your AI" prompt.
+
+`NOT REQUIRED`: the admin dashboard (`src/components/admin/`, owner only),
+`docs/`, `content-planning/`, code comments, and `faq.ts` and `process.ts` in
+`src/content/`, which no page renders.
+
+## 4. Languages
+
+| Code | Language | Status | Files |
+| --- | --- | --- | --- |
+| `en` | English | Source, published | `src/content/` and `src/content/locales/en/ui.ts` |
+| `de` | German | Translation required. Visitors from Germany get it as soon as it is enabled | `src/content/locales/de/` |
+| `ms` | Malay | Translation required. No country is routed to it until the owner says so | `src/content/locales/ms/` |
+| `bn` | Bangla | Translation required. No country is routed to it until the owner says so | `src/content/locales/bn/` |
+
+Add a row only when the owner approves a language.
+
+## 5. Technical instructions for external agents
+
+### 5.1 What a language needs before it can be enabled
+The launch set. `npm run check:translations` lists what is still missing:
+- the interface dictionary, `ui`, complete
+- `site`, `footer`, `about`, `capabilities`, `stack`, `experience`, `cv`,
+  `projectCategories`, `blogCategories`, `experiments`
+- five projects: `rpoms`, `rpoms-print-engine`, `rpoms-ai`, `researchforge`,
+  `e-waste-circularity-platform`
+
+After that, the other 11 projects and the 183 articles in any order. Until a
+page is translated it shows the English text with a notice and is not indexed.
+File format and examples: [ANTIGRAVITY_INSTRUCTIONS.md](ANTIGRAVITY_INSTRUCTIONS.md).
+
+### 5.2 Must stay unchanged
+- Every English file and URL. Add translations beside the English, never in
+  place of it.
+- Slugs, IDs, object keys, `href`, `src`, dates, image sizes, code blocks, and
+  enum values such as `category` and `implemented` / `available` /
+  `not-connected`. Translate their displayed labels only.
+- Inline markup in article text: `[label](href)` (translate the label only) and
+  `` `code` ``.
+- Personal, product, project and technology names; figures and units.
+- Meaning. Add no claims or metrics, and do not make a status sound more
+  finished than it is.
+
+### 5.3 Confidentiality: read before translating projects, experience or posts
+The source files contain confidential names. English pages are cleaned at
+render time by `src/lib/confidentiality/projector.ts`, which matches **English
+text patterns**. Do not rely on it to clean translated text.
+- Translate from the **public** text: the live page, `/llms-full.txt`, or the
+  public exports (`projects`, `publicExperience`, `publishedPosts()`). Never
+  from `allProjects`, `masterExperience` or `allPosts`.
+- Use public slugs in content IDs, file names, commits and this document.
+- Never send raw source from those files to an outside translation service.
+- These modules are `server-only`. Keep translated versions server-only too.
+
+### 5.4 Which languages need updating
+Those in the `Languages` column of each §2 row. Nothing else.
+
+### 5.5 Protecting the English version
+- Work on a branch and open a pull request; `main` deploys to production.
+- `git diff main -- src/content` should show added files only, unless the
+  approved infrastructure says otherwise.
+- Do not change redirects, the proxy matcher or access code for a text change.
+- Add no dependency without the owner's approval.
+
+### 5.6 Validation
+1. Every field of the English item has a translation; nothing is empty or left
+   in English by accident. Lists, sections and table rows match in number.
+2. `npm run check:translations -- <code>`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run audit:articles`
+   and `npm run build` pass.
+3. With the built site running, `npm run check:site`, `npm run check:functions`
+   and `npm run check:browser` pass.
+4. The translated page and its English original are both checked on desktop and
+   mobile, dark and light. The English page is unchanged.
+5. The translated page contains no confidential name (§5.3).
+6. Titles are near 60 characters and descriptions near 160.
+
+`check:translations` covers steps 1 and 5 by machine. It finds the registered
+confidential names; it cannot recognise a description that gives one away.

@@ -1,9 +1,11 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight, Lock, Building2, User, Layers } from "lucide-react";
 import { Tag } from "@/components/ui/tag";
 import { ProjectMark } from "@/components/ui/project-mark";
 import type { Project } from "@/content/projects";
+import { getI18n } from "@/lib/i18n/server";
+import { fill, plural } from "@/lib/i18n/text";
+import { Link } from "@/components/ui/link";
 
 type HRProjectCardProps = {
   project: Project;
@@ -22,7 +24,9 @@ type HRProjectCardProps = {
  * - What technologies were used? (Clean tech stack list)
  * - Clear CTA to the full technical case study.
  */
-export function HRProjectCard({ project, articleCount, eagerImage = false }: HRProjectCardProps) {
+export async function HRProjectCard({ project, articleCount, eagerImage = false }: HRProjectCardProps) {
+  const { locale, t: ui, content } = await getI18n();
+  const t = ui.work.card;
   const { hrOverview } = project;
   const href = `/work/${project.slug}`;
 
@@ -36,12 +40,12 @@ export function HRProjectCard({ project, articleCount, eagerImage = false }: HRP
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-accent/10 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-accent">
             <Layers size={12} className="shrink-0" />
-            {project.category}
+            {content.projectCategoryLabel(project.category)}
           </span>
 
           {project.confidential ? (
             <span className="inline-flex items-center gap-1 rounded-md border border-border-strong px-2 py-0.5 font-mono text-[11px] text-text-faint">
-              <Lock size={11} className="shrink-0" /> NDA-Safe
+              <Lock size={11} className="shrink-0" /> {t.ndaSafe}
             </span>
           ) : (
             <span className="inline-flex items-center rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-text-faint">
@@ -51,7 +55,7 @@ export function HRProjectCard({ project, articleCount, eagerImage = false }: HRP
 
           {project.kind !== "professional" && (
             <span className="inline-flex items-center rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-text-faint">
-              {project.kind === "university-project" ? "University Project" : "Personal Project"}
+              {project.kind === "university-project" ? t.universityProject : t.personalProject}
             </span>
           )}
         </div>
@@ -107,7 +111,7 @@ export function HRProjectCard({ project, articleCount, eagerImage = false }: HRP
         <div className="flex items-start gap-2">
           <User size={13} className="mt-0.5 shrink-0 text-accent" />
           <div>
-            <span className="block font-mono text-[10px] uppercase tracking-wider text-text-faint">Role</span>
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-text-faint">{t.role}</span>
             <span className="font-semibold text-text">{hrOverview.role}</span>
             {hrOverview.roleScope && (
               <span className="block text-[11px] leading-tight text-text-muted mt-0.5">
@@ -120,7 +124,7 @@ export function HRProjectCard({ project, articleCount, eagerImage = false }: HRP
         <div className="flex items-start gap-2">
           <Building2 size={13} className="mt-0.5 shrink-0 text-accent" />
           <div>
-            <span className="block font-mono text-[10px] uppercase tracking-wider text-text-faint">Context</span>
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-text-faint">{t.context}</span>
             <span className="text-text-muted">{hrOverview.context}</span>
           </div>
         </div>
@@ -129,7 +133,7 @@ export function HRProjectCard({ project, articleCount, eagerImage = false }: HRP
       {/* Key Highlights (Value Bullets) */}
       <div className="mt-5 flex-1">
         <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-text-faint">
-          Key Highlights
+          {t.keyHighlights}
         </h3>
         <ul className="mt-3 flex flex-col gap-2.5">
           {hrOverview.highlights.slice(0, 5).map((bullet, idx) => (
@@ -144,7 +148,7 @@ export function HRProjectCard({ project, articleCount, eagerImage = false }: HRP
       {/* Tech Stack */}
       <div className="mt-6 border-t border-border pt-4">
         <div className="font-mono text-[10px] uppercase tracking-wider text-text-faint mb-2">
-          Technologies & Tools
+          {t.technologiesTools}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {hrOverview.technologies.slice(0, 6).map((t) => (
@@ -152,7 +156,7 @@ export function HRProjectCard({ project, articleCount, eagerImage = false }: HRP
           ))}
           {hrOverview.technologies.length > 6 && (
             <span className="inline-flex items-center px-2 py-0.5 font-mono text-[11px] text-text-faint">
-              +{hrOverview.technologies.length - 6} more
+              {fill(t.more, { count: hrOverview.technologies.length - 6 })}
             </span>
           )}
         </div>
@@ -162,9 +166,7 @@ export function HRProjectCard({ project, articleCount, eagerImage = false }: HRP
       <div className="mt-6 flex items-center justify-between gap-4 border-t border-border pt-4">
         <div className="text-xs text-text-faint">
           {articleCount && articleCount > 0 ? (
-            <span>
-              {articleCount} related {articleCount === 1 ? "article" : "articles"}
-            </span>
+            <span>{plural(locale, articleCount, t.related)}</span>
           ) : (
             <span>{project.affiliation}</span>
           )}
@@ -174,7 +176,7 @@ export function HRProjectCard({ project, articleCount, eagerImage = false }: HRP
           href={href}
           className="inline-flex items-center gap-1.5 rounded-lg bg-text px-4 py-2 text-xs font-semibold text-bg transition-all hover:bg-accent-strong hover:text-white black:hover:text-black"
         >
-          <span>View Case Study</span>
+          <span>{t.viewCaseStudy}</span>
           <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>

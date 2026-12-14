@@ -59,7 +59,8 @@ Shadows: `shadow-[var(--shadow-card)]` for cards and figures,
 ## 3. Typography
 
 - **Fonts:** Geist (`font-sans`) and Geist Mono (`font-mono`) via
-  `next/font/google` in `src/app/layout.tsx`. No other families.
+  `next/font/google` in `src/components/layout/document.tsx`. Noto Sans
+  Bengali is added on Bangla pages only. No other families.
 - **Display sizes** (fluid tokens):
   - `text-display`: `clamp(2.5rem, 1.3rem + 3.6vw, 4rem)`, line-height 1.02, tracking −0.03em (hero h1)
   - `text-display-sm`: `clamp(2rem, 1.2rem + 3vw, 3.5rem)`, line-height 1.06, tracking −0.025em (section h2, flagship name)

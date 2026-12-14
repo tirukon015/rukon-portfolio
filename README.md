@@ -35,7 +35,7 @@ src/content/      all site copy, as typed data
 src/lib/          hooks, and seo.ts
 ```
 
-**Routes:** `/` · `/work` · `/work/[slug]` · `/blog` · `/blog/[slug]` · `/blog/category/[slug]` · `/cv` · `/api/contact` · `/api/cv/*`
+**Routes** (pages are under their language, `/en/work`; `/` picks one): `/` · `/work` · `/work/[slug]` · `/blog` · `/blog/[slug]` · `/blog/category/[slug]` · `/cv` · `/api/contact` · `/api/cv/*`
 
 The homepage is the one route that is not fully static: it revalidates hourly because it renders the live GitHub contribution calendar.
 Plus generated `robots.txt`, `sitemap.xml`, `icon` and `opengraph-image`.
@@ -105,13 +105,13 @@ npm run build
 
 ## Featured work
 
-- **[RPOMS](https://www.rukon.dev/work/rpoms)** — WMS/ERP-style operational system running a live router-refurbishment line. Case study with screenshots on synthetic demo data.
-- **[RPOMS Print Engine](https://www.rukon.dev/work/rpoms-print-engine)** — browser-to-printer label workstation over Web Bluetooth, deployed on a self-hosted Ubuntu server.
-- **[ERTH](https://www.rukon.dev/work/erth)** — production homepage for a Malaysian e-waste service. Deployed on Vercel; Next.js/TypeScript rebuild in progress.
-- **[ResearchForge](https://www.rukon.dev/work/researchforge)** — deployed AI research paper assistant. University project, taken from planning documents to a maintained deployment.
-- **[RPOMS AI](https://www.rukon.dev/work/rpoms-ai)** — photo inspection: a vision model observes, deterministic rules decide. Deployed; no model active yet.
-- **[ITMS](https://www.rukon.dev/work/itms)** — BBTech inventory system: Excel workflow → web app (built by another developer) → maintenance and Print Engine integration.
-- **[DriveKeep](https://www.rukon.dev/work/drivekeep)** and **[SpenDrop](https://www.rukon.dev/work/spendrop)** — personal web and native iOS products (DriveKeep web on Vercel; SpenDrop not published).
-- **[rukon-link](https://www.rukon.dev/work/rukon-link)** — QR link hub with gated contact details and first-party analytics (not yet deployed).
+- **[RPOMS](https://www.rukon.dev/en/work/rpoms)** — WMS/ERP-style operational system running a live router-refurbishment line. Case study with screenshots on synthetic demo data.
+- **[RPOMS Print Engine](https://www.rukon.dev/en/work/rpoms-print-engine)** — browser-to-printer label workstation over Web Bluetooth, deployed on a self-hosted Ubuntu server.
+- **[ERTH](https://www.rukon.dev/en/work/e-waste-circularity-platform)** — production homepage for a Malaysian e-waste service. Deployed on Vercel; Next.js/TypeScript rebuild in progress.
+- **[ResearchForge](https://www.rukon.dev/en/work/researchforge)** — deployed AI research paper assistant. University project, taken from planning documents to a maintained deployment.
+- **[RPOMS AI](https://www.rukon.dev/en/work/rpoms-ai)** — photo inspection: a vision model observes, deterministic rules decide. Deployed; no model active yet.
+- **[ITMS](https://www.rukon.dev/en/work/itms)** — BBTech inventory system: Excel workflow → web app (built by another developer) → maintenance and Print Engine integration.
+- **[DriveKeep](https://www.rukon.dev/en/work/drivekeep)** and **[SpenDrop](https://www.rukon.dev/en/work/spendrop)** — personal web and native iOS products (DriveKeep web on Vercel; SpenDrop not published).
+- **[rukon-link](https://www.rukon.dev/en/work/rukon-link)** — QR link hub with gated contact details and first-party analytics (not yet deployed).
 
 Full list and status: `src/content/projects.ts` and `docs/FEATURES.md`.

@@ -1,11 +1,10 @@
 import { sectionsText, type PostSection } from "@/content/posts";
 
 /**
- * Estimates reading time from post body text, so it's derived from the
- * actual content instead of being hand-typed (and drifting) per post.
+ * Estimated reading time in minutes, from the article's own words, so it is
+ * never typed by hand and cannot drift from the text.
  */
-export function estimateReadingTime(sections: PostSection[]): string {
+export function readingMinutes(sections: PostSection[]): number {
   const words = sectionsText(sections).split(/\s+/).filter(Boolean).length;
-  const minutes = Math.max(1, Math.round(words / 200));
-  return `${minutes} min read`;
+  return Math.max(1, Math.round(words / 200));
 }

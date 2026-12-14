@@ -5,7 +5,13 @@ import { Download, FileText, Lock, ShieldCheck } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { cv, protectedContactFields, type ProtectedContactKey } from "@/content/cv";
+import { useLocaleContext } from "@/components/locale-provider";
+import { RichText } from "@/components/ui/rich-text";
+import { protectedContactFields, type ProtectedContactKey } from "@/content/cv";
+import type { UiDictionary } from "@/content/locales/en/ui";
+import { apiMessage } from "@/lib/i18n/api-message";
+import type { Content } from "@/lib/i18n/content";
+import { fill } from "@/lib/i18n/text";
 
 type Contact = Record<ProtectedContactKey, string>;
 
@@ -27,7 +33,9 @@ function requestSource(): string {
   return from && SOURCES.has(from) ? from : "direct";
 }
 
-export function CVAccess() {
+/** `cv` and `t` are the CV and its labels in the page's language. */
+export function CVAccess({ cv, t }: { cv: Content["cv"]; t: UiDictionary["cv"] }) {
+  const i18n = useLocaleContext();
   const [state, setState] = useState<State>("locked");
   const [contact, setContact] = useState<Contact | null>(null);
   const [documentAvailable, setDocumentAvailable] = useState<boolean>(false);
@@ -56,10 +64,10 @@ export function CVAccess() {
       const res = await fetch("/api/cv/contact");
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        return { ok: false, error: json?.error ?? "Contact details are temporarily unavailable." };
+        return { ok: false, error: apiMessage(i18n, res.status, json?.error) ?? t.errContactUnavailable };
       }
       if (!json?.contact) {
-        return { ok: false, error: "Invalid contact response from server." };
+        return { ok: false, error: t.errInvalidContactResp };
       }
       setContact(json.contact as Contact);
       if (typeof json.documentAvailable === "boolean") {
@@ -67,9 +75,9 @@ export function CVAccess() {
       }
       return { ok: true };
     } catch {
-      return { ok: false, error: "Network error loading contact details." };
+      return { ok: false, error: t.errNetworkContact };
     }
-  }, []);
+  }, [i18n, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -118,9 +126,9 @@ export function CVAccess() {
     const email = String(data.get("email") ?? "").trim();
 
     const next: { fullName?: string; email?: string } = {};
-    if (!fullName) next.fullName = "Please enter your name.";
-    if (!email) next.email = "Please enter your email address.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email address.";
+    if (!fullName) next.fullName = t.errNameRequired;
+    if (!email) next.email = t.errEmailRequired;
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = t.errInvalidEmail;
 
     setFieldErrors(next);
     if (Object.keys(next).length > 0) {
@@ -141,7 +149,7 @@ export function CVAccess() {
 
       if (!res.ok) {
         setState("form");
-        setError(json.error ?? "Something went wrong. Please try again.");
+        setError(apiMessage(i18n, res.status, json.error) ?? t.errGeneric);
         return;
       }
 
@@ -149,7 +157,7 @@ export function CVAccess() {
       const contactRes = await fetchContact();
       if (!contactRes.ok) {
         setState("form");
-        setError(contactRes.error ?? "Access was granted but the details could not be loaded. Please try again.");
+        setError(contactRes.error ?? t.errAccessGrantedLoad);
         return;
       }
 
@@ -161,16 +169,16 @@ export function CVAccess() {
       setState("granted");
     } catch {
       setState("form");
-      setError("Network error. Please try again, or reach me through LinkedIn.");
+      setError(t.errNetwork);
     }
   }
 
   return (
-    <section aria-label="Curriculum vitae" className="py-16 sm:py-20 lg:py-24">
+    <section aria-label={t.ariaLabel} className="py-16 sm:py-20 lg:py-24">
       <Container>
         <Reveal>
           <span className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-            Curriculum Vitae
+            {t.eyebrow}
           </span>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-text sm:text-5xl">
             {cv.name}
@@ -182,7 +190,7 @@ export function CVAccess() {
           {/* ---------------- The CV itself, public ---------------- */}
           <div className="flex flex-col gap-10">
             <Reveal delayMs={60}>
-              <Block title="Career Summary">
+              <Block title={t.careerSummary}>
                 <ul className="flex flex-col gap-2.5">
                   {cv.summary.map((line) => (
                     <Bullet key={line}>{line}</Bullet>
@@ -192,7 +200,7 @@ export function CVAccess() {
             </Reveal>
 
             <Reveal delayMs={80}>
-              <Block title="Key Proficiencies">
+              <Block title={t.keyProficiencies}>
                 <dl className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {cv.proficiencies.map((group) => (
                     <div key={group.heading}>
@@ -207,7 +215,7 @@ export function CVAccess() {
             </Reveal>
 
             <Reveal delayMs={100}>
-              <Block title="Experience & Activities">
+              <Block title={t.experienceActivities}>
                 <div className="flex flex-col gap-6">
                   {cv.experience.map((role) => (
                     <div key={role.title}>
@@ -226,7 +234,7 @@ export function CVAccess() {
             </Reveal>
 
             <Reveal delayMs={120}>
-              <Block title="Academic Qualification">
+              <Block title={t.academicQualification}>
                 <div className="flex flex-col gap-5">
                   {cv.education.map((entry) => (
                     <div key={entry.institution}>
@@ -243,19 +251,19 @@ export function CVAccess() {
             </Reveal>
 
             <Reveal delayMs={140}>
-              <Block title="Training">
+              <Block title={t.training}>
                 <SectionList sections={cv.training} />
               </Block>
             </Reveal>
 
             <Reveal delayMs={160}>
-              <Block title="Volunteer Activities">
+              <Block title={t.volunteerActivities}>
                 <SectionList sections={cv.volunteer} />
               </Block>
             </Reveal>
 
             <Reveal delayMs={180}>
-              <Block title="Professional Development">
+              <Block title={t.professionalDevelopment}>
                 <ul className="flex flex-col gap-2.5">
                   {cv.professionalDevelopment.map((line) => (
                     <Bullet key={line}>{line}</Bullet>
@@ -265,11 +273,11 @@ export function CVAccess() {
             </Reveal>
 
             <Reveal delayMs={200}>
-              <Block title="Skills & Languages">
+              <Block title={t.skillsLanguages}>
                 <dl className="flex flex-col gap-4">
-                  <Row label="Soft skills" value={cv.softSkills.join(", ")} />
-                  <Row label="Computer skills" value={cv.computerSkills.join("; ")} />
-                  <Row label="Languages" value={cv.languages.join(", ")} />
+                  <Row label={t.softSkills} value={cv.softSkills.join(", ")} />
+                  <Row label={t.computerSkills} value={cv.computerSkills.join("; ")} />
+                  <Row label={t.languages} value={cv.languages.join(", ")} />
                 </dl>
               </Block>
             </Reveal>
@@ -282,11 +290,11 @@ export function CVAccess() {
               className="flex flex-col gap-6 rounded-2xl border border-border bg-bg-elevated p-8 shadow-[var(--shadow-card)] lg:sticky lg:top-24"
             >
               <div>
-                <h2 className="text-sm font-semibold text-text">Contact</h2>
+                <h2 className="text-sm font-semibold text-text">{t.contactTitle}</h2>
                 <p className="mt-1 text-xs leading-relaxed text-text-faint">
                   {granted
-                    ? "Released for this session. Please keep these to the people who need them."
-                    : "Three fields are held back. Everything else on this page is open."}
+                    ? t.contactReleasedNote
+                    : t.contactLockedNote}
                 </p>
               </div>
 
@@ -297,7 +305,8 @@ export function CVAccess() {
                   .map((field) => (
                   <ProtectedField
                     key={field.key}
-                    label={field.label}
+                    label={t.fields[field.key]}
+                    t={t}
                     placeholderWidth={field.placeholderWidth}
                     value={contact?.[field.key]}
                     onRequest={openForm}
@@ -332,12 +341,12 @@ export function CVAccess() {
                   className="flex flex-col gap-4 border-t border-border pt-6"
                 >
                   <p className="text-sm leading-relaxed text-text-muted">
-                    Enter your name and email to view the protected contact details.
+                    {t.enterDetailsPrompt}
                   </p>
 
                   <div>
                     <label htmlFor={nameId} className="block text-sm text-text-muted">
-                      Full Name
+                      {t.fullName}
                     </label>
                     <input
                       ref={nameRef}
@@ -359,7 +368,7 @@ export function CVAccess() {
 
                   <div>
                     <label htmlFor={emailId} className="block text-sm text-text-muted">
-                      Email
+                      {t.email}
                     </label>
                     <input
                       id={emailId}
@@ -380,11 +389,11 @@ export function CVAccess() {
                   </div>
 
                   <Button type="submit" disabled={state === "submitting"} className="w-full">
-                    {state === "submitting" ? "Requesting…" : "Request Access"}
+                    {state === "submitting" ? t.requesting : t.requestAccess}
                   </Button>
 
                   <p className="text-xs leading-relaxed text-text-faint">
-                    Recorded as an access log. This is not identity verification.
+                    {t.recordedNotice}
                   </p>
 
                   <div role="status" aria-live="polite" className="min-h-5 text-sm">
@@ -397,7 +406,7 @@ export function CVAccess() {
                 {granted ? (
                   <div className="flex flex-col gap-4">
                     <p className="inline-flex items-center gap-2 text-sm font-medium text-text">
-                      <ShieldCheck size={16} className="text-accent" /> Access granted
+                      <ShieldCheck size={16} className="text-accent" /> {t.accessGranted}
                     </p>
 
                     {documentAvailable ? (
@@ -408,7 +417,7 @@ export function CVAccess() {
                           external
                           className="flex-1"
                         >
-                          <FileText size={16} /> View CV
+                          <FileText size={16} /> {t.viewCv}
                         </ButtonLink>
                         <ButtonLink
                           href="/api/cv/document?disposition=attachment"
@@ -416,18 +425,26 @@ export function CVAccess() {
                           external
                           className="flex-1"
                         >
-                          <Download size={16} /> Download CV
+                          <Download size={16} /> {t.downloadCv}
                         </ButtonLink>
                       </div>
                     ) : (
                       <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-text-muted">
-                        <p className="font-semibold text-amber-400">PDF Document Pending Setup</p>
+                        <p className="font-semibold text-amber-400">{t.pdfPendingTitle}</p>
                         <p className="mt-1 leading-relaxed text-text-faint">
-                          Contact details have been unlocked above. The full CV PDF file can be placed at{" "}
-                          <code className="rounded bg-bg px-1 py-0.5 font-mono text-[11px] text-text">
-                            private/cv/Touhidul-Islam-Rukon-CV.pdf
-                          </code>{" "}
-                          or configured via <code className="rounded bg-bg px-1 py-0.5 font-mono text-[11px] text-text">CV_DOCUMENT_URL</code>.
+                          <RichText
+                            text={t.pdfPending}
+                            slots={{
+                              path: (
+                                <code className="rounded bg-bg px-1 py-0.5 font-mono text-[11px] text-text">
+                                  private/cv/Touhidul-Islam-Rukon-CV.pdf
+                                </code>
+                              ),
+                              variable: (
+                                <code className="rounded bg-bg px-1 py-0.5 font-mono text-[11px] text-text">CV_DOCUMENT_URL</code>
+                              ),
+                            }}
+                          />
                         </p>
                       </div>
                     )}
@@ -435,8 +452,7 @@ export function CVAccess() {
                 ) : (
                   <>
                     <p className="text-xs leading-relaxed text-text-faint">
-                      The full CV file includes these contact details, so viewing and downloading unlock together with
-                      the same request.
+                      {t.lockedPitch}
                     </p>
                     <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                       <Button
@@ -445,7 +461,7 @@ export function CVAccess() {
                         onClick={openForm}
                         className="flex-1"
                       >
-                        <Lock size={15} /> View CV
+                        <Lock size={15} /> {t.viewCv}
                       </Button>
                       <Button
                         type="button"
@@ -453,7 +469,7 @@ export function CVAccess() {
                         onClick={openForm}
                         className="flex-1"
                       >
-                        <Download size={15} /> Download CV
+                        <Download size={15} /> {t.downloadCv}
                       </Button>
                     </div>
                   </>
@@ -480,12 +496,14 @@ export function CVAccess() {
  */
 function ProtectedField({
   label,
+  t,
   placeholderWidth,
   value,
   onRequest,
   busy,
 }: {
   label: string;
+  t: UiDictionary["cv"];
   placeholderWidth: string;
   value?: string;
   onRequest: () => void;
@@ -509,7 +527,7 @@ function ProtectedField({
             type="button"
             onClick={onRequest}
             disabled={busy}
-            aria-label={`Click to view ${label} (protected: request access)`}
+            aria-label={fill(t.clickToViewAria, { field: label })}
             className="group flex w-full flex-col items-start gap-1.5 rounded-lg text-left outline-none focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
           >
             <span
@@ -518,7 +536,7 @@ function ProtectedField({
               className="h-4 max-w-full rounded bg-bg-elevated-2 blur-[3px] transition-colors duration-300 group-hover:bg-border-strong"
             />
             <span className="inline-flex items-center gap-1.5 text-xs text-text-faint transition-colors duration-200 group-hover:text-accent-strong">
-              <Lock size={11} /> Click to view
+              <Lock size={11} /> {t.clickToView}
             </span>
           </button>
         )}

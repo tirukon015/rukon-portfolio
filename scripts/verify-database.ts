@@ -11,6 +11,7 @@
 import { execFileSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 import fs from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import os from "node:os";
 import path from "node:path";
 import { closeDb, getDb, requireDb, setDbForTests } from "../src/lib/db/client";
@@ -42,8 +43,26 @@ import { GET as adminCvGet, PUT as adminCvPut } from "../src/app/api/admin/cv/ro
 import { POST as accessRequest } from "../src/app/api/access/request/route";
 import { POST as accessLogout } from "../src/app/api/access/logout/route";
 import { GET as decisionGet, POST as decisionPost } from "../src/app/api/access/decision/route";
-import { GET as verifyGet, POST as verifyPost } from "../src/app/(site)/access/verify/route";
+import { GET as verifyGet, POST as verifyPost } from "../src/app/access/verify/route";
 import { POST as cvRequest } from "../src/app/api/cv/request-access/route";
+import { GET as i18nGet } from "../src/app/api/admin/i18n/route";
+import { PUT as i18nSettingsPut } from "../src/app/api/admin/i18n/settings/route";
+import { PATCH as i18nLanguagePatch } from "../src/app/api/admin/i18n/languages/[locale]/route";
+import { setLocaleContentForTests } from "../src/content/locales";
+import { DEFAULT_CONFIG, SAFE_CONFIG, chooseLocale, type I18nConfig } from "../src/lib/i18n/config";
+import {
+  I18nSettingsError,
+  addCountry,
+  forgetI18nConfig,
+  getI18nConfig,
+  listI18nAudit,
+  readI18nConfig,
+  removeCountry,
+  restoreDefaults,
+  setLanguageEnabled,
+  updateCountry,
+  updateSettings,
+} from "../src/lib/i18n/config-store";
 import { GET as cvDocument } from "../src/app/api/cv/document/route";
 import { POST as contact } from "../src/app/api/contact/route";
 
@@ -139,7 +158,7 @@ const PERSON = {
   reason: "Reviewing a candidate",
 };
 const ALL_TABLES =
-  "access_audit_logs, access_requests, cv_access_requests, admin_sessions, rate_limits, private_documents, schema_migrations";
+  "access_audit_logs, access_requests, cv_access_requests, admin_sessions, rate_limits, private_documents, i18n_audit_logs, country_language_mappings, i18n_settings, supported_languages, schema_migrations";
 
 async function main() {
   // Looked up on every call: several tests close the pool on purpose.
@@ -159,9 +178,9 @@ async function main() {
   const migrate = (...args: string[]) =>
     execFileSync(process.execPath, ["scripts/db-migrate.mjs", ...args], { env: nodeEnv, encoding: "utf8" });
   const first = migrate();
-  assert(/1 applied/.test(first), "A fresh database gets the migration applied", first.trim());
-  assert(/0 applied, 1 already in place/.test(migrate()), "Running it again applies nothing");
-  assert(/applied\s+001_initial\.sql/.test(migrate("--status")), "--status lists it as applied");
+  assert(/2 applied/.test(first), "A fresh database gets both migrations applied", first.trim());
+  assert(/0 applied, 2 already in place/.test(migrate()), "Running it again applies nothing");
+  assert(/applied\s+001_initial\.sql[\s\S]*applied\s+002_i18n_settings\.sql/.test(migrate("--status")), "--status lists them as applied");
   const tables = (await sql<{ tablename: string }>("SELECT tablename FROM pg_tables WHERE schemaname = 'public'"))
     .map((r) => r.tablename)
     .sort();
@@ -554,7 +573,79 @@ async function main() {
   assert((await cvRequest(req("/api/cv/request-access", { json: { fullName: "X", email: "x@example.com" }, origin: "https://evil.example" }))).status === 403, "The CV form posted from another site is refused");
 
   // ------------------------------------------------------------------
-  console.log("\n12. Audit trail...");
+  console.log("\n12. Language settings...");
+  assert(isDeepStrictEqual(await readI18nConfig(), DEFAULT_CONFIG), "A migrated database holds exactly the built-in defaults", JSON.stringify(await readI18nConfig()));
+  const refusal = async (change: Promise<unknown>) => change.then(() => "accepted", (e) => (e instanceof I18nSettingsError ? String(e.status) : `crashed: ${e}`));
+  const rule = (c: I18nConfig, code: string) => c.countries.find((x) => x.code === code);
+
+  let config = await addCountry({ code: "AT", locale: "en", automatic: true });
+  assert(isDeepStrictEqual(rule(config, "AT"), { code: "AT", locale: "en", automatic: true }), "A country rule is added");
+  assert((await refusal(addCountry({ code: "AT", locale: "en", automatic: false }))) === "409", "A second rule for the same country is refused");
+  assert((await refusal(addCountry({ code: "ZZ", locale: "en", automatic: true }))) === "400", "A code that is no country is refused");
+  assert((await refusal(addCountry({ code: "CH", locale: "de", automatic: true }))) === "409", "A rule cannot point at a disabled language");
+  assert((await refusal(updateCountry("AT", { locale: "de" }))) === "409", "Nor can an existing rule be moved to one");
+  assert((await refusal(updateCountry("FR", { automatic: true }))) === "404", "A country without a rule cannot be changed");
+  assert(rule(await updateCountry("DE", { automatic: false }), "DE")?.automatic === false, "A rule can be switched off even while its language is disabled");
+  assert((await refusal(updateCountry("DE", { automatic: true }))) === "409", "Switching it back on needs the language");
+  assert((await refusal(setLanguageEnabled("en", false))) === "409", "English cannot be disabled");
+  assert((await refusal(updateSettings({ fallback: "de" }))) === "409", "A disabled language cannot be the fallback");
+
+  config = await setLanguageEnabled("de", true);
+  assert(config.enabled.join() === "en,de", "A language is enabled");
+  config = await updateCountry("DE", { automatic: true });
+  assert(chooseLocale(await getI18nConfig(), { country: "DE" }) === "de", "With German enabled, a first visit from Germany gets German");
+  assert((await updateSettings({ fallback: "de" })).fallback === "de", "An enabled language can be the fallback");
+  assert((await refusal(setLanguageEnabled("de", false))) === "409", "The fallback language cannot be disabled");
+  await updateSettings({ fallback: "en", countryDetection: false });
+  assert(chooseLocale(await getI18nConfig(), { country: "DE" }) === "en", "A change is read back at once on this instance");
+  config = await setLanguageEnabled("de", false);
+  assert(config.enabled.join() === "en" && rule(config, "DE")?.locale === "de", "Disabling a language keeps its country rules");
+  assert(!rule(await removeCountry("AT"), "AT") && (await refusal(removeCountry("AT"))) === "404", "A rule is removed, once");
+
+  const [a, b] = await Promise.all([refusal(addCountry({ code: "SG", locale: "en", automatic: true })), refusal(addCountry({ code: "SG", locale: "en", automatic: true }))]);
+  assert([a, b].sort().join() === "409,accepted", "Two simultaneous additions make one rule", `${a} ${b}`);
+  assert(isDeepStrictEqual(await restoreDefaults(), DEFAULT_CONFIG), "Restoring the defaults gives Germany German and everywhere else English");
+  await setLanguageEnabled("ms", true);
+  assert((await restoreDefaults()).enabled.includes("ms"), "Restoring the defaults does not switch languages on or off");
+  await setLanguageEnabled("ms", false);
+
+  const i18nLog = await listI18nAudit(100);
+  for (const action of ["country_created", "country_updated", "country_deleted", "language_updated", "settings_updated", "defaults_restored"]) {
+    assert(i18nLog.some((e) => e.action === action), `The change history has a "${action}" entry`);
+  }
+  assert(i18nLog.length > 10 && i18nLog.every((e, i) => i === 0 || Number(e.id) < Number(i18nLog[i - 1].id)), "The history is newest first, past the tenth entry too");
+  const historyLength = i18nLog.length;
+  await setLanguageEnabled("ms", false);
+  assert((await listI18nAudit(100)).length === historyLength, "A change that changes nothing is not recorded");
+  let dbRefused = 0;
+  for (const bad of [
+    "UPDATE supported_languages SET enabled = false WHERE locale = 'en'",
+    "INSERT INTO i18n_settings (id, fallback_locale) VALUES (2, 'en')",
+    "INSERT INTO country_language_mappings (country_code, locale) VALUES ('DE', 'en')",
+    "INSERT INTO country_language_mappings (country_code, locale) VALUES ('XY', 'fr')",
+  ]) await db.query(bad).catch(() => dbRefused++);
+  assert(dbRefused === 4, "The database itself refuses the same mistakes", `${dbRefused} of 4`);
+
+  // The endpoints, as far as they go without a running Next server. Saving
+  // through them, and the pages that follow, is scripts/check-language-settings.mjs.
+  const edit = (init: Init) => i18nSettingsPut(req("/api/admin/i18n/settings", { method: "PUT", ...init }));
+  assert((await edit({ json: { fallback: "en" } })).status === 401, "Changing settings needs the admin session");
+  assert((await edit({ json: { fallback: "en" }, cookie: asVisitor })).status === 401, "A visitor's session is not enough");
+  assert((await edit({ json: { fallback: "en" }, cookie: cvAdmin, origin: "https://evil.example" })).status === 403, "A change posted from another site is refused, even with the session");
+  for (const json of [{}, [], { fallback: "fr" }, { fallback: 1 }, { countryDetection: "yes" }]) {
+    assert((await edit({ json, cookie: cvAdmin })).status === 400, `Settings ${JSON.stringify(json)} are refused`);
+  }
+  setLocaleContentForTests({ de: {} }); // whatever has been translated by now
+  res = await i18nLanguagePatch(req("/api/admin/i18n/languages/de", { method: "PATCH", json: { enabled: true }, cookie: cvAdmin }), { params: Promise.resolve({ locale: "de" }) });
+  assert(res.status === 409 && /not complete/.test(await res.text()), "A language without a finished translation cannot be enabled by the admin");
+  res = await i18nGet(req("/api/admin/i18n", { cookie: cvAdmin }));
+  const state = await res.json();
+  assert(res.status === 200 && state.config.fallback === "en" && state.translations.de.ready === false && state.audit.length > 0, "The admin reads settings, translation progress and history");
+  setLocaleContentForTests(undefined);
+  assert((await i18nGet(req("/api/admin/i18n"))).status === 401, "Nobody else does");
+
+  // ------------------------------------------------------------------
+  console.log("\n13. Audit trail...");
   const logs = await getAccessAuditLogs();
   const actions = new Set(logs.map((l) => l.action));
   for (const a of ["request_submitted", "approved", "rejected", "revoked", "session_authenticated", "session_revoked", "link_reissued", "admin_signed_in", "admin_signed_out", "cv_document_replaced"] as const) {
@@ -566,7 +657,7 @@ async function main() {
   assert(Number(orphaned[0].n) > 0, "Deleting a request keeps its audit events (the link is set to null)");
 
   // ------------------------------------------------------------------
-  console.log("\n13. Importing the old JSON store...");
+  console.log("\n14. Importing the old JSON store...");
   const fixture = path.join(os.tmpdir(), `access-import-${Date.now()}.json`);
   const legacy = {
     requests: [
@@ -603,7 +694,7 @@ async function main() {
   fs.unlinkSync(fixture);
 
   // ------------------------------------------------------------------
-  console.log("\n14. Failure handling and leaks...");
+  console.log("\n15. Failure handling and leaks...");
   const realUrl = env.DATABASE_URL;
   env.DATABASE_URL = "postgres://nobody:wrong-password-value@127.0.0.1:1/none";
   await closeDb();
@@ -614,8 +705,14 @@ async function main() {
   assert(res.status === 500 || res.status === 503, "The access form answers an error, not a false success, when storage is down", `got ${res.status}`);
   assert(!/postgres|127\.0\.0\.1|ECONNREFUSED|wrong-password-value/i.test(downBody), "The error body reveals nothing about the database");
   assert((await hitRateLimit("contact", "203.0.113.99")).allowed, "The rate limiter keeps working from memory while the database is down");
+  const lastKnown = await getI18nConfig();
+  assert(lastKnown.enabled.includes("en"), "Language settings fall back to the last ones read while the database is down");
+  forgetI18nConfig();
+  assert(isDeepStrictEqual(await getI18nConfig(), SAFE_CONFIG), "With none read yet, they fall back to English only");
+  assert((await refusal(updateSettings({ fallback: "en" }))).startsWith("crashed"), "Saving fails loudly while the database is down");
   env.DATABASE_URL = realUrl;
   await closeDb();
+  forgetI18nConfig();
   assert(getDb() !== null && (await count("access_requests")) > 0, "The pool recovers when the database is back");
 
   const log = captured.join("\n");

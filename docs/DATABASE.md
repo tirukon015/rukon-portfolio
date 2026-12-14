@@ -49,6 +49,18 @@ application has a bug:
 Indexes: `access_requests(created_at)`, `access_requests(lower(email))`, the
 partial unique index above, and the primary keys.
 
+### Language settings (`db/migrations/002_i18n_settings.sql`)
+
+| Table | Primary key | Holds |
+| --- | --- | --- |
+| `supported_languages` | `locale` | `enabled`; a CHECK keeps English on |
+| `i18n_settings` | `id` (always 1) | `country_detection`, `fallback_locale` |
+| `country_language_mappings` | `country_code` | `locale`, `automatic`; the key allows one rule per country |
+| `i18n_audit_logs` | `id` | what changed, before and after; no visitor data |
+
+The migration seeds the same defaults as `lib/i18n/config.ts`;
+`npm run test:i18n` fails if they drift apart.
+
 What is deliberately **not** stored: magic-link tokens (only their SHA-256),
 session cookies (only a nonce), admin session ids (only their SHA-256), IP
 addresses (rate-limit subjects are stored as a truncated SHA-256).
@@ -127,6 +139,7 @@ The database is small (a few rows per visitor request, plus one PDF).
 | Admin sign-in | works; the session is a signed cookie that cannot be revoked before it expires (24 hours). The dashboard shows a storage warning. |
 | CV request form | grants access; the request is not recorded |
 | CV download | `503` in production (no stored document), unless `CV_DOCUMENT_URL` is set |
+| Language settings | the built-in defaults apply; the admin page shows them read-only |
 | Rate limits | per server instance, in memory |
 
 ## 7. Tests

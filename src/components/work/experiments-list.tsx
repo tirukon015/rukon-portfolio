@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { experiments } from "@/content/projects";
+import { getI18n } from "@/lib/i18n/server";
+import { Link } from "@/components/ui/link";
 
 /**
  * Experiments and personal tools: small things built outside the main work.
@@ -9,16 +9,17 @@ import { experiments } from "@/content/projects";
  * a tool written in a weekend never reads as equal to a production system.
  * Rows mirror the "Other work" list on the homepage. Server component.
  */
-export function ExperimentsList() {
+export async function ExperimentsList() {
+  const { t, content } = await getI18n();
+  const { experiments } = content;
   if (experiments.length === 0) return null;
   return (
     <section aria-labelledby="experiments-heading" className="mt-16 border-t border-border pt-10 sm:mt-20">
       <h2 id="experiments-heading" className="text-2xl font-semibold tracking-tight text-text">
-        Experiments & personal tools
+        {t.work.experimentsHeading}
       </h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-muted">
-        Smaller things I built for my own use. They are not production systems and are not presented as such; the
-        repositories are private.
+        {t.work.experimentsDescription}
       </p>
       <ul className="mt-4 divide-y divide-border">
         {experiments.map((item) => (
@@ -36,7 +37,7 @@ export function ExperimentsList() {
                   href={item.href}
                   className="inline-flex items-center gap-1.5 text-sm text-text transition-colors hover:text-accent-strong"
                 >
-                  Write-up <ArrowRight size={13} aria-hidden="true" />
+                  {t.work.writeUp} <ArrowRight size={13} aria-hidden="true" />
                 </Link>
               </div>
             ) : null}

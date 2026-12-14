@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Link } from "@/components/ui/link";
 
 type BaseProps = {
   children: React.ReactNode;

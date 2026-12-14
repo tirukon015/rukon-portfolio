@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CursorGrid } from "@/components/cursor-grid";
 import { HeroSpotlight } from "@/components/hero-spotlight";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
-import { site } from "@/content/site";
+import { getI18n } from "@/lib/i18n/server";
+import { Link } from "@/components/ui/link";
 
 /**
  * The hero.
@@ -19,11 +19,13 @@ import { site } from "@/content/site";
  * the portrait bleeding to the section's edge on large screens so it reads
  * as part of the page rather than an image placed beside text.
  */
-export function Hero() {
+export async function Hero() {
+  const { t, content } = await getI18n();
+  const { site } = content;
   return (
     <section
       id="hero"
-      aria-label="Introduction"
+      aria-label={t.hero.introAria}
       className="relative isolate overflow-hidden border-b border-border"
     >
       <CursorGrid />
@@ -53,13 +55,13 @@ export function Hero() {
 
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
               <ButtonLink href="/#work" variant="primary">
-                See the work <ArrowRight size={15} />
+                {t.hero.seeWork} <ArrowRight size={15} />
               </ButtonLink>
               <Link
                 href={`${site.cvHref}?from=hero`}
                 className="text-sm text-text-muted underline decoration-border-strong underline-offset-[6px] transition-colors hover:text-text hover:decoration-accent"
               >
-                Resume
+                {t.hero.resume}
               </Link>
             </div>
 

@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { getI18n } from "@/lib/i18n/server";
 import type { Crumb } from "@/lib/seo";
+import { Link } from "@/components/ui/link";
 
 /**
  * Visible breadcrumb trail.
@@ -9,11 +10,12 @@ import type { Crumb } from "@/lib/seo";
  * rather than implied by separators. The last crumb is the current page and is
  * marked `aria-current` instead of being linked to itself.
  */
-export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
+export async function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   if (items.length === 0) return null;
+  const { t } = await getI18n();
 
   return (
-    <nav aria-label="Breadcrumb" className={className}>
+    <nav aria-label={t.errors.breadcrumbAria} className={className}>
       <ol className="flex flex-wrap items-center gap-1.5 text-xs text-text-faint">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;

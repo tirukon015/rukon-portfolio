@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
-import { capabilities, stack } from "@/content/skills";
-import { getProject } from "@/content/projects";
+import { getI18n } from "@/lib/i18n/server";
+import { Link } from "@/components/ui/link";
 
 /**
  * What I build: five areas as an editorial list, not twelve cards.
@@ -10,24 +9,25 @@ import { getProject } from "@/content/projects";
  * Each area names the project that backs it. The tools follow as one plain
  * sentence, so the stack is stated without becoming a wall of chips.
  */
-export function Capabilities() {
-  const primary = stack.find((s) => s.tier === "Primary")?.items ?? [];
-  const working = stack.find((s) => s.tier === "Working")?.items ?? [];
+export async function Capabilities() {
+  const { t: ui, content } = await getI18n();
+  const t = ui.capabilities;
+  const primary = content.stack.find((s) => s.tier === "Primary")?.items ?? [];
+  const working = content.stack.find((s) => s.tier === "Working")?.items ?? [];
 
   return (
-    <section id="capabilities" aria-label="What I build" className="border-b border-border py-20 sm:py-24 lg:py-28">
+    <section id="capabilities" aria-label={t.ariaLabel} className="border-b border-border py-20 sm:py-24 lg:py-28">
       <Container>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-24">
               <Reveal className="max-w-md">
                 <span className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-                  What I Build
+                  {t.eyebrow}
                 </span>
-                <h2 className="mt-3 text-display-sm font-semibold text-text">Five kinds of work.</h2>
+                <h2 className="mt-3 text-display-sm font-semibold text-text">{t.title}</h2>
                 <p className="mt-4 text-base leading-relaxed text-text-muted">
-                  Grouped by the problem rather than the technology. Each one names the project it
-                  comes from.
+                  {t.description}
                 </p>
               </Reveal>
             </div>
@@ -35,9 +35,9 @@ export function Capabilities() {
 
           <div className="lg:col-span-8">
             <ol className="divide-y divide-border border-t border-border">
-              {capabilities.map((cap, i) => {
+              {content.capabilities.map((cap, i) => {
                 const evidence = (cap.evidence ?? [])
-                  .map((slug) => getProject(slug))
+                  .map((slug) => content.project(slug))
                   .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
                 return (
@@ -52,7 +52,7 @@ export function Capabilities() {
                       </p>
                       {evidence.length > 0 ? (
                         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">
-                          <span>Evidence</span>
+                          <span>{t.evidence}</span>
                           {evidence.map((project, index) => (
                             <span key={project.slug} className="inline-flex items-center gap-2">
                               {index > 0 ? <span aria-hidden="true">·</span> : null}
@@ -74,8 +74,8 @@ export function Capabilities() {
 
             <Reveal delayMs={280} className="mt-8 max-w-2xl">
               <p className="text-sm leading-relaxed text-text-faint">
-                <span className="text-text-muted">Mostly in</span> {primary.join(", ")}.{" "}
-                <span className="text-text-muted">Also</span> {working.join(", ")}.
+                <span className="text-text-muted">{t.mostlyIn}</span> {primary.join(", ")}.{" "}
+                <span className="text-text-muted">{t.also}</span> {working.join(", ")}.
               </p>
             </Reveal>
           </div>

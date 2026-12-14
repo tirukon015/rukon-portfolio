@@ -6,7 +6,7 @@ import { capabilities } from "@/content/skills";
 import { experience } from "@/content/experience";
 import { education } from "@/content/education";
 import { site, footer } from "@/content/site";
-import { absoluteUrl } from "@/lib/seo";
+import { pageUrl } from "@/lib/seo";
 
 /**
  * Plain-text views of the site for language models: `/llms-full.txt` (every
@@ -28,15 +28,15 @@ const STATE_LABEL = {
 } as const;
 
 function projectUrl(p: Project) {
-  return absoluteUrl(`/work/${p.slug}`);
+  return pageUrl("en", `/work/${p.slug}`);
 }
 
 function contactLines(): string[] {
   return [
     `- Email: ${site.email}`,
-    `- Contact form: ${absoluteUrl("/#contact")}`,
+    `- Contact form: ${pageUrl("en", "/#contact")}`,
     ...footer.social.filter((l) => !l.href.startsWith("mailto:")).map((l) => `- ${l.label}: ${l.href}`),
-    `- Résumé (on request): ${absoluteUrl(site.cvHref)}`,
+    `- Résumé (on request): ${pageUrl("en", site.cvHref)}`,
   ];
 }
 
@@ -46,7 +46,7 @@ function projectFull(p: Project): string[] {
   out.push(`## ${p.name}`, "");
   if (p.fullName && p.fullName !== p.name) out.push(`*${oneLine(p.fullName)}*`, "");
   out.push(`- URL: ${projectUrl(p)}`);
-  if (p.sections.length > 0) out.push(`- Case study: ${absoluteUrl(`/work/${p.slug}/case-study`)}`);
+  if (p.sections.length > 0) out.push(`- Case study: ${pageUrl("en", `/work/${p.slug}/case-study`)}`);
   out.push(`- Role: ${p.role}`, `- Period: ${p.period}`, `- Category: ${p.categories.join(", ")}`);
   out.push(`- Stack: ${p.tech.join(", ")}`, "");
   out.push(oneLine(p.summary), "");
@@ -90,7 +90,7 @@ export function llmsFullText(): string {
   for (const paragraph of about.short) lines.push(oneLine(paragraph), "");
   for (const fact of site.now) lines.push(`- ${fact.label}: ${fact.value}`);
   lines.push(`- Location: ${site.location}`, "");
-  lines.push(`Shorter index: ${absoluteUrl("/llms.txt")}. Homepage as Markdown: ${absoluteUrl("/index.md")}.`, "");
+  lines.push(`Shorter index: ${pageUrl("en", "/llms.txt")}. Homepage as Markdown: ${pageUrl("en", "/index.md")}.`, "");
 
   lines.push("# Contact", "", ...contactLines(), "");
 
@@ -118,7 +118,7 @@ export function llmsFullText(): string {
   lines.push(`# Articles (${posts.length})`, "");
   for (const p of posts) {
     lines.push(
-      `- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)}) (${p.date}, ${p.category}): ${oneLine(postExcerpt(p))}`
+      `- [${p.title}](${pageUrl("en", `/blog/${p.slug}`)}) (${p.date}, ${p.category}): ${oneLine(postExcerpt(p))}`
     );
   }
   lines.push("");
@@ -136,7 +136,7 @@ export function homepageMarkdown(): string {
   lines.push(`## ${site.headline}`, "");
   lines.push(oneLine(site.statement), "");
   for (const fact of site.now) {
-    lines.push(`- ${fact.label}: ${fact.href ? `[${fact.value}](${absoluteUrl(fact.href)})` : fact.value}`);
+    lines.push(`- ${fact.label}: ${fact.href ? `[${fact.value}](${pageUrl("en", fact.href)})` : fact.value}`);
   }
   lines.push("");
 
@@ -148,7 +148,7 @@ export function homepageMarkdown(): string {
       lines.push(`${p.role}. ${p.period}. ${p.tech.join(", ")}.`, "");
     }
   }
-  lines.push(`[All projects](${absoluteUrl(site.workHref)})`, "");
+  lines.push(`[All projects](${pageUrl("en", site.workHref)})`, "");
 
   lines.push("## What I build", "");
   for (const c of capabilities) lines.push(`- **${c.title}.** ${oneLine(c.description)}`);
@@ -166,14 +166,14 @@ export function homepageMarkdown(): string {
 
   lines.push("## Latest writing", "");
   for (const p of posts.slice(0, 6)) {
-    lines.push(`- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)}) (${p.date}): ${oneLine(postExcerpt(p))}`);
+    lines.push(`- [${p.title}](${pageUrl("en", `/blog/${p.slug}`)}) (${p.date}): ${oneLine(postExcerpt(p))}`);
   }
-  lines.push("", `[All ${posts.length} articles](${absoluteUrl(site.blogHref)})`, "");
+  lines.push("", `[All ${posts.length} articles](${pageUrl("en", site.blogHref)})`, "");
 
   lines.push("## Contact", "", ...contactLines(), "");
 
   lines.push("## For AI tools", "");
-  lines.push(`- [llms.txt](${absoluteUrl("/llms.txt")})`, `- [llms-full.txt](${absoluteUrl("/llms-full.txt")})`, `- [RSS](${absoluteUrl("/feed.xml")})`, "");
+  lines.push(`- [llms.txt](${pageUrl("en", "/llms.txt")})`, `- [llms-full.txt](${pageUrl("en", "/llms-full.txt")})`, `- [RSS](${pageUrl("en", "/feed.xml")})`, "");
 
   return lines.join("\n");
 }

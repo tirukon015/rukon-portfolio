@@ -12,7 +12,7 @@ import { ASK_AI_PROMPT } from "@/lib/ask-ai";
  * If the clipboard is unavailable (an insecure context, a denied permission)
  * the label says so instead of claiming a copy that did not happen.
  */
-export function CopyPromptButton() {
+export function CopyPromptButton({ labels }: { labels: { copy: string; copied: string; failed: string } }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -40,7 +40,7 @@ export function CopyPromptButton() {
     >
       {state === "copied" ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
       <span aria-live="polite">
-        {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy prompt"}
+        {state === "copied" ? labels.copied : state === "failed" ? labels.failed : labels.copy}
       </span>
     </button>
   );

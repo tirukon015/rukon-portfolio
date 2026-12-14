@@ -1,13 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { site, nav } from "@/content/site";
 import { useActiveSection } from "@/lib/use-active-section";
+import type { UiDictionary } from "@/content/locales/en/ui";
+import { stripLocalePrefix, type Locale } from "@/lib/i18n/locales";
+import { fill } from "@/lib/i18n/text";
 import { cn } from "@/lib/utils";
+import { Link } from "@/components/ui/link";
 
 const sectionIds = nav
   .map((item) => item.sectionId)
@@ -19,7 +23,7 @@ const NO_SECTIONS: string[] = [];
 /**
  * Site header.
  *
- * One row: wordmark, five links, theme toggle. No progress bar, no pill
+ * One row: wordmark, five links, language (when there is a choice), theme. No progress bar, no pill
  * button, no icon cluster; those belong in the footer and the contact
  * section, where they are content rather than chrome.
  *
@@ -27,8 +31,15 @@ const NO_SECTIONS: string[] = [];
  * section in view. Everywhere else a link is active when the pathname starts
  * with its `match`, so "Work" is lit on a case study and "Writing" on a post.
  */
-export function Header() {
-  const pathname = usePathname();
+export function Header({
+  t,
+  languages,
+}: {
+  t: Pick<UiDictionary, "nav" | "theme" | "language">;
+  languages: readonly Locale[];
+}) {
+  // Without the language, so the comparisons below hold in every language.
+  const { pathname } = stripLocalePrefix(usePathname());
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -97,7 +108,7 @@ export function Header() {
         <Link
           href="/"
           className="text-[15px] font-semibold tracking-tight text-text"
-          aria-label={`${site.name}, home`}
+          aria-label={fill(t.nav.homeAria, { name: site.name })}
         >
           {site.shortName}
           <span aria-hidden="true" className="text-accent">
@@ -105,7 +116,7 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-7 md:flex" aria-label={t.nav.primaryAria}>
           {nav.map((item) => {
             const active = isActive(item);
             return (
@@ -121,20 +132,24 @@ export function Header() {
                   active && "after:scale-x-100"
                 )}
               >
-                {item.label}
+                {t.nav[item.key]}
               </Link>
             );
           })}
-          <ThemeToggle className="grid h-8 w-8 place-items-center rounded-full text-text-muted transition-colors hover:text-text" />
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher languages={languages} t={t.language} className="h-8" />
+            <ThemeToggle t={t.theme} className="grid h-8 w-8 place-items-center rounded-full text-text-muted transition-colors hover:text-text" />
+          </div>
         </nav>
 
         <div className="flex items-center gap-1 md:hidden">
-          <ThemeToggle className="grid h-11 w-11 place-items-center rounded-full text-text-muted transition-colors hover:text-text" />
+          <LanguageSwitcher languages={languages} t={t.language} className="h-11" />
+          <ThemeToggle t={t.theme} className="grid h-11 w-11 place-items-center rounded-full text-text-muted transition-colors hover:text-text" />
           <button
             ref={toggleRef}
             type="button"
             className="grid h-11 w-11 place-items-center rounded-full text-text"
-            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
@@ -149,7 +164,7 @@ export function Header() {
         hidden={!open}
         className="border-t border-border bg-bg md:hidden"
       >
-        <nav className="flex flex-col px-6 py-3" aria-label="Mobile">
+        <nav className="flex flex-col px-6 py-3" aria-label={t.nav.mobileAria}>
           {nav.map((item, i) => {
             const active = isActive(item);
             return (
@@ -169,7 +184,7 @@ export function Header() {
                   active ? "text-text" : "text-text-muted hover:text-text"
                 )}
               >
-                {item.label}
+                {t.nav[item.key]}
               </Link>
             );
           })}
