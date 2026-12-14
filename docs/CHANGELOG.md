@@ -25,6 +25,16 @@ visitor, and anything a future developer must know. Git history has the detail.
   existed, which is how this was missed.
 - `check:browser` accepts `BROWSER_PATH`.
 
+## 2026-12-14 (Language policy and translation handover)
+
+### For developers
+- Claude Code develops the English site only and translates nothing without
+  the owner's explicit permission for that task (`CLAUDE_LANGUAGE_POLICY.md`,
+  loaded by `CLAUDE.md`).
+- `docs/translation/` is the handover for external translation agents: content
+  inventory, task table and instructions. The site is English only today and
+  has no localization system. No site code or content changed.
+
 ## 2026-12-09 (History rewrite)
 
 ### Security
