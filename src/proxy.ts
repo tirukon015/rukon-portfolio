@@ -32,8 +32,8 @@ export async function proxy(request: NextRequest) {
   const route = sessionRouteFor(pathname, hasSessionCookie);
 
   if (route.action === "not-found") {
-    // The address of the global 404 page, which answers with that status.
-    return NextResponse.rewrite(new URL("/_not-found", request.url));
+    // No page has this address, so the 404 page answers (see next.config.ts).
+    return NextResponse.rewrite(new URL("/en/not-found", request.url));
   }
 
   const { locale } = stripLocalePrefix(pathname);
