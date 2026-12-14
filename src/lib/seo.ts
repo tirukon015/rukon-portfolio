@@ -1,6 +1,10 @@
 import "server-only";
 import type { Metadata } from "next";
 import { site } from "@/content/site";
+import { LOCALE_META, localePath, type Locale } from "@/lib/i18n/locales";
+
+/** The English `site`, or a translation of it. */
+type SiteContent = { readonly seoTitle: string; readonly metaDescription: string; readonly statement: string; readonly jobTitle: string };
 
 export const BASE_URL = `https://${site.canonicalHost}`;
 
@@ -8,6 +12,11 @@ export const BASE_URL = `https://${site.canonicalHost}`;
 export function absoluteUrl(path = "/"): string {
   if (path.startsWith("http")) return path;
   return `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/** Absolute URL of a page in one language. `path` is written without the language. */
+export function pageUrl(locale: Locale, path: string): string {
+  return absoluteUrl(localePath(locale, path));
 }
 
 export type Crumb = { name: string; href: string };
@@ -58,7 +67,7 @@ export function brandedTitle(title: string): string {
   return (title + TITLE_BRAND_SUFFIX).length <= TITLE_MAX ? title + TITLE_BRAND_SUFFIX : title;
 }
 
-export function personSchema() {
+export function personSchema(content: SiteContent) {
   return {
     "@type": "Person",
     "@id": PERSON_ID,
@@ -73,7 +82,7 @@ export function personSchema() {
      * it. schema.org does not require the field, and the site still offers a
      * contact route through the form and the footer link.
      */
-    jobTitle: site.jobTitle,
+    jobTitle: content.jobTitle,
     /*
      * No `worksFor`. The employer is confidential on the public site, and the
      * node used to name an Organization called "Established Malaysian
@@ -81,7 +90,7 @@ export function personSchema() {
      * organisation that cannot be named is left out, not invented. (It also
      * took a session check, which is what made every page dynamic.)
      */
-    description: site.statement,
+    description: content.statement,
     // An 800 px JPEG of the portrait shown in the About section. The node
     // used to point at the 3.8 MB source PNG.
     image: absoluteUrl("/images/profile-800.jpg"),
@@ -137,26 +146,27 @@ export function personSchema() {
   };
 }
 
-export function websiteSchema() {
+/** One site in several languages: one id, described in the language of the page. */
+export function websiteSchema(content: SiteContent, locale: Locale) {
   return {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     url: BASE_URL,
     name: site.name,
-    description: site.statement,
-    inLanguage: "en-MY",
+    description: content.statement,
+    inLanguage: LOCALE_META[locale].bcp47,
     publisher: { "@id": PERSON_ID },
   };
 }
 
-export function breadcrumbSchema(crumbs: Crumb[]) {
+export function breadcrumbSchema(crumbs: Crumb[], locale: Locale) {
   return {
     "@type": "BreadcrumbList",
     itemListElement: crumbs.map((c, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: c.name,
-      item: absoluteUrl(c.href),
+      item: pageUrl(locale, c.href),
     })),
   };
 }
@@ -184,7 +194,11 @@ export const OG_IMAGE = {
   alt: `${site.name}: ${site.role}`,
 };
 
-type OgInput = {
+export type OgInput = {
+  /** The language the page's text is in. */
+  locale: Locale;
+  /** `ogLocale` codes of the page's translations. */
+  alternateLocales?: string[];
   title: string;
   description: string;
   /**
@@ -209,7 +223,8 @@ export function openGraphFor(input: OgInput): Metadata["openGraph"] {
     description: input.description,
     ...(input.url ? { url: input.url } : {}),
     siteName: site.name,
-    locale: site.locale,
+    locale: LOCALE_META[input.locale].ogLocale,
+    ...(input.alternateLocales?.length ? { alternateLocale: input.alternateLocales } : {}),
     images: [input.image ?? OG_IMAGE],
     ...(input.type === "article"
       ? {
@@ -239,5 +254,31 @@ export function twitterFor(
     title,
     description,
     images: [imageUrl],
+  };
+}
+
+/**
+ * What a page gets unless it says otherwise.
+ *
+ * No canonical and no og:url here: these are inherited by every page that
+ * does not set its own, and the 404 page is one of them. It used to announce
+ * the homepage as its canonical URL.
+ */
+export function defaultMetadata(content: SiteContent, locale: Locale): Metadata {
+  return {
+    metadataBase: new URL(BASE_URL),
+    title: {
+      default: content.seoTitle,
+      // Every other route supplies only its own name; this appends the rest.
+      template: `%s | ${site.name}`,
+    },
+    description: content.metaDescription,
+    authors: [{ name: site.name, url: BASE_URL }],
+    creator: site.name,
+    openGraph: {
+      ...openGraphFor({ locale, title: content.seoTitle, description: content.metaDescription }),
+      title: content.seoTitle,
+    },
+    twitter: twitterFor(content.seoTitle, content.metaDescription),
   };
 }

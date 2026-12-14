@@ -31,8 +31,6 @@ export const site = {
    * bounces, so every absolute URL is built from this.
    */
   canonicalHost: "www.rukon.dev",
-  /** Used for og:locale and the Person schema. */
-  locale: "en_MY",
   statement:
     "I work across IT systems, operations, web and software: understanding an operational problem, designing the system for it, building and deploying it, then supporting and improving it once people depend on it daily. The Router Production Operations Management System (RPOMS), the operations system running a live router-refurbishment line, is the clearest example; alongside it sit a deployed browser-to-printer label engine, an AI photo-inspection system, a live AI research assistant and native iOS apps.",
   /** Search and share description: the statement, cut to snippet length. */
@@ -94,18 +92,19 @@ export const site = {
  * "Work" lights up on /work/rpoms and "Writing" on /blog/anything.
  */
 export type NavItem = {
-  label: string;
+  /** Names the label in the interface dictionary (`ui.nav`). */
+  key: "work" | "about" | "blog" | "resume" | "contact";
   href: string;
   sectionId: string | null;
   match: string | null;
 };
 
 export const nav: readonly NavItem[] = [
-  { label: "Work", href: "/#work", sectionId: "work", match: site.workHref },
-  { label: "About", href: "/#about", sectionId: "about", match: null },
-  { label: "Blog", href: site.blogHref, sectionId: null, match: site.blogHref },
-  { label: "Resume", href: site.cvHref, sectionId: null, match: site.cvHref },
-  { label: "Contact", href: "/#contact", sectionId: "contact", match: null },
+  { key: "work", href: "/#work", sectionId: "work", match: site.workHref },
+  { key: "about", href: "/#about", sectionId: "about", match: null },
+  { key: "blog", href: site.blogHref, sectionId: null, match: site.blogHref },
+  { key: "resume", href: site.cvHref, sectionId: null, match: site.cvHref },
+  { key: "contact", href: "/#contact", sectionId: "contact", match: null },
 ];
 
 /**

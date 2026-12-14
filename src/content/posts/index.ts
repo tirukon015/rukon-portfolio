@@ -569,14 +569,14 @@ export const META_DESCRIPTION_MIN = 100;
 export const META_DESCRIPTION_MAX = 160;
 
 /**
- * Splits text into sentences. A sentence ends at `.`, `!` or `?` only when
+ * Splits text into sentences. A sentence ends at `.`, `!`, `?` or the Bengali `।` only when
  * whitespace or the end of the text follows, so the full stop inside
  * `Next.js`, `proxy.ts` or `2.5` is not a boundary. (It used to be: the old
  * pattern excluded every full stop from a sentence's body, so a description
  * containing `Next.js` lost everything up to the dot and resumed at "js".)
  */
 export function splitSentences(text: string): string[] {
-  return text.match(/[\s\S]+?[.!?]+(?=\s|$)\s*/g) ?? [];
+  return text.match(/[\s\S]+?[.!?।]+(?=\s|$)\s*/g) ?? [];
 }
 
 /**
@@ -672,10 +672,14 @@ export function publishedAt(date: string): string {
   return `${date}T00:00:00+08:00`;
 }
 
-/** A URL-safe id for a section heading, so a table of contents can link to it. */
+/**
+ * An id for a section heading, so a table of contents can link to it. Letters
+ * of any script are kept: an id of only `a-z0-9` left a Bangla heading with
+ * none. Vowel signs (\p{M}) are part of the word there.
+ */
 export function headingId(heading: string): string {
   return heading
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, "-")
     .replace(/^-|-$/g, "");
 }

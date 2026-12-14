@@ -22,9 +22,13 @@ Production host: `https://www.rukon.dev` (apex redirects to `www`; see
 
 ## 2. Routes
 
+Pages are under their language: `/work` below is `/en/work`, and the homepage
+is `/en`. Languages: ARCHITECTURE §3a.
+
 | Route | Type | Content |
 | --- | --- | --- |
-| `/` | static | Homepage (sections in §3) |
+| `/` | per request | Redirects a visitor to the homepage in their language |
+| `/en` | static | Homepage (sections in §3) |
 | `/work` | static | All projects as HR cards, filterable by category |
 | `/work/[slug]` | SSG | Level 1: HR project overview |
 | `/work/[slug]/case-study` | SSG | Level 2: full technical case study |
@@ -53,7 +57,7 @@ delete a redirect**; indexed links depend on them. Convenience aliases for
 guessed URLs (`/about`, `/resume`, `/rss.xml`, …) are `aliasRedirects`, deliberately
 temporary (307) so a real page can replace one later.
 
-## 3. Homepage structure (in order, `src/app/(site)/page.tsx`)
+## 3. Homepage structure (in order, `src/app/[locale]/(site)/page.tsx`)
 
 1. **Hero** (`#hero`): statement headline, paragraph, CTA "See the work" and a
    Resume link, "now" facts (Role / Shipped / Live / Status), and the portrait
@@ -178,7 +182,7 @@ Rules, all enforced in `src/lib/access/secrets.ts` and tested by `npm test`:
 
 **Analytics rules.** The Google tag is rendered once per document, by
 `SiteChrome` in the public route tree only, through
-`components/analytics/google-analytics.tsx`. The session tree (`app/private`)
+`components/analytics/google-analytics.tsx`. The session tree (`app/[locale]/private`)
 never renders it, and `src/proxy.ts` sends every request that carries a
 visitor or admin session cookie to that tree, so it is left out for an
 authorized session (unlocked pages show confidential names, and Enhanced

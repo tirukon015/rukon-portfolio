@@ -5,26 +5,19 @@ import { HeatmapTooltip } from "@/components/heatmap-tooltip";
 import { site } from "@/content/site";
 import { getContributionCalendar, type ContributionDay } from "@/lib/github/contributions";
 import { getGithubStats, type GithubStats } from "@/lib/github/stats";
+import type { UiDictionary } from "@/content/locales/en/ui";
+import { RichText } from "@/components/ui/rich-text";
+import type { Locale } from "@/lib/i18n/locales";
+import { getI18n } from "@/lib/i18n/server";
+import { fill, formatDate, formatNumber, plural, shortMonth, shortWeekday } from "@/lib/i18n/text";
 import { cn } from "@/lib/utils";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-function longDate(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
+type GithubText = UiDictionary["github"];
 
 /** The accessible name of one day: what a screen reader and the tooltip both say. */
-function label(day: ContributionDay) {
-  if (day.count === 0) return `No contributions on ${longDate(day.date)}`;
-  return `${day.count.toLocaleString("en-US")} contribution${day.count === 1 ? "" : "s"} on ${longDate(
-    day.date
-  )}`;
+function label(day: ContributionDay, locale: Locale, t: GithubText) {
+  const date = formatDate(day.date, locale, "long");
+  return day.count === 0 ? fill(t.noContributionsOn, { date }) : plural(locale, day.count, t.contributionsOn, { date });
 }
 
 /**
@@ -49,6 +42,8 @@ function label(day: ContributionDay) {
  * get on hover.
  */
 export async function GithubActivity() {
+  const { locale, t: ui } = await getI18n();
+  const t = ui.github;
   const calendar = await getContributionCalendar();
   // The summary block needs the calendar for its day counts, and is left out
   // entirely when its own query fails.
@@ -66,7 +61,7 @@ export async function GithubActivity() {
                 className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted"
               >
                 <GithubIcon size={15} className="text-text-faint" />
-                GitHub Activity
+                {t.heading}
               </h2>
               {calendar ? (
                 <a
@@ -89,16 +84,14 @@ export async function GithubActivity() {
               )}
             </div>
 
-            {calendar ? <Calendar calendar={calendar} /> : <Unavailable />}
-            {calendar && stats ? <Stats stats={stats} login={calendar.login} /> : null}
+            {calendar ? <Calendar calendar={calendar} locale={locale} t={t} /> : <Unavailable t={t} />}
+            {calendar && stats ? <Stats stats={stats} login={calendar.login} locale={locale} t={t} /> : null}
           </div>
         </Reveal>
       </Container>
     </section>
   );
 }
-
-const fmt = (n: number) => n.toLocaleString("en-US");
 
 function StatCard({
   label,
@@ -132,33 +125,27 @@ function StatCard({
  * source line. Every number comes from GitHub (`lib/github/stats.ts`); there
  * is no fallback value, so when the query fails this block is not rendered.
  */
-function Stats({ stats, login }: { stats: GithubStats; login: string }) {
-  const updated = new Date(stats.updatedAt).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+function Stats({ stats, login, locale, t }: { stats: GithubStats; login: string; locale: Locale; t: GithubText }) {
+  const fmt = (n: number) => formatNumber(n, locale);
 
   return (
     <div className="space-y-6 border-t border-border px-5 py-5 sm:px-6 sm:py-6">
       <p className="text-sm text-text-muted">
-        Most of my work is in private company repositories. Counts include private contributions; the code stays
-        private.
+        {t.privateNote}
       </p>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label="Active days" value={fmt(stats.activeDays)} sub="last 12 months" />
+        <StatCard label={t.activeDays} value={fmt(stats.activeDays)} sub={t.last12Months} />
         <StatCard
-          label="Longest streak"
-          value={`${fmt(stats.longestStreak)} ${stats.longestStreak === 1 ? "day" : "days"}`}
-          sub="last 12 months"
+          label={t.longestStreak}
+          value={plural(locale, stats.longestStreak, t.days)}
+          sub={t.last12Months}
         />
-        <StatCard label="Languages" value={fmt(stats.languageCount)} sub="across all repos" />
+        <StatCard label={t.languages} value={fmt(stats.languageCount)} sub={t.acrossAllRepos} />
         <StatCard
-          label="Last year"
+          label={t.lastYear}
           value={fmt(stats.lastYear.commits)}
-          sub={`commits in ${stats.lastYear.year}`}
+          sub={fill(t.commitsIn, { year: stats.lastYear.year })}
           outline
         />
       </div>
@@ -166,13 +153,11 @@ function Stats({ stats, login }: { stats: GithubStats; login: string }) {
       {stats.languages.length > 0 ? (
         <div>
           <p className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-            Languages used <span className="normal-case tracking-normal">· share of projects</span>
+            {t.languagesUsed} <span className="normal-case tracking-normal">· {t.shareOfProjects}</span>
           </p>
           <div
             role="img"
-            aria-label={`Languages by share of projects: ${stats.languages
-              .map((l) => `${l.name} ${l.percent}%`)
-              .join(", ")}.`}
+            aria-label={fill(t.languagesAria, { list: stats.languages.map((l) => `${l.name} ${l.percent}%`).join(", ") })}
             className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-bg-elevated-2"
           >
             {stats.languages.map((l) => (
@@ -200,27 +185,32 @@ function Stats({ stats, login }: { stats: GithubStats; login: string }) {
       ) : null}
 
       <p className="font-mono text-[11px] text-text-faint">
-        Live from{" "}
-        <a
-          href={`https://github.com/${login}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="transition-colors hover:text-text"
-        >
-          github.com/{login}
-        </a>{" "}
-        · updated {updated}
+        <RichText
+          text={t.liveFrom}
+          slots={{
+            source: (
+              <a
+                href={`https://github.com/${login}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-text"
+              >
+                github.com/{login}
+              </a>
+            ),
+            date: formatDate(stats.updatedAt, locale),
+          }}
+        />
       </p>
     </div>
   );
 }
 
-function Unavailable() {
+function Unavailable({ t }: { t: GithubText }) {
   return (
     <div className="px-5 py-10 sm:px-6">
       <p className="text-sm text-text-muted">
-        Contribution data is unavailable right now. It comes straight from GitHub and will be back
-        once the connection is.
+        {t.unavailable}
       </p>
     </div>
   );
@@ -228,8 +218,12 @@ function Unavailable() {
 
 function Calendar({
   calendar,
+  locale,
+  t,
 }: {
   calendar: NonNullable<Awaited<ReturnType<typeof getContributionCalendar>>>;
+  locale: Locale;
+  t: GithubText;
 }) {
   const weeks = calendar.weeks;
 
@@ -246,21 +240,23 @@ function Calendar({
     const month = Number(first.date.slice(5, 7)) - 1;
     if (month !== lastMonth) {
       if (i - lastLabelWeek >= 2) {
-        monthLabels.push({ week: i, name: MONTHS[month] });
+        monthLabels.push({ week: i, name: shortMonth(month, locale) });
         lastLabelWeek = i;
       }
       lastMonth = month;
     }
   });
 
-  const summary = `${calendar.total.toLocaleString("en-US")} contributions on GitHub between ${longDate(
-    calendar.from
-  )} and ${longDate(calendar.to)}.`;
+  const summary = fill(t.summaryAria, {
+    count: formatNumber(calendar.total, locale),
+    from: formatDate(calendar.from, locale, "long"),
+    to: formatDate(calendar.to, locale, "long"),
+  });
 
   return (
     <>
       <div className="px-5 pt-5 sm:px-6 sm:pt-6">
-        <HeatmapTooltip>
+        <HeatmapTooltip labels={{ calendarAria: t.calendarAria, none: t.noContributions, contributions: t.contributions }}>
           {/*
             The grid sizes itself from the scroller's width: one weekday label
             column, then one column per week. `--cell` is clamped so a desktop
@@ -297,7 +293,7 @@ function Calendar({
 
             {/* Seven rows: weekday label, then one cell per week. */}
             {Array.from({ length: 7 }, (_, weekday) => (
-              <WeekRow key={weekday} weekday={weekday} weeks={weeks} />
+              <WeekRow key={weekday} weekday={weekday} weeks={weeks} locale={locale} t={t} />
             ))}
           </div>
         </HeatmapTooltip>
@@ -305,32 +301,42 @@ function Calendar({
 
       {/* Footer: total left, legend right. */}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 pb-5 pt-3 sm:px-6 sm:pb-6">
-        <p className="text-sm text-text">
-          <span className="font-semibold">{calendar.total.toLocaleString("en-US")}</span>{" "}
-          <span className="text-text-muted">contributions in the last year</span>
+        <p className="text-sm text-text-muted [&_strong]:font-semibold [&_strong]:text-text">
+          <RichText text={fill(t.lastYearTotal, { count: formatNumber(calendar.total, locale) })} />
         </p>
         <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-text-faint" aria-hidden="true">
-          <span>Less</span>
+          <span>{t.less}</span>
           {[0, 1, 2, 3, 4].map((level) => (
             <span key={level} className={cn("heat inline-block h-[11px] w-[11px] rounded-[2px]", level > 0 && `heat-${level}`)} />
           ))}
-          <span>More</span>
+          <span>{t.more}</span>
         </p>
       </div>
     </>
   );
 }
 
-const WEEKDAY_LABELS: Record<number, string> = { 1: "Mon", 3: "Wed", 5: "Fri" };
+/** Monday, Wednesday and Friday are named, as on GitHub. */
+const LABELLED_WEEKDAYS = [1, 3, 5];
 
-function WeekRow({ weekday, weeks }: { weekday: number; weeks: ContributionDay[][] }) {
+function WeekRow({
+  weekday,
+  weeks,
+  locale,
+  t,
+}: {
+  weekday: number;
+  weeks: ContributionDay[][];
+  locale: Locale;
+  t: GithubText;
+}) {
   return (
     <>
       <span
         aria-hidden="true"
         className="self-center font-mono text-[10px] leading-none text-text-faint"
       >
-        {WEEKDAY_LABELS[weekday] ?? ""}
+        {LABELLED_WEEKDAYS.includes(weekday) ? shortWeekday(weekday, locale) : ""}
       </span>
       {weeks.map((week, i) => {
         // Weeks run Sunday to Saturday. The first and last weeks of the year can
@@ -342,7 +348,7 @@ function WeekRow({ weekday, weeks }: { weekday: number; weeks: ContributionDay[]
             key={day.date}
             data-date={day.date}
             data-count={day.count}
-            data-label={label(day)}
+            data-label={label(day, locale, t)}
             className={cn(
               "heat block rounded-[2px] transition-transform duration-150 hover:scale-125",
               "data-[focused]:outline data-[focused]:outline-2 data-[focused]:outline-offset-1 data-[focused]:[outline-color:var(--heat-4)]",

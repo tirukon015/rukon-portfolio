@@ -1,17 +1,14 @@
-import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
 import { ProjectMark } from "@/components/ui/project-mark";
-import {
-  getProjectsByTier,
-  upcomingWork,
-  type Project,
-  type WorkListItem,
-} from "@/content/projects";
-import { getPostsForProject } from "@/content/posts";
+import { upcomingWork, type Project, type WorkListItem } from "@/content/projects";
 import { site } from "@/content/site";
+import type { UiDictionary } from "@/content/locales/en/ui";
+import { getI18n } from "@/lib/i18n/server";
+import { fill, plural } from "@/lib/i18n/text";
+import { Link } from "@/components/ui/link";
 
 /**
  * Selected work, in three tiers.
@@ -20,25 +17,27 @@ import { site } from "@/content/site";
  * connected subsystems, then featured client work, then an editorial list of
  * everything else. Three visual weights rather than three identical cards.
  */
-export function FeaturedWork() {
-  const flagship = getProjectsByTier("flagship");
-  const featured = getProjectsByTier("featured");
-  const secondary = getProjectsByTier("secondary");
+export async function FeaturedWork() {
+  const { t: ui, content } = await getI18n();
+  const t = ui.featuredWork;
+  const flagship = content.projectsByTier("flagship");
+  const featured = content.projectsByTier("featured");
+  const secondary = content.projectsByTier("secondary");
 
   return (
-    <section id="work" aria-label="Selected work" className="border-b border-border py-20 sm:py-24 lg:py-32">
+    <section id="work" aria-label={t.ariaLabel} className="border-b border-border py-20 sm:py-24 lg:py-32">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading
-            eyebrow="Selected Work"
-            title="Real systems, not tutorials."
-            description="An operations platform running a live production line, the label-printing workstation built beside it, a production business website, a live AI research assistant, and native iOS and web products of my own. Every screenshot is the real application."
+            eyebrow={t.eyebrow}
+            title={t.title}
+            description={t.description}
           />
           <Link
             href={site.workHref}
             className="inline-flex items-center gap-1.5 text-sm text-text-muted transition-colors hover:text-text"
           >
-            All projects <ArrowRight size={14} />
+            {t.allProjects} <ArrowRight size={14} />
           </Link>
         </div>
 
@@ -63,9 +62,9 @@ export function FeaturedWork() {
 /* -------------------------------------------------------------------------- */
 
 /** "University project" / "Personal project", or null for professional work. */
-function kindLabel(project: Project): string | null {
-  if (project.kind === "university-project") return "University project";
-  if (project.kind === "personal-project") return "Personal project";
+function kindLabel(project: Project, t: UiDictionary["featuredWork"]): string | null {
+  if (project.kind === "university-project") return t.universityProject;
+  if (project.kind === "personal-project") return t.personalProject;
   return null;
 }
 
@@ -84,9 +83,11 @@ function statusSummary(project: Project) {
  * here (removed at the owner's request on 2026-10-01); it stays on the project
  * overview and in the case study.
  */
-function Flagship({ project }: { project: Project }) {
+async function Flagship({ project }: { project: Project }) {
+  const { locale, t: ui, content } = await getI18n();
+  const t = ui.featuredWork;
   const { live, built } = statusSummary(project);
-  const writing = getPostsForProject(project.slug);
+  const writing = content.postsForProject(project.slug);
   const href = `/work/${project.slug}`;
 
   return (
@@ -94,14 +95,14 @@ function Flagship({ project }: { project: Project }) {
       <article aria-labelledby={`work-${project.slug}`} className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-6">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-            <span className="text-accent">Flagship</span>
+            <span className="text-accent">{t.flagship}</span>
             <span aria-hidden="true">/</span>
             <span>{project.period}</span>
             {project.confidential ? (
               <>
                 <span aria-hidden="true">/</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Lock size={11} /> NDA-safe overview
+                  <Lock size={11} /> {t.ndaSafe}
                 </span>
               </>
             ) : null}
@@ -124,22 +125,22 @@ function Flagship({ project }: { project: Project }) {
 
           <dl className="mt-8 grid max-w-xl grid-cols-1 gap-x-8 gap-y-4 border-t border-border pt-6 sm:grid-cols-2">
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">Role</dt>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.role}</dt>
               <dd className="mt-1.5 text-sm text-text">{project.role}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">Built with</dt>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.builtWith}</dt>
               <dd className="mt-1.5 text-sm text-text">{project.tech.slice(0, 6).join(", ")}</dd>
             </div>
             {live.length > 0 ? (
               <div>
-                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">Live in production</dt>
+                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.liveInProduction}</dt>
                 <dd className="mt-1.5 text-sm text-text">{live.join(", ")}</dd>
               </div>
             ) : null}
             {built.length > 0 ? (
               <div>
-                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">Built, not yet live</dt>
+                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.builtNotLive}</dt>
                 <dd className="mt-1.5 text-sm text-text">{built.join(", ")}</dd>
               </div>
             ) : null}
@@ -163,17 +164,17 @@ function Flagship({ project }: { project: Project }) {
               href={href}
               className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
             >
-              View Overview <ArrowRight size={15} />
+              {t.viewOverview} <ArrowRight size={15} />
             </Link>
             <Link
               href={`${href}/case-study`}
               className="inline-flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text"
             >
-              Full case study <ArrowRight size={15} />
+              {t.fullCaseStudy} <ArrowRight size={15} />
             </Link>
             {writing.length > 0 ? (
               <span className="text-sm text-text-faint">
-                {writing.length} {writing.length === 1 ? "article" : "articles"} from this work
+                {plural(locale, writing.length, t.articles)}
               </span>
             ) : null}
           </div>
@@ -192,7 +193,8 @@ function Flagship({ project }: { project: Project }) {
  * through it, and the connected subsystems. All of it is data the case study
  * already publishes, laid out rather than screenshotted.
  */
-function FlagshipVisual({ project }: { project: Project }) {
+async function FlagshipVisual({ project }: { project: Project }) {
+  const t = (await getI18n()).t.featuredWork;
   return (
     <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-lg border border-border bg-bg-elevated p-7 shadow-[var(--shadow-card)] sm:p-9">
       <div
@@ -216,7 +218,7 @@ function FlagshipVisual({ project }: { project: Project }) {
       </div>
 
       {project.workflow.length > 0 ? (
-        <ol className="relative mt-12 flex flex-col gap-0" aria-label="How a unit moves through the system">
+        <ol className="relative mt-12 flex flex-col gap-0" aria-label={t.howUnitMovesAria}>
           {project.workflow.map((step, i) => (
             <li key={step} className="flex items-stretch gap-5">
               <div className="flex flex-col items-center">
@@ -236,7 +238,7 @@ function FlagshipVisual({ project }: { project: Project }) {
       {project.ecosystem ? (
         <div className="relative mt-8 border-t border-border pt-6">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-            Connected systems
+            {t.connectedSystems}
           </p>
           <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {project.ecosystem.systems.map((system) => (
@@ -258,7 +260,7 @@ function FlagshipVisual({ project }: { project: Project }) {
                   {system.relation}
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-text-faint">
-                  {system.summary ?? `${system.relation} of ${project.name}. Write-up to follow.`}
+                  {system.summary ?? fill(t.systemWriteUpToFollow, { relation: system.relation, project: project.name })}
                 </p>
               </li>
             ))}
@@ -275,7 +277,8 @@ function FlagshipVisual({ project }: { project: Project }) {
  * A featured project. Same shape as the flagship at a smaller scale, with the
  * visual on the left so the two blocks alternate rather than stack alike.
  */
-function Featured({ project }: { project: Project }) {
+async function Featured({ project }: { project: Project }) {
+  const t = (await getI18n()).t.featuredWork;
   const href = `/work/${project.slug}`;
   const live = project.links?.find((l) => l.external);
 
@@ -306,7 +309,7 @@ function Featured({ project }: { project: Project }) {
 
         <div className="order-1 lg:order-2 lg:col-span-6">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-            <span className="text-accent">Featured</span>
+            <span className="text-accent">{t.featured}</span>
             <span aria-hidden="true">/</span>
             <span>{project.period}</span>
             <span aria-hidden="true">/</span>
@@ -323,11 +326,11 @@ function Featured({ project }: { project: Project }) {
 
           <dl className="mt-8 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-4 border-t border-border pt-6 sm:grid-cols-2">
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">Role</dt>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.role}</dt>
               <dd className="mt-1.5 text-sm text-text">{project.role}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">Built with</dt>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.builtWith}</dt>
               <dd className="mt-1.5 text-sm text-text">{project.tech.slice(0, 5).join(", ")}</dd>
             </div>
           </dl>
@@ -337,7 +340,7 @@ function Featured({ project }: { project: Project }) {
               href={href}
               className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
             >
-              View Overview <ArrowRight size={15} />
+              {t.viewOverview} <ArrowRight size={15} />
             </Link>
             {live ? (
               <a
@@ -365,12 +368,13 @@ function Featured({ project }: { project: Project }) {
  * only a name is listed by name and says a write-up is to follow, which is the
  * truth, rather than being padded with a sentence nobody verified.
  */
-function SecondaryList({ projects, upcoming }: { projects: Project[]; upcoming: WorkListItem[] }) {
+async function SecondaryList({ projects, upcoming }: { projects: Project[]; upcoming: WorkListItem[] }) {
+  const t = (await getI18n()).t.featuredWork;
   return (
     <Reveal>
       <div className="border-t border-border">
         <p className="pt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-          Other work
+          {t.otherWork}
         </p>
         <ul className="mt-2 divide-y divide-border">
           {projects.map((project) => {
@@ -385,7 +389,7 @@ function SecondaryList({ projects, upcoming }: { projects: Project[]; upcoming: 
                     </Link>
                   </h3>
                   <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">
-                    {kindLabel(project) ?? project.affiliation}
+                    {kindLabel(project, t) ?? project.affiliation}
                     <span aria-hidden="true"> · </span>
                     {project.period}
                   </p>
@@ -396,7 +400,7 @@ function SecondaryList({ projects, upcoming }: { projects: Project[]; upcoming: 
                     href={href}
                     className="inline-flex items-center gap-1.5 text-sm text-text transition-colors hover:text-accent-strong"
                   >
-                    Overview <ArrowRight size={13} />
+                    {t.overview} <ArrowRight size={13} />
                   </Link>
                   {external.map((link) => (
                     <a
@@ -444,7 +448,7 @@ function SecondaryList({ projects, upcoming }: { projects: Project[]; upcoming: 
                 ) : null}
               </div>
               <p className="text-sm leading-relaxed text-text-faint sm:col-span-6">
-                {item.summary ?? "Write-up to follow."}
+                {item.summary ?? t.writeUpToFollow}
               </p>
             </li>
           ))}

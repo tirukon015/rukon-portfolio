@@ -109,10 +109,10 @@ function flush(label, log) {
 const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
 let urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => local(m[1]));
 const representative = [
-  "/", "/work", "/work/rpoms", "/work/rpoms/case-study", "/work/rpoms-print-engine/case-study",
-  "/work/laptop-qc-tool", "/work/researchforge/case-study", "/blog", "/blog/category/building-real-systems",
-  "/blog/one-pure-function-for-preview-and-commit", "/blog/lan-serial-number-extraction-across-router-vendors",
-  "/cv", "/access",
+  "/en", "/en/work", "/en/work/rpoms", "/en/work/rpoms/case-study", "/en/work/rpoms-print-engine/case-study",
+  "/en/work/laptop-qc-tool", "/en/work/researchforge/case-study", "/en/blog", "/en/blog/category/building-real-systems",
+  "/en/blog/one-pure-function-for-preview-and-commit", "/en/blog/lan-serial-number-extraction-across-router-vendors",
+  "/en/cv", "/en/access",
 ].map((p) => BASE + p);
 if (QUICK) urls = representative;
 
@@ -182,10 +182,10 @@ async function clickEachLink(startPath, selector, width, label) {
   await context.close();
   return hrefs.length;
 }
-const nWork = await clickEachLink("/work", 'main a[href^="/work/"]', 1366, "desktop");
-const nHome = await clickEachLink("/", 'main a[href^="/work/"], main a[href^="/blog/"]', 1366, "desktop");
-const nMobile = await clickEachLink("/work", 'main a[href^="/work/"]', 390, "mobile");
-const nNav = await clickEachLink("/work/rpoms", 'header nav[aria-label="Primary"] a, footer a[href^="/"]', 1366, "desktop");
+const nWork = await clickEachLink("/en/work", 'main a[href^="/en/work/"]', 1366, "desktop");
+const nHome = await clickEachLink("/en", 'main a[href^="/en/work/"], main a[href^="/en/blog/"]', 1366, "desktop");
+const nMobile = await clickEachLink("/en/work", 'main a[href^="/en/work/"]', 390, "mobile");
+const nNav = await clickEachLink("/work/rpoms", 'header nav[aria-label="Primary"] a:not([hreflang]), footer a[href^="/"]', 1366, "desktop");
 console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, header+footer ${nNav}`);
 
 // ------------------------------------------------ theme and keyboard
@@ -195,7 +195,7 @@ console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, he
     report.interactions.push({ label: "theme and keyboard", click: name, status: cond ? "PASS" : "FAIL" });
     if (!cond) fail(`theme and keyboard: ${name}`);
   };
-  await page.goto(BASE + "/", { waitUntil: "load" });
+  await page.goto(BASE + "/en", { waitUntil: "load" });
   const theme = () => page.evaluate(() => document.documentElement.getAttribute("data-theme"));
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const trigger = page.locator('header nav[aria-label="Primary"] button[aria-haspopup="menu"]');
@@ -229,10 +229,10 @@ console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, he
   // Persistence: reload, another page, and a client-side navigation.
   await page.reload({ waitUntil: "load" });
   check("the choice survives a reload", (await theme()) === "black" && (await background()) === "rgb(0, 0, 0)");
-  await page.goto(BASE + "/cv", { waitUntil: "load" });
+  await page.goto(BASE + "/en/cv", { waitUntil: "load" });
   check("the choice carries to another page", (await theme()) === "black");
-  await page.locator('header nav[aria-label="Primary"] a[href="/blog"]').click();
-  await page.waitForURL("**/blog");
+  await page.locator('header nav[aria-label="Primary"] a[href="/en/blog"]').click();
+  await page.waitForURL("**/en/blog");
   check("the choice survives client-side navigation", (await theme()) === "black");
 
   // Keyboard only: open, move, choose.
@@ -259,7 +259,7 @@ console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, he
   // Mobile: the selector in the header bar, menu inside the viewport.
   {
     const m = await openPage(360);
-    await m.page.goto(BASE + "/", { waitUntil: "load" });
+    await m.page.goto(BASE + "/en", { waitUntil: "load" });
     const mTrigger = m.page.locator('header button[aria-haspopup="menu"]:visible');
     await mTrigger.click();
     const box = await m.page.locator('[role="menu"]').boundingBox();
@@ -274,7 +274,7 @@ console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, he
   }
 
   // Tab from the top of the page: every stop must be visible and show focus.
-  await page.goto(BASE + "/", { waitUntil: "load" });
+  await page.goto(BASE + "/en", { waitUntil: "load" });
   let stops = 0;
   let unmarked = 0;
   for (let i = 0; i < 12; i++) {
@@ -300,6 +300,42 @@ console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, he
   await context.close();
 }
 
+// ---------------------------------------------------- language switcher
+{
+  const published = [...new Set([...sitemap.matchAll(/<loc>[^<]*?\/\/[^/]+\/(en|de|ms|bn)(?=[/<])/g)].map((m) => m[1]))];
+  const check = (name, cond) => {
+    report.interactions.push({ label: "language switcher", click: name, status: cond ? "PASS" : "FAIL" });
+    if (!cond) fail(`language switcher: ${name}`);
+  };
+  for (const width of [1280, 360]) {
+    const { context, page, log } = await openPage(width);
+    await page.goto(`${BASE}/en/work/rpoms?ref=x`, { waitUntil: "load" });
+    const trigger = page.locator("header button:visible:has(.lucide-languages)");
+    if (published.length < 2) {
+      // One language is not a choice, so there is nothing to switch.
+      check(`${width}px: hidden while only English is published`, (await trigger.count()) === 0);
+    } else {
+      const other = published.find((l) => l !== "en");
+      const menu = page.locator("header nav:visible", { has: page.locator("a[hreflang]") }).last();
+      await trigger.click();
+      check(`${width}px: opens, and lists every published language`, (await menu.locator("a[hreflang]").count()) === published.length);
+      const box = await menu.boundingBox();
+      check(`${width}px: the menu fits the viewport`, !!box && box.x >= 0 && box.x + box.width <= width);
+      await page.keyboard.press("Escape");
+      check(`${width}px: Escape closes it and returns focus`, await page.evaluate(() => document.activeElement?.getAttribute("aria-expanded") === "false"));
+      await trigger.click();
+      await Promise.all([page.waitForURL(`**/${other}/work/rpoms?ref=x`), menu.locator(`a[hreflang="${other}"]`).click()]);
+      check(`${width}px: opens the same page in the other language`, (await page.evaluate(() => document.documentElement.lang)) === other);
+      await page.goto(`${BASE}/`, { waitUntil: "load" });
+      check(`${width}px: the choice is remembered on the front door`, new URL(page.url()).pathname === `/${other}`);
+      check(`${width}px: no overflow in the other language`, !(await overflow(page)));
+    }
+    flush(`language switcher ${width}px`, log);
+    await context.close();
+  }
+  console.log(`language switcher: ${published.join(", ")}`);
+}
+
 // --------------------------------------------------------- mobile menu
 {
   const { context, page, log } = await openPage(390);
@@ -309,13 +345,13 @@ console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, he
     report.interactions.push({ label: "mobile menu", click: name, status: cond ? "PASS" : "FAIL" });
     if (!cond) fail(`mobile menu: ${name}`);
   };
-  await page.goto(BASE + "/work", { waitUntil: "load" });
+  await page.goto(BASE + "/en/work", { waitUntil: "load" });
   await page.mouse.wheel(0, 1200);
   await toggle.click();
   check("opens", await menu.isVisible());
   await page.evaluate(() => { window.__noReload = true; });
-  await Promise.all([page.waitForURL("**/blog"), menu.getByRole("link", { name: "Blog" }).click()]);
-  check("link navigates to /blog", new URL(page.url()).pathname === "/blog");
+  await Promise.all([page.waitForURL("**/en/blog"), menu.getByRole("link", { name: "Blog" }).click()]);
+  check("link navigates to /blog", new URL(page.url()).pathname === "/en/blog");
   check("closes after navigation", !(await menu.isVisible()));
   check("scroll unlocked after navigation", (await page.evaluate(() => document.body.style.overflow)) === "");
   // Smooth scrolling animates to the top of <main>, just under the sticky
@@ -343,15 +379,15 @@ console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, he
 
   await toggle.click();
   await page.goBack({ waitUntil: "load" });
-  check("browser back returns to /work", new URL(page.url()).pathname === "/work");
+  check("browser back returns to /work", new URL(page.url()).pathname === "/en/work");
   check("closes on browser back", !(await menu.isVisible()));
   check("scroll unlocked on browser back", (await page.evaluate(() => document.body.style.overflow)) === "");
   await page.goForward({ waitUntil: "load" });
-  check("browser forward returns to /blog", new URL(page.url()).pathname === "/blog");
+  check("browser forward returns to /blog", new URL(page.url()).pathname === "/en/blog");
 
   // "Work" is a homepage section anchor by design (the header tracks sections).
   await toggle.click();
-  await Promise.all([page.waitForURL((u) => u.pathname === "/" && u.hash === "#work"), menu.getByRole("link", { name: "Work" }).click()]);
+  await Promise.all([page.waitForURL((u) => u.pathname === "/en" && u.hash === "#work"), menu.getByRole("link", { name: "Work" }).click()]);
   await page.waitForTimeout(800);
   check("Work opens the homepage work section", await page.evaluate(() => {
     const el = document.getElementById("work");
@@ -370,26 +406,26 @@ console.log(`clicked: /work ${nWork}, home ${nHome}, mobile /work ${nMobile}, he
 // ------------------------------------------------ filters, refresh, back
 {
   const { context, page, log } = await openPage(1366);
-  await page.goto(BASE + "/work", { waitUntil: "load" });
+  await page.goto(BASE + "/en/work", { waitUntil: "load" });
   const filters = page.locator('main button[aria-pressed]');
   const n = await filters.count();
   for (let i = 0; i < n; i++) {
     const name = (await filters.nth(i).textContent())?.trim();
     await filters.nth(i).click();
-    const cards = await page.locator('main a[href^="/work/"]').count();
+    const cards = await page.locator('main a[href^="/en/work/"]').count();
     const ok = cards > 0 && (await filters.nth(i).getAttribute("aria-pressed")) === "true";
     report.interactions.push({ label: "work filter", click: name, status: ok ? "PASS" : "FAIL", cards });
     if (!ok) fail(`work filter "${name}": ${cards} cards`);
   }
   if (n === 0) fail("work filter: no filter buttons with aria-pressed found");
-  await page.goto(BASE + "/work/rpoms/case-study", { waitUntil: "load" });
+  await page.goto(BASE + "/en/work/rpoms/case-study", { waitUntil: "load" });
   await page.reload({ waitUntil: "load" });
   if (!(await page.locator("h1").count())) fail("refresh of a deep URL lost the page");
   // A back/forward-cache restore resolves goBack() with no response and
   // updates the URL a moment later, so wait for the URL itself.
   await page.goBack({ waitUntil: "load" });
-  await page.waitForURL((u) => u.pathname === "/work", { timeout: 10000 }).catch(() => null);
-  if (new URL(page.url()).pathname !== "/work") fail(`back from a case study landed on ${page.url()}`);
+  await page.waitForURL((u) => u.pathname === "/en/work", { timeout: 10000 }).catch(() => null);
+  if (new URL(page.url()).pathname !== "/en/work") fail(`back from a case study landed on ${page.url()}`);
   flush("filters/refresh/back", log);
   await context.close();
 }
@@ -421,7 +457,7 @@ console.log("axe done");
 
 // --------------------------------------------------------- performance
 for (const [w, label] of [[1366, "desktop"], [390, "mobile"]]) {
-  for (const p of ["/", "/work", "/work/rpoms/case-study", "/blog", "/blog/one-pure-function-for-preview-and-commit"]) {
+  for (const p of ["/en", "/en/work", "/en/work/rpoms/case-study", "/en/blog", "/en/blog/one-pure-function-for-preview-and-commit"]) {
     const { context, page } = await openPage(w);
     await page.addInitScript(() => {
       window.__lcp = 0;

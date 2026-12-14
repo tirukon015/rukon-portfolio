@@ -2,10 +2,14 @@
 
 import { useState } from "react";
 import { ArrowUpRight, Send } from "lucide-react";
+import { useLocaleContext } from "@/components/locale-provider";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/components/ui/link";
 import { site } from "@/content/site";
+import type { UiDictionary } from "@/content/locales/en/ui";
+import { apiMessage } from "@/lib/i18n/api-message";
 
 type Status = "idle" | "sending" | "success" | "error";
 
@@ -16,9 +20,10 @@ type Status = "idle" | "sending" | "success" | "error";
  * and the form beside it for anyone who prefers one. The form still posts to
  * `/api/contact`; nothing about delivery changed here.
  */
-export function Contact() {
+export function Contact({ t }: { t: UiDictionary["contact"] }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const i18n = useLocaleContext();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,12 +35,12 @@ export function Contact() {
     const value = (key: string) => String(data[key] ?? "").trim();
     if (!value("name") || !value("email") || !value("subject") || !value("message")) {
       setStatus("error");
-      setErrorMessage("Please fill in every field.");
+      setErrorMessage(t.errRequired);
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value("email"))) {
       setStatus("error");
-      setErrorMessage("Enter a valid email address.");
+      setErrorMessage(t.errInvalidEmail);
       return;
     }
 
@@ -52,7 +57,7 @@ export function Contact() {
 
       if (!res.ok) {
         setStatus("error");
-        setErrorMessage(json.error ?? "Something went wrong. Please try again.");
+        setErrorMessage(apiMessage(i18n, res.status, json.error) ?? t.errGeneric);
         return;
       }
 
@@ -60,7 +65,7 @@ export function Contact() {
       form.reset();
     } catch {
       setStatus("error");
-      setErrorMessage("Network error. Please try again, or email me directly.");
+      setErrorMessage(t.errNetwork);
     }
   }
 
@@ -69,13 +74,12 @@ export function Contact() {
       <Container>
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-7">
-            <span className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Contact</span>
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-accent">{t.eyebrow}</span>
             <h2 id="contact-heading" className="mt-4 max-w-[16ch] text-display-sm font-semibold text-text text-balance">
-              Have something worth building?
+              {t.heading}
             </h2>
             <p className="mt-6 max-w-md text-base leading-relaxed text-text-muted sm:text-lg">
-              I&apos;m open to roles across IT systems and operations, web development and software,
-              internship or full-time. Write to me directly, or use the form.
+              {t.description}
             </p>
 
             <a
@@ -107,35 +111,35 @@ export function Contact() {
                 </a>
               </li>
               <li>
-                <a
+                <Link
                   href={`${site.cvHref}?from=contact`}
                   className="inline-flex items-center gap-1.5 text-sm text-text-muted transition-colors hover:text-text"
                 >
-                  Resume
-                </a>
+                  {t.resume}
+                </Link>
               </li>
             </ul>
           </Reveal>
 
           <Reveal delayMs={100} className="lg:col-span-5 lg:pt-2">
             <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-              Or send a note
+              {t.orSendNote}
             </p>
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <Field label="Name" name="name" type="text" autoComplete="name" required />
-                <Field label="Email" name="email" type="email" autoComplete="email" required />
+                <Field label={t.name} name="name" type="text" autoComplete="name" required />
+                <Field label={t.email} name="email" type="email" autoComplete="email" required />
               </div>
-              <Field label="Subject" name="subject" type="text" required />
+              <Field label={t.subject} name="subject" type="text" required />
               {/* Not for people: hidden from sight, from assistive technology and
                   from the tab order. A script that fills it is ignored. */}
               <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
-                <label htmlFor="website">Leave this field empty</label>
+                <label htmlFor="website">{t.honeypot}</label>
                 <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
               </div>
               <div>
                 <label htmlFor="message" className="block font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-                  Message
+                  {t.message}
                 </label>
                 <textarea
                   id="message"
@@ -150,16 +154,16 @@ export function Contact() {
               <div className="flex flex-wrap items-center gap-5">
                 <Button type="submit" disabled={status === "sending"}>
                   {status === "sending" ? (
-                    "Sending…"
+                    t.sending
                   ) : (
                     <>
-                      Send message <Send size={15} />
+                      {t.sendMessage} <Send size={15} />
                     </>
                   )}
                 </Button>
                 <div role="status" aria-live="polite" className="text-sm">
                   {status === "success" ? (
-                    <p className="text-accent-strong">Sent. I&apos;ll get back to you soon.</p>
+                    <p className="text-accent-strong">{t.success}</p>
                   ) : null}
                   {status === "error" ? <p className="text-text">{errorMessage}</p> : null}
                 </div>

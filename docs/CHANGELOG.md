@@ -3,6 +3,32 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-14 (Languages)
+
+### Changed
+- Every page has its language in its address: `/work` is now `/en/work`. Old
+  addresses redirect permanently to the same page. `/` sends a visitor to their
+  language, which is English for everyone until another one is enabled.
+- The page language is declared as `en` (was `en-MY`).
+- The contribution calendar shows dates as "14 December 2026", like the rest of
+  the site.
+
+### Added
+- German, Malay and Bangla are supported but disabled: no translation exists
+  yet. Once one does, the owner switches it on at `/admin/language-settings`,
+  without a deploy. Default: Germany gets German, everywhere else English.
+  Saving settings needs `DATABASE_URL`.
+
+### For developers
+- Read ARCHITECTURE §3a before adding a page or any visitor-facing text.
+  Interface text goes in `content/locales/en/ui.ts`, links through
+  `components/ui/link.tsx`, page metadata through `pageMetadata()`.
+- Migration `002_i18n_settings.sql`.
+- New: `npm run test:i18n` (part of `npm test`), `check:translations`,
+  `check:languages`.
+- The RSS `guid` of an article is still its old address, so feed readers do not
+  show every article again.
+
 ## 2026-12-14 (SEO repair)
 
 ### Fixed

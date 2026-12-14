@@ -5,24 +5,23 @@ mean: [README.md](README.md). Updated incrementally; do not regenerate it.
 
 | | |
 | --- | --- |
-| Baseline | 2026-12-14, commit `4153d1a` |
+| Baseline | 2026-12-14, the release that added languages |
 | Languages live | English only |
-| Open translation items | 0 |
-| Decision needed from the owner | Which languages to add, and the URL scheme (§5.1) |
+| Open translation items | 3 (§2), one per language |
+| Where to start | [ANTIGRAVITY_INSTRUCTIONS.md](ANTIGRAVITY_INSTRUCTIONS.md) |
 
 ## 1. Current state
 
-**The site is in English only and has no localization system.** At the
-baseline there are no locale files, translations, i18n library, language
-switcher, `[locale]` routes or `hreflang` tags, on `main` or any remote branch.
+**English is published. German, Malay and Bangla are built and switched off,
+because no translation exists.** Nobody sees them until the owner enables them.
 
 | | |
 | --- | --- |
-| Supported languages | English (Malaysia): `lang="en-MY"`, `og:locale` `en_MY`, JSON-LD `inLanguage: "en-MY"` |
-| Default language | English, served at unprefixed URLs on `www.rukon.dev` |
-| i18n architecture | None |
-| Locale directories, translation files | None |
-| Protected non-English files | None yet. List every one here when it is created |
+| Supported languages | `en`, `de`, `ms`, `bn`, at `/en/…`, `/de/…`, `/ms/…`, `/bn/…` |
+| Default language | English; every language falls back to it, text by text |
+| i18n architecture | `docs/ARCHITECTURE.md` §3a |
+| Translation files | `src/content/locales/{de,ms,bn}/`, empty today |
+| Protected non-English files | Those three directories. Claude Code does not edit their text |
 | Content management | No CMS. Typed TypeScript modules in `src/content/`; some interface text sits in components (§3) |
 
 Not translations, despite appearances: the languages listed in
@@ -36,8 +35,14 @@ Newest last. Rows written while no second language exists use `none yet`.
 
 | ID | Date | Page | Content ID | Type | English change | Source | Languages | Priority | Status | Agent / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-0001 | 2026-12-14 | all | launch set (§5.1) | New | First translation into German | §3 | `de` | High | PENDING | |
+| T-0002 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Malay | §3 | `ms` | Medium | PENDING | |
+| T-0003 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Bangla | §3 | `bn` | Medium | PENDING | |
 
-_No rows yet: no English content has changed since the baseline._
+The English changed on 2026-12-14 (home title, page number in the blog heading,
+interface text moved into one dictionary) is covered by these rows.
+
+
 
 ## 3. English content inventory
 
@@ -63,21 +68,18 @@ after that.
 | `post:<slug>` | `/blog/<slug>`, listings, RSS | `posts/articles/<slug>.ts`, 183 articles |
 | `blog-category:<slug>` | `/blog`, `/blog/category/<slug>` | `categories.ts` |
 
-### Text inside code
+### Interface text
 
-| Content ID | What | Source |
-| --- | --- | --- |
-| `ui:layout` | Header and footer labels, theme toggle, accessibility labels | `src/components/layout/`, `theme-toggle.tsx`, `copy-prompt-button.tsx` |
-| `ui:home` | Homepage section headings, contact form, GitHub activity | `src/components/sections/` |
-| `ui:work` | Cards, filter, project and case-study page labels | `src/components/work/`, `src/components/pages/` |
-| `ui:blog` | Article page labels, listings, "min read" | `src/components/blog/`, `pages/blog-article.tsx`, `sections/blog-index.tsx`, `src/lib/reading-time.ts` |
-| `ui:cv` | CV page and access form | `sections/cv-access.tsx` |
-| `ui:access` | Access request form, session bar, confirmation pages | `src/components/access/`, `src/lib/access/interstitial.ts` |
-| `ui:errors` | 404 and error pages | `not-found.tsx` and `error.tsx` under `src/app/` |
-| `seo:<route>` | Page titles and descriptions not held in `src/content/` | `metadata` / `generateMetadata` in `src/app/(site)/` and `src/components/pages/`; `src/lib/seo.ts` |
-| `api:<route>` | Messages shown to visitors by forms | `src/app/api/` |
-| `email` | Emails sent to visitors | `src/lib/email.ts` and the routes and services that call it |
-| `ai-text` | `/llms.txt`, `/llms-full.txt`, `/index.md`, the "Ask your AI" prompt | Routes in `src/app/`, `src/lib/site-markdown.ts`, `src/lib/ask-ai.ts` |
+All of it is in `src/content/locales/en/ui.ts`, one group per area: `nav`,
+`theme`, `language`, `footer`, `hero`, `featuredWork`, `github`,
+`capabilities`, `experience`, `about`, `writing`, `contact`, `work`,
+`projectOverview`, `projectCaseStudy`, `blog`, `cv`, `access`, `errors`, `seo`.
+Content IDs: `ui:<group>`.
+
+These stay English for now, in every language: emails and their confirmation
+pages, the detail of API error messages (forms show a translated general
+message), `/llms.txt`, `/llms-full.txt`, `/index.md`, the RSS feed, and the
+"Ask your AI" prompt.
 
 `NOT REQUIRED`: the admin dashboard (`src/components/admin/`, owner only),
 `docs/`, `content-planning/`, code comments, and `faq.ts` and `process.ts` in
@@ -87,33 +89,26 @@ after that.
 
 | Code | Language | Status | Files |
 | --- | --- | --- | --- |
-| `en-MY` | English | Source language | `src/content/` and §3 |
+| `en` | English | Source, published | `src/content/` and `src/content/locales/en/ui.ts` |
+| `de` | German | Translation required. Visitors from Germany get it as soon as it is enabled | `src/content/locales/de/` |
+| `ms` | Malay | Translation required. No country is routed to it until the owner says so | `src/content/locales/ms/` |
+| `bn` | Bangla | Translation required. No country is routed to it until the owner says so | `src/content/locales/bn/` |
 
 Add a row only when the owner approves a language.
 
 ## 5. Technical instructions for external agents
 
-### 5.1 Before the first translation
-There is nowhere to put a translation yet. The owner must first choose the
-languages and the URL scheme, and the infrastructure must be built. That is
-shared technical work, so Claude Code may do it if asked. Whoever builds it
-then updates §1, §4 and this section with the real paths.
+### 5.1 What a language needs before it can be enabled
+The launch set. `npm run check:translations` lists what is still missing:
+- the interface dictionary, `ui`, complete
+- `site`, `footer`, `about`, `capabilities`, `stack`, `experience`, `cv`,
+  `projectCategories`, `blogCategories`, `experiments`
+- five projects: `rpoms`, `rpoms-print-engine`, `rpoms-ai`, `researchforge`,
+  `e-waste-circularity-platform`
 
-Suggested shape, **not implemented and not yet approved**: English stays at its
-present URLs; other languages get a prefix (`/bn/...`); translations live in
-new files, such as `src/content/locales/<code>/`, keyed by the content IDs in
-§3 and falling back to English where one is missing.
-
-Current code that assumes English and must be handled in that work:
-- `src/app/layout.tsx`: fixed `lang="en-MY"`; fonts load only the `latin` subset.
-- `src/lib/seo.ts` and the pages: fixed `inLanguage`, `og:locale` and canonical
-  URLs; no `hreflang`. `src/app/sitemap.ts` lists English URLs only.
-- Pages exist in two trees, `app/(site)` and `app/private`. A new route needs
-  both, plus `MIRRORED` in `src/lib/access/session-routing.ts`.
-- `headingId()` in `src/content/posts/index.ts` keeps only `a-z0-9`, so a
-  heading in a non-Latin script gets an empty anchor.
-- Word count, reading time and sentence splitting assume spaces and `. ! ?`.
-- Dates and numbers are formatted with fixed `en-GB` / `en-US`.
+After that, the other 11 projects and the 183 articles in any order. Until a
+page is translated it shows the English text with a notice and is not indexed.
+File format and examples: [ANTIGRAVITY_INSTRUCTIONS.md](ANTIGRAVITY_INSTRUCTIONS.md).
 
 ### 5.2 Must stay unchanged
 - Every English file and URL. Add translations beside the English, never in
@@ -151,7 +146,7 @@ Those in the `Languages` column of each §2 row. Nothing else.
 ### 5.6 Validation
 1. Every field of the English item has a translation; nothing is empty or left
    in English by accident. Lists, sections and table rows match in number.
-2. `npm run typecheck`, `npm run lint`, `npm test`, `npm run audit:articles`
+2. `npm run check:translations -- <code>`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run audit:articles`
    and `npm run build` pass.
 3. With the built site running, `npm run check:site`, `npm run check:functions`
    and `npm run check:browser` pass.
@@ -160,5 +155,5 @@ Those in the `Languages` column of each §2 row. Nothing else.
 5. The translated page contains no confidential name (§5.3).
 6. Titles are near 60 characters and descriptions near 160.
 
-The existing checks cover English only. Until they are extended, steps 1 and 5
-are manual for translated pages.
+`check:translations` covers steps 1 and 5 by machine. It finds the registered
+confidential names; it cannot recognise a description that gives one away.

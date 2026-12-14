@@ -5,6 +5,13 @@
 **Repository Baseline:** `main` at commit `4153d1a` (with uncommitted governance files `CLAUDE.md`, `CLAUDE_LANGUAGE_POLICY.md`, `docs/CHANGELOG.md`, and `docs/translation/` present in the working tree)  
 **Scope:** Read-only technical audit and implementation blueprint. No application source code, database schema/data, production configuration, or server state was modified.
 
+> **Built on 2026-12-14.** These documents are the plan, kept as a record. What
+> exists is described in [ARCHITECTURE §3a](../ARCHITECTURE.md). It differs from
+> the plan in these points: the country comes from the hosting platform's
+> header, not a GeoLite2 file; country names are not stored; Malaysia and
+> Bangladesh start with English and automatic off; hosting stays on Vercel; the
+> analytics consent gate is not built, because the owner has not chosen a policy.
+
 ---
 
 ## 1. Document Index

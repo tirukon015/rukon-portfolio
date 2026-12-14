@@ -348,21 +348,21 @@ async function main() {
     return r.action === "rewrite" ? `rewrite:${r.pathname}` : r.action;
   };
   // No cookie: nothing is ever rewritten to the session tree.
-  for (const p of ["/", "/work", "/work/rpoms", "/work/rpoms/case-study", "/blog", "/blog/some-article", "/cv", "/access"]) {
+  for (const p of ["/", "/en", "/en/work", "/de/work/rpoms", "/en/work/rpoms/case-study", "/ms/blog", "/en/blog/some-article", "/bn/cv", "/en/access"]) {
     assert(route(p, false) === "pass", `No cookie: ${p} stays on the public tree`);
   }
   // The session tree has no public address, with or without a cookie.
-  for (const p of ["/private", "/private/", "/private/work/rpoms", "/PRIVATE/work", "/Private/blog/x"]) {
+  for (const p of ["/private", "/private/", "/private/work/rpoms", "/PRIVATE/work", "/Private/blog/x", "/en/private", "/de/private/work", "/en/Private/blog/x"]) {
     assert(route(p, false) === "not-found", `Direct request for ${p} without a cookie is refused`);
     assert(route(p, true) === "not-found", `Direct request for ${p} with a cookie is refused`);
   }
   // A cookie moves page requests, and only page requests, to the session tree.
-  assert(route("/", true) === "rewrite:/private", "Cookie: / is rendered by the session tree");
-  assert(route("/work/rpoms", true) === "rewrite:/private/work/rpoms", "Cookie: a project page is rendered by the session tree");
-  assert(route("/work/rpoms/case-study", true) === "rewrite:/private/work/rpoms/case-study", "Cookie: a case study is rendered by the session tree");
-  assert(route("/blog/category/ai-and-automation", true) === "rewrite:/private/blog/category/ai-and-automation", "Cookie: a category page is rendered by the session tree");
-  assert(route("/blog/page/2", true) === "rewrite:/private/blog/page/2", "Cookie: a listing page is rendered by the session tree");
-  for (const p of ["/api/media/rpoms/x.png", "/api/access/logout", "/admin/access-requests", "/access/verify", "/blog/some-article/opengraph-image", "/feed.xml", "/sitemap.xml", "/work/a/b/c", "/unknown"]) {
+  assert(route("/en", true) === "rewrite:/en/private", "Cookie: /en is rendered by the session tree");
+  assert(route("/de/work/rpoms", true) === "rewrite:/de/private/work/rpoms", "Cookie: a project page is rendered by the session tree");
+  assert(route("/de/work/rpoms/case-study", true) === "rewrite:/de/private/work/rpoms/case-study", "Cookie: a case study is rendered by the session tree");
+  assert(route("/de/blog/category/ai-and-automation", true) === "rewrite:/de/private/blog/category/ai-and-automation", "Cookie: a category page is rendered by the session tree");
+  assert(route("/de/blog/page/2", true) === "rewrite:/de/private/blog/page/2", "Cookie: a listing page is rendered by the session tree");
+  for (const p of ["/", "/work", "/blog/some-article", "/en/access/verify", "/en/blog/some-article/opengraph-image", "/en/work/a/b/c", "/en/unknown", "/api/media/rpoms/x.png", "/api/access/logout", "/admin/access-requests", "/access/verify", "/blog/some-article/opengraph-image", "/feed.xml", "/sitemap.xml", "/work/a/b/c", "/unknown"]) {
     assert(route(p, true) === "pass", `Cookie: ${p} is not rewritten`);
   }
 
@@ -374,19 +374,21 @@ async function main() {
       return e.isDirectory() ? filesUnder(full) : /\.(ts|tsx)$/.test(e.name) ? [full] : [];
     });
   const READS_SESSION = /isAuthorizedSession|isAdminSession|from "next\/headers"/;
-  const publicTree = filesUnder(path.join(process.cwd(), "src", "app", "(site)"))
-    // The admin page and the token route authenticate their own request.
-    .filter((f) => !f.includes(`${path.sep}admin${path.sep}`) && !f.endsWith(path.join("access", "verify", "route.ts")));
+  const publicTree = filesUnder(path.join(process.cwd(), "src", "app", "[locale]"))
+    .filter((f) => !f.includes(`${path.sep}private${path.sep}`));
+  assert(publicTree.length > 15, "The public tree was found", String(publicTree.length));
   const leaks = publicTree.filter((f) => READS_SESSION.test(fs.readFileSync(f, "utf-8")));
   assert(leaks.length === 0, "No page in the public (prerendered) tree reads a cookie or a session", leaks.join(", "));
-  assert(!READS_SESSION.test(read("src/app/layout.tsx")), "The root layout reads no cookie and no session");
+  for (const rel of ["src/components/layout/document.tsx", "src/components/layout/site-chrome.tsx", "src/lib/i18n/server.ts", "src/lib/i18n/page-config.ts"]) {
+    assert(!READS_SESSION.test(read(rel)), `${rel} reads no cookie and no session`);
+  }
   const views = filesUnder(path.join(process.cwd(), "src", "components", "pages"));
   assert(views.every((f) => !READS_SESSION.test(fs.readFileSync(f, "utf-8"))), "Shared page views take isAuthorized as a prop and read no session themselves");
-  assert(/await isAuthorizedSession\(\)/.test(read("src/app/private/layout.tsx")), "The session layout verifies the session");
-  for (const rel of ["src/app/private/work/page.tsx", "src/app/private/work/[slug]/page.tsx", "src/app/private/work/[slug]/case-study/page.tsx", "src/app/private/blog/[slug]/page.tsx"]) {
+  assert(/await isAuthorizedSession\(\)/.test(read("src/app/[locale]/private/layout.tsx")), "The session layout verifies the session");
+  for (const rel of ["src/app/[locale]/private/work/page.tsx", "src/app/[locale]/private/work/[slug]/page.tsx", "src/app/[locale]/private/work/[slug]/case-study/page.tsx", "src/app/[locale]/private/blog/[slug]/page.tsx"]) {
     assert(/isAuthorizedSession\(\)/.test(read(rel)), `${rel} verifies the session itself`);
   }
-  const publicPages = ["src/app/(site)/work/page.tsx", "src/app/(site)/work/[slug]/page.tsx", "src/app/(site)/work/[slug]/case-study/page.tsx", "src/app/(site)/blog/[slug]/page.tsx"];
+  const publicPages = ["src/app/[locale]/(site)/work/page.tsx", "src/app/[locale]/(site)/work/[slug]/page.tsx", "src/app/[locale]/(site)/work/[slug]/case-study/page.tsx", "src/app/[locale]/(site)/blog/[slug]/page.tsx"];
   assert(publicPages.every((rel) => /isAuthorized=\{false\}/.test(read(rel))), "Public routes render the public projection unconditionally");
 
   // The proxy's matcher repeats the cookie names as literals; they must not drift.

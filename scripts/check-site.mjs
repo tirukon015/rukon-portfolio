@@ -15,6 +15,8 @@
  *     with an image of the declared size
  *   - every JSON-LD block parses
  *   - feed.xml is well-formed and every item link resolves
+ *   - every page's <html lang>, canonical and hreflang agree with its address
+ *     and with the sitemap, and languages list each other both ways
  *   - robots.txt names the sitemap and disallows private routes
  *   - an unknown URL answers 404
  *   - no confidential original term (read from the registry at runtime) and no
@@ -25,6 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { confidentialIn, confidentialTerms } from "./lib-confidential.mjs";
 
 const args = process.argv.slice(2);
 const BASE = (args.includes("--base") ? args[args.indexOf("--base") + 1] : process.env.CHECK_BASE) || "http://localhost:3100";
@@ -39,6 +42,22 @@ const warn = (m) => warnings.push(m);
 
 const toLocal = (u) => (u.startsWith(ORIGIN) ? BASE + u.slice(ORIGIN.length) : u);
 const toPath = (u) => (u.startsWith(ORIGIN) ? u.slice(ORIGIN.length) || "/" : u);
+
+const localeOf = (u) => toPath(u).match(/^\/(en|de|ms|bn)(?=\/|$)/)?.[1];
+const barePath = (u) => toPath(u).replace(/^\/(en|de|ms|bn)(?=\/|$)/, "") || "/";
+
+/** hreflang: complete, reciprocal, the same page in each language, x-default in English. */
+function checkAlternates(where, url, alts, urls) {
+  const siblings = urls.filter((u) => barePath(u) === barePath(url));
+  const codes = Object.keys(alts);
+  if (siblings.length < 2) {
+    if (codes.length) fail(`${where} lists other languages but the page has one`);
+    return;
+  }
+  for (const s of siblings) if (alts[localeOf(s)] !== s) fail(`${where} does not list ${s} as ${localeOf(s)}`);
+  if (alts["x-default"] !== siblings.find((s) => localeOf(s) === "en")) fail(`${where}: x-default is ${alts["x-default"]}`);
+  if (codes.length !== siblings.length + 1) fail(`${where} lists ${codes.join(", ")}, expected ${siblings.length + 1} alternates`);
+}
 
 async function get(url, opts = {}) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -95,54 +114,13 @@ const meta = (html, key) => {
   return undefined;
 };
 
-function confidentialTerms() {
-  const src = fs.readFileSync(path.join(ROOT, "src/lib/confidentiality/registry.ts"), "utf8");
-  const terms = new Set();
-  // Entities whose public form differs from the original, except hardware
-  // models (deliberately allowed in the vendor-protocol article; see registry).
-  const entity = /original:\s*"([^"]+)",\s*\n\s*publicAlternative:\s*"([^"]+)",\s*\n\s*classification:\s*"([^"]+)"/g;
-  for (const m of src.matchAll(entity)) {
-    if (m[1] !== m[2] && m[3] !== "hardware") terms.add(m[1]);
-  }
-  // Original slugs that differ from the public slug.
-  for (const m of src.matchAll(/^\s+"?([a-z-]+)"?:\s*"([a-z-]+)",$/gm)) if (m[1] !== m[2]) terms.add(`/work/${m[1]}`);
-  // Short forms: the registry's own match patterns for every non-hardware
-  // entity whose public form differs. This file names no entity itself, so
-  // the public repository gains no new copy of a confidential name.
-  const regexes = [];
-  const block = /original:\s*"([^"]+)",\s*\n\s*publicAlternative:\s*"([^"]+)",\s*\n\s*classification:\s*"([^"]+)"[\s\S]*?patterns:\s*\[([\s\S]*?)\]/g;
-  for (const m of src.matchAll(block)) {
-    if (m[1] === m[2] || m[3] === "hardware") continue;
-    for (const p of m[4].matchAll(/\/((?:\\.|[^/\n])+)\/g/g)) regexes.push(new RegExp(p[1]));
-  }
-  return { literals: [...terms], regexes };
-}
-
-/**
- * Deliberate public exceptions, each an open owner decision rather than an
- * oversight (see the private re-audit report): the client homepage's own live
- * URL and its public repository, linked from the website case study.
- */
-const ALLOWED_PUBLIC = ["https://erth-homepage.vercel.app", "github.com/tirukon015/erth-homepage"];
-
 function scanConfidential(label, raw, terms) {
-  let text = raw;
-  for (const a of ALLOWED_PUBLIC) text = text.split(a).join("");
-  for (const t of terms.literals) {
-    const esc = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    // Paths end at a boundary (`/work/erth` is not `/work/erth-…`); names are
-    // case-sensitive whole words (a short acronym must not match inside a word).
-    const re = t.startsWith("/work/")
-      ? new RegExp(esc + "(?=[\"'?#\\s<\\\\]|$)")
-      : new RegExp("(?<![A-Za-z])" + esc + "(?![A-Za-z])");
-    if (re.test(text)) fail(`confidential term "${t}" in ${label}`);
-  }
-  for (const re of terms.regexes) if (re.test(text)) fail(`confidential term ${re} in ${label}`);
+  for (const term of confidentialIn(raw, terms)) fail(`confidential term ${term} in ${label}`);
 }
 
 async function main() {
   console.log(`check-site: ${BASE} (canonical origin ${ORIGIN})`);
-  const terms = confidentialTerms();
+  const terms = confidentialTerms(ROOT);
 
   // --- robots
   const robots = await get(`${BASE}/robots.txt`);
@@ -156,6 +134,18 @@ async function main() {
   const urls = [...sm.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const dup = urls.filter((u, i) => urls.indexOf(u) !== i);
   if (dup.length) fail(`sitemap duplicates: ${dup.join(", ")}`);
+  // Every page has a language in its address, and each language's version
+  // lists all the others, itself included.
+  const alternates = new Map(
+    [...sm.body.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => [
+      m[1].match(/<loc>([^<]+)</)[1],
+      Object.fromEntries([...m[1].matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((a) => [a[1], a[2]])),
+    ]),
+  );
+  const languages = new Set(urls.map((u) => localeOf(u)));
+  if (languages.has(undefined)) fail(`sitemap URL without a language: ${urls.find((u) => !localeOf(u))}`);
+  if (!languages.has("en")) fail("the sitemap has no English page");
+  for (const [u, alts] of alternates) checkAlternates(`sitemap entry ${toPath(u)}`, u, alts, urls);
   for (const u of urls) {
     if (!u.startsWith(ORIGIN)) fail(`sitemap URL outside origin: ${u}`);
     if (/\/(admin|api|access)(\/|$)/.test(u)) fail(`private route in sitemap: ${u}`);
@@ -207,6 +197,14 @@ async function main() {
     const desc = meta(html, "description");
     if (!desc) fail(`no meta description on ${where}`);
     else descs.set(desc, [...(descs.get(desc) || []), where]);
+    const lang = (html.match(/<html[^>]* lang="([^"]+)"/) || [])[1];
+    if (lang !== localeOf(p.url)) fail(`<html lang="${lang}"> on ${where}`);
+    checkAlternates(
+      where,
+      p.url,
+      Object.fromEntries((html.match(/<link rel="alternate"[^>]*hrefLang[^>]*>/gi) || []).map((t) => [attr(t, "hrefLang"), attr(t, "href")])),
+      urls,
+    );
     const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
     if (!canonical) fail(`no canonical on ${where}`);
     else if (canonical !== p.url) fail(`canonical mismatch on ${where}: ${canonical}`);
@@ -306,14 +304,14 @@ async function main() {
     if (!/^# \S/.test(llms.body)) fail("llms.txt does not start with an H1");
     const llmsLinks = [...llms.body.matchAll(/\]\((https?:[^)\s]+)\)/g)].map((m) => m[1]);
     if (llmsLinks.length < 10) fail(`llms.txt has only ${llmsLinks.length} links`);
-    const listed = new Set([...urls, `${ORIGIN}/feed.xml`, `${ORIGIN}/`]);
+    const listed = new Set([...urls, `${ORIGIN}/feed.xml`]);
     for (const l of llmsLinks) if (!listed.has(l)) fail(`llms.txt links to ${l}, which is not a sitemap URL`);
     if (/undefined|\[object Object\]/.test(llms.body)) fail("llms.txt contains undefined/[object Object]");
     scanConfidential("llms.txt", llms.body, terms);
   }
 
   // --- convenience aliases (next.config.ts aliasRedirects) land on a 200
-  for (const [from, to] of [["/about", "/"], ["/contact", "/"], ["/resume", "/cv"], ["/projects", "/work"], ["/rss.xml", "/feed.xml"]]) {
+  for (const [from, to] of [["/about", "/en"], ["/contact", "/en"], ["/resume", "/en/cv"], ["/projects", "/en/work"], ["/en/about", "/en"], ["/rss.xml", "/feed.xml"]]) {
     const r = await resolve(BASE + from);
     const final = r.final ? new URL(r.final).pathname : "";
     if (r.status !== 200 || final !== to) fail(`alias ${from} -> ${final || "?"} (${r.status}), expected ${to}`);
@@ -322,9 +320,9 @@ async function main() {
   // --- 404
   const nf = await get(`${BASE}/this-route-does-not-exist-${Date.now()}`);
   if (nf.status !== 404) fail(`unknown route answers ${nf.status}, not 404`);
-  const nfWork = await get(`${BASE}/work/this-project-does-not-exist`);
+  const nfWork = await get(`${BASE}/en/work/this-project-does-not-exist`);
   if (nfWork.status !== 404) fail(`unknown project answers ${nfWork.status}, not 404`);
-  const nfBlog = await get(`${BASE}/blog/this-article-does-not-exist`);
+  const nfBlog = await get(`${BASE}/en/blog/this-article-does-not-exist`);
   if (nfBlog.status !== 404) fail(`unknown article answers ${nfBlog.status}, not 404`);
 
   // --- browser JS

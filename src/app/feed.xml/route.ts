@@ -1,6 +1,6 @@
 import { sortedPosts, postExcerpt, publishedAt } from "@/content/posts";
 import { site } from "@/content/site";
-import { absoluteUrl, BASE_URL } from "@/lib/seo";
+import { BASE_URL, pageUrl } from "@/lib/seo";
 
 
 /**
@@ -33,11 +33,13 @@ export function GET() {
 
   const items = posts
     .map((post) => {
-      const url = absoluteUrl(`/blog/${post.slug}`);
+      const url = pageUrl("en", `/blog/${post.slug}`);
+      // The guid is the address the article had before languages were added. A
+      // reader tells articles apart by it: a new one would mark everything unread.
       return `    <item>
       <title>${escape(post.title)}</title>
       <link>${url}</link>
-      <guid isPermaLink="true">${url}</guid>
+      <guid isPermaLink="false">${BASE_URL}/blog/${post.slug}</guid>
       <pubDate>${new Date(publishedAt(post.date)).toUTCString()}</pubDate>
       <category>${escape(post.category)}</category>
       <description>${escape(postExcerpt(post))}</description>
@@ -49,11 +51,11 @@ export function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escape(site.name)}: Writing</title>
-    <link>${absoluteUrl("/blog")}</link>
+    <link>${pageUrl("en", "/blog")}</link>
     <description>${escape(
       "Notes on production and operations systems, full-stack development, AI applications and web development, written from real project work."
     )}</description>
-    <language>en-my</language>
+    <language>en</language>
     <lastBuildDate>${lastBuild.toUTCString()}</lastBuildDate>
     <atom:link href="${BASE_URL}/feed.xml" rel="self" type="application/rss+xml" />
 ${items}

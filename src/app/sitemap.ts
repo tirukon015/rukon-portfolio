@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 import { projects } from "@/content/projects";
 import { blogPageCount, blogPageHref, publishedPosts, sortedPosts, usedCategories } from "@/content/posts";
 import { categoryMeta } from "@/content/categories";
-import { BASE_URL } from "@/lib/seo";
-
+import { LOCALE_META } from "@/lib/i18n/locales";
+import { localesOfPage } from "@/lib/i18n/page-config";
+import { pageUrl } from "@/lib/seo";
 
 /**
  * Articles are released on an editorial schedule (see `publishedPosts`), so
@@ -29,64 +30,79 @@ function latestPostDate(): string {
   return sortedPosts()[0]?.date ?? new Date().toISOString().slice(0, 10);
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const latest = latestPostDate();
+type Entry = { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly"; lastModified?: string };
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: BASE_URL, changeFrequency: "monthly", priority: 1 },
-    { url: `${BASE_URL}/work`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${BASE_URL}/blog`, lastModified: latest, changeFrequency: "weekly", priority: 0.7 },
+/**
+ * One entry per page and published language, each listing the others. A page
+ * appears under a language only if it is translated into it: the list comes
+ * from the same function as the page's own canonical and hreflang tags
+ * (`localesOfPage`), so the two cannot disagree.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const latest = latestPostDate();
+  const used = new Set(usedCategories());
+
+  const pages: Entry[] = [
+    { path: "/", changeFrequency: "monthly", priority: 1 },
+    { path: "/work", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/blog", lastModified: latest, changeFrequency: "weekly", priority: 0.7 },
     // The access page is indexable. The document behind it is not, and the
     // route that serves it sets its own noindex header.
-    { url: `${BASE_URL}/cv`, changeFrequency: "yearly", priority: 0.4 },
+    { path: "/cv", changeFrequency: "yearly", priority: 0.4 },
     // /llms.txt, /llms-full.txt and /index.md are deliberately not listed.
     // They are alternative views of pages that are, /index.md says so itself
-    // with a canonical Link header pointing at /, and a sitemap is a list of
+    // with a canonical Link header pointing at /en, and a sitemap is a list of
     // the URLs to index. They stay reachable and linked from the footer.
+    ...Array.from({ length: Math.max(0, blogPageCount() - 1) }, (_, i): Entry => ({
+      path: blogPageHref(i + 2),
+      lastModified: latest,
+      changeFrequency: "weekly",
+      priority: 0.4,
+    })),
+    ...projects.map((p): Entry => ({
+      path: `/work/${p.slug}`,
+      lastModified: p.updated,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    })),
+    ...projects
+      .filter((p) => p.sections.length > 0)
+      .map((p): Entry => ({
+        path: `/work/${p.slug}/case-study`,
+        lastModified: p.updated,
+        changeFrequency: "monthly",
+        priority: 0.75,
+      })),
+    ...categoryMeta
+      .filter((c) => used.has(c.name))
+      .map((c): Entry => ({
+        path: `/blog/category/${c.slug}`,
+        lastModified: sortedPosts().find((p) => p.category === c.name)?.date ?? latest,
+        changeFrequency: "weekly",
+        priority: 0.6,
+      })),
+    ...publishedPosts().map((p): Entry => ({
+      path: `/blog/${p.slug}`,
+      lastModified: p.updated ?? p.date,
+      changeFrequency: "yearly",
+      priority: 0.5,
+    })),
   ];
 
-  const projectRoutes: MetadataRoute.Sitemap = projects.map((p) => ({
-    url: `${BASE_URL}/work/${p.slug}`,
-    ...(p.updated ? { lastModified: p.updated } : {}),
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
-
-  const caseStudyRoutes: MetadataRoute.Sitemap = projects
-    .filter((p) => p.sections && p.sections.length > 0)
-    .map((p) => ({
-      url: `${BASE_URL}/work/${p.slug}/case-study`,
-      ...(p.updated ? { lastModified: p.updated } : {}),
-      changeFrequency: "monthly",
-      priority: 0.75,
-    }));
-
-  const blogPageRoutes: MetadataRoute.Sitemap = Array.from({ length: Math.max(0, blogPageCount() - 1) }, (_, i) => ({
-    url: `${BASE_URL}${blogPageHref(i + 2)}`,
-    lastModified: latest,
-    changeFrequency: "weekly" as const,
-    priority: 0.4,
-  }));
-
-  const used = new Set(usedCategories());
-  const categoryRoutes: MetadataRoute.Sitemap = categoryMeta
-    .filter((c) => used.has(c.name))
-    .map((c) => {
-      const newest = sortedPosts().find((p) => p.category === c.name)?.date ?? latest;
-      return {
-        url: `${BASE_URL}/blog/category/${c.slug}`,
-        lastModified: newest,
-        changeFrequency: "weekly" as const,
-        priority: 0.6,
+  const entries = await Promise.all(
+    pages.map(async ({ path, lastModified, ...rest }) => {
+      const locales = await localesOfPage(path);
+      const languages = {
+        ...Object.fromEntries(locales.map((l) => [LOCALE_META[l].bcp47, pageUrl(l, path)])),
+        "x-default": pageUrl("en", path),
       };
-    });
-
-  const postRoutes: MetadataRoute.Sitemap = publishedPosts().map((p) => ({
-    url: `${BASE_URL}/blog/${p.slug}`,
-    lastModified: p.updated ?? p.date,
-    changeFrequency: "yearly",
-    priority: 0.5,
-  }));
-
-  return [...staticRoutes, ...blogPageRoutes, ...projectRoutes, ...caseStudyRoutes, ...categoryRoutes, ...postRoutes];
+      return locales.map((locale) => ({
+        url: pageUrl(locale, path),
+        ...(lastModified ? { lastModified } : {}),
+        ...rest,
+        ...(locales.length > 1 ? { alternates: { languages } } : {}),
+      }));
+    })
+  );
+  return entries.flat();
 }

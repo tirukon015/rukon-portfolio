@@ -21,16 +21,21 @@ cannot do the job.
 ```
 src/
   app/                    routes (App Router)
-    layout.tsx            document shell: fonts, ThemeProvider, site metadata, Person + WebSite JSON-LD. No cookie
-    (site)/               the PUBLIC tree (a route group: no URL segment). Prerendered
-      layout.tsx          SiteChrome with analytics
-      page.tsx            homepage: composes section components
-      work/ blog/ cv/     /work, /work/[slug], /work/[slug]/case-study, /blog…, /cv
-      access/ admin/      request form + token route; admin dashboard (authenticates itself)
-    private/              the SESSION tree: the same pages, session verified per request
+    route.ts              `/`: sends a visitor to their language (§3a)
+    [locale]/             every public page, under /en (and /de /ms /bn when enabled)
+      layout.tsx          root layout: <html lang>, fonts, ThemeProvider, default metadata, Person + WebSite JSON-LD. No cookie
+      (site)/             the PUBLIC tree (a route group: no URL segment). Prerendered
+        layout.tsx        SiteChrome with analytics
+        page.tsx          homepage: composes section components
+        work/ blog/ cv/ access/   the pages; [...rest] gives the language's own 404
+      private/            the SESSION tree: the same pages, session verified per request
+      blog/[slug]/opengraph-image.tsx   outside the groups on purpose (a group adds a hash to the URL)
+    admin/                access requests and language settings; English, authenticates itself
+    access/verify/        the token route; no language in its address
     api/                  contact, cv/*, access/*, admin/*, media
-  proxy.ts                rewrites a request with a session cookie to private/; 404s /private/*
-    feed.xml/ llms.txt/ llms-full.txt/ index.md/ sitemap.ts robots.ts opengraph-image.tsx icon.svg apple-icon.png not-found.tsx globals.css
+    global-not-found.tsx  404 for an address outside every language
+    feed.xml/ llms.txt/ llms-full.txt/ index.md/ sitemap.ts robots.ts opengraph-image.tsx icon.svg apple-icon.png globals.css
+  proxy.ts                disabled languages, and the session rewrite to private/
   components/
     layout/               header, footer
     sections/             homepage and page sections
@@ -39,8 +44,9 @@ src/
     blog/                 post list and body renderer
     ui/                   primitives (Container, Reveal, Button, Tag, …)
     seo/json-ld.tsx
-  content/                ALL site content as typed TS modules (no CMS)
-  lib/                    seo, cv-access/, github/, hooks, utils
+  content/                ALL site content as typed TS modules (no CMS), in English
+    locales/              translations laid over it, and the interface dictionary (en/ui.ts)
+  lib/                    seo, i18n/, cv-access/, github/, hooks, utils
 public/images/            project screenshots, diagrams, marks, social images
 db/migrations/            forward-only SQL migrations (see DATABASE.md)
 private/                  git-ignored; local-only files (a CV copy for development)
@@ -66,21 +72,21 @@ docs/                     this documentation
 - **Two route trees, one set of URLs.** Confidential names are shown only to a
   visitor with an approved session, and a page that reads a cookie cannot be
   prerendered or cached. So the pages exist twice:
-  - `app/(site)` reads no cookie, always renders the public projection, and is
+  - `app/[locale]/(site)` reads no cookie, always renders the public projection, and is
     served from the cache. Never add a session check here.
-  - `app/private` renders the same views after `isAuthorizedSession()`, per
+  - `app/[locale]/private` renders the same views after `isAuthorizedSession()`, per
     request, never cached. Its layout shows the session bar and no analytics.
-  - `src/proxy.ts` rewrites a page request to `/private/...` when it carries
+  - `src/proxy.ts` rewrites a page request to `/<locale>/private/...` when it carries
     the visitor or admin session cookie, and answers 404 to any direct request
     for `/private`. Its matcher uses `has: cookie`, so it does not run at all
-    for an anonymous visitor.
+    for an anonymous visitor on an English page.
   - The proxy checks only that a cookie is **present**. It grants nothing: the
     signature, expiry and revocation are checked in the private tree, and a
     cookie that does not verify gets the public projection. The failure mode of
     the routing is "signed-in visitor sees the public page", never the reverse.
   - The four session-dependent pages live in `components/pages/*` as views that
     take `isAuthorized` as a prop; both trees' route files are thin wrappers.
-    Pages that are the same for everyone are re-exported into `app/private` so
+    Pages that are the same for everyone are re-exported into `app/[locale]/private` so
     the session bar stays on every page. A new page needs a file in both trees
     and an entry in `MIRRORED` (`lib/access/session-routing.ts`).
   - Metadata is always built from the public projection, in both trees.
@@ -91,6 +97,54 @@ docs/                     this documentation
 - **Revalidation:** the GitHub fetches revalidate: the heatmap every 3600 s (tag
   `github-contributions`), the stats every 86400 s (tag `github-stats`). Both go
   through `lib/github/graphql.ts`, the only module that reads `GITHUB_TOKEN`.
+
+## 3a. Languages
+
+English, German, Malay and Bangla are supported; English is published.
+
+- **Addresses.** Every page has its language in its address. Each page is the
+  same for everyone and cacheable. The old addresses without a language
+  redirect permanently (308) in one hop. The API, `/admin`, `/access/verify`,
+  feeds and text views have no language.
+- **`/`** (`app/route.ts`) is the only address that looks at the visitor. It
+  answers 307, `private, no-store`: the language saved in the
+  `portfolio_locale` cookie, else the country's rule, else the fallback. The
+  country comes from `x-vercel-ip-country`, believed only on Vercel, used for
+  that one decision and never stored.
+- **Settings** (`lib/i18n/config.ts` for shape, defaults and rules,
+  `config-store.ts` for storage): which languages are enabled, one rule per
+  country, the fallback. Edited at `/admin/language-settings`. The default is
+  **Germany gets German, everywhere else English**; without a database that
+  default applies and cannot be changed.
+- **Published = enabled by the owner and translated.** `translation-status.ts`
+  reads the translation files, so readiness cannot be declared. The admin API
+  refuses to enable a language that is not ready. Request-time code (`/`, the
+  proxy) uses `enabled` alone, so that it does not load the site's content.
+- **A disabled language** has no pages: the proxy answers 307 `no-store` to the
+  same page in the fallback. It is absent from the menu, hreflang, sitemap and
+  country routing. Its files stay.
+- **A page not yet translated** inside a published language shows the English
+  text with a notice, `noindex`, canonical to the English page, and is left
+  out of hreflang and the sitemap (`pageAddress()` in `page-config.ts`).
+- **Changing a setting needs no deploy.** Pages read the settings through a
+  cache tag; saving drops the tag, and each page is regenerated on its next
+  request. Other server instances follow within 30 seconds.
+- **Text.** Interface text is in `content/locales/en/ui.ts`: whole sentences
+  with `{placeholders}`, never fragments joined in code. Content stays in the
+  English modules; a translation is an overlay holding text only
+  (`lib/i18n/overlay.ts`), so it cannot change a slug, link, date or state.
+- **In code.** Server components call `getI18n()` for `{ locale, t, content }`;
+  client components get their part of the dictionary as a prop. Link with
+  `components/ui/link.tsx` and unprefixed paths; it adds the language. Page
+  metadata is built by `pageMetadata()`.
+- **Confidentiality.** The projector cleans English by pattern, so overlays are
+  applied after it and only to public text. An authorized visitor sees the
+  original confidential record in English.
+- The language menu appears once a second language is published.
+
+Tests: `npm run test:i18n`, `npm run check:translations`, and
+`npm run check:languages` (end to end, local server only). How to translate:
+[ANTIGRAVITY_INSTRUCTIONS](translation/ANTIGRAVITY_INSTRUCTIONS.md).
 
 ## 4. Content and data flow
 
@@ -144,6 +198,8 @@ src/content/*.ts  ──►  page / section components  ──►  HTML at build
 | `/api/admin/login` | POST | Password check with shared rate limits; creates an admin session row |
 | `/api/admin/requests/[id]/action` | POST | approve, reissue, reject, revoke; admin session and exact origin required |
 | `/api/admin/cv` | GET, PUT | Stored CV status; upload a PDF (at most 4 MB) to `private_documents` |
+| `/api/admin/i18n` | GET | Language settings, translation progress, recent changes; admin session |
+| `/api/admin/i18n/settings`, `/languages/[locale]`, `/countries`, `/countries/[code]`, `/restore-defaults` | PUT, PATCH, POST, PATCH + DELETE, POST | Change them; admin session and exact origin required, 409 when a rule forbids it, 503 without a database |
 | `/api/cv/contact` | GET | 401 without a valid grant; returns `CV_CONTACT_*` values; `no-store` |
 | `/api/cv/document` | GET | 401 without a valid grant; serves the PDF from `private_documents`, else `CV_DOCUMENT_URL`; a local `private/cv/` file is read only outside production |
 
@@ -174,7 +230,7 @@ that verify a token answer false. See PROJECT_SPEC §6a.
   when the whole fits in 60 characters, the page's own words alone when not.
   Projects take `seoTitle` from `projects.ts`.
 - The root layout sets no canonical and no `og:url` (a 404 would inherit
-  them); every page declares its own, the homepage in `app/(site)/page.tsx`.
+  them); every page declares its own, the homepage in `app/[locale]/(site)/page.tsx`.
 - `Person` carries one `jobTitle` (`site.jobTitle`) and no `worksFor`: the
   employer is confidential, and an organisation that cannot be named is
   left out. The node is identical for every visitor.

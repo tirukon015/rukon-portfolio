@@ -4,7 +4,9 @@ import { useState, type ReactNode } from "react";
 import { Layers } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import type { ProjectCategorySlug } from "@/content/projects";
-import { projectCategories } from "@/content/project-categories";
+import type { ProjectCategoryInfo } from "@/content/project-categories";
+import { plural, type PluralForms } from "@/lib/i18n/text";
+import { useLocaleContext } from "@/components/locale-provider";
 
 /**
  * One entry in the /work grid. The card itself is rendered on the server and
@@ -20,22 +22,26 @@ export type WorkFilterItem = {
 
 type WorkFilterProps = {
   items: WorkFilterItem[];
+  /** In the page's language; `name` stays the English key the items refer to. */
+  categories: ProjectCategoryInfo[];
+  labels: { all: string; filterAria: string; shown: PluralForms };
 };
 
 type ActiveSlug = ProjectCategorySlug | "all";
 
-function matches(item: WorkFilterItem, slug: ActiveSlug) {
+function matches(item: WorkFilterItem, slug: ActiveSlug, categories: ProjectCategoryInfo[]) {
   if (slug === "all") return true;
-  const cat = projectCategories.find((c) => c.slug === slug);
+  const cat = categories.find((c) => c.slug === slug);
   if (!cat) return true;
   return item.categorySlug === slug || item.categories.includes(cat.name);
 }
 
-export function WorkFilter({ items }: WorkFilterProps) {
+export function WorkFilter({ items, categories, labels }: WorkFilterProps) {
+  const { locale } = useLocaleContext();
   const [activeSlug, setActiveSlug] = useState<ActiveSlug>("all");
-  const activeCategoryInfo = projectCategories.find((c) => c.slug === activeSlug);
-  const visible = items.filter((item) => matches(item, activeSlug));
-  const count = (slug: ActiveSlug) => items.filter((item) => matches(item, slug)).length;
+  const activeCategoryInfo = categories.find((c) => c.slug === activeSlug);
+  const visible = items.filter((item) => matches(item, activeSlug, categories));
+  const count = (slug: ActiveSlug) => items.filter((item) => matches(item, slug, categories)).length;
 
   const pill = (slug: ActiveSlug, label: string, activeClass: string, activeCountClass: string) => {
     const isActive = activeSlug === slug;
@@ -66,9 +72,9 @@ export function WorkFilter({ items }: WorkFilterProps) {
   return (
     <div className="mt-10">
       {/* Category filter: toggle buttons, so the pressed state is announced. */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/80 pb-6" role="group" aria-label="Filter work by category">
-        {pill("all", "All Work", "bg-text text-bg shadow-sm black:shadow-none", "bg-bg/20 text-bg")}
-        {projectCategories.map((category) =>
+      <div className="flex flex-wrap items-center gap-2 border-b border-border/80 pb-6" role="group" aria-label={labels.filterAria}>
+        {pill("all", labels.all, "bg-text text-bg shadow-sm black:shadow-none", "bg-bg/20 text-bg")}
+        {categories.map((category) =>
           pill(category.slug as ProjectCategorySlug, category.label, "bg-accent text-white shadow-sm black:text-black black:shadow-none", "bg-white/20 text-white black:bg-black/10 black:text-black")
         )}
       </div>
@@ -84,7 +90,7 @@ export function WorkFilter({ items }: WorkFilterProps) {
       )}
 
       <p className="sr-only" aria-live="polite">
-        {visible.length} {visible.length === 1 ? "project" : "projects"} shown
+        {plural(locale, visible.length, labels.shown)}
       </p>
 
       <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">

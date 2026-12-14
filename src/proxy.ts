@@ -1,9 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_COOKIE_NAME, SESSION_COOKIE_NAME } from "@/lib/access/cookie-names";
 import { sessionRouteFor } from "@/lib/access/session-routing";
+import { activeFallback } from "@/lib/i18n/config";
+import { getI18nConfig } from "@/lib/i18n/config-store";
+import { localePath, stripLocalePrefix } from "@/lib/i18n/locales";
 
 /**
- * Sends a request that carries a session cookie to the route tree that
+ * Two jobs, both routing only.
+ *
+ * 1. A language that is switched off has no pages: its addresses go to the
+ *    same page in the fallback language, temporarily and uncached, because
+ *    the owner can switch it on at any moment. English is always on, so
+ *    English pages skip this and, with no session cookie, the proxy itself.
+ *
+ * 2. Sends a request that carries a session cookie to the route tree that
  * verifies it, and refuses direct requests for that tree.
  *
  * Read `lib/access/session-routing.ts` first: this file decides nothing about
@@ -15,21 +25,35 @@ import { sessionRouteFor } from "@/lib/access/session-routing";
  * two cookies the proxy is not invoked, and the prerendered page is served
  * straight from the cache.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
   const hasSessionCookie =
     request.cookies.has(SESSION_COOKIE_NAME) || request.cookies.has(ADMIN_COOKIE_NAME);
-  const route = sessionRouteFor(request.nextUrl.pathname, hasSessionCookie);
+  const route = sessionRouteFor(pathname, hasSessionCookie);
+
+  if (route.action === "not-found") {
+    // The address of the global 404 page, which answers with that status.
+    return NextResponse.rewrite(new URL("/_not-found", request.url));
+  }
+
+  const { locale } = stripLocalePrefix(pathname);
+  if (locale && locale !== "en") {
+    const config = await getI18nConfig();
+    if (!config.enabled.includes(locale)) {
+      const url = new URL(localePath(activeFallback(config), pathname) + search, request.url);
+      const response = NextResponse.redirect(url, 307);
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
+  }
 
   if (route.action === "pass") return NextResponse.next();
 
   const url = request.nextUrl.clone();
-  // No route exists at this path, so the site's own 404 page answers.
-  url.pathname = route.action === "rewrite" ? route.pathname : "/_private-route-not-found";
+  url.pathname = route.pathname;
   const response = NextResponse.rewrite(url);
-  if (route.action === "rewrite") {
-    // A page chosen by a cookie must never be stored by a shared cache.
-    response.headers.set("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
-  }
+  // A page chosen by a cookie must never be stored by a shared cache.
+  response.headers.set("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
   return response;
 }
 
@@ -42,6 +66,12 @@ export const config = {
   matcher: [
     "/private",
     "/private/:path*",
+    // Session pages are refused under a language too. The languages that can
+    // be switched off always pass through here.
+    "/en/private",
+    "/en/private/:path*",
+    "/(de|ms|bn)",
+    "/(de|ms|bn)/:path*",
     // Page paths only: not the API, build assets, the admin area, or any
     // path with a file extension (feeds, images, text views).
     {

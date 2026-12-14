@@ -1,18 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocaleContext } from "@/components/locale-provider";
+import { formatDate, plural, type PluralForms } from "@/lib/i18n/text";
 
 type Tip = { x: number; y: number; below: boolean; date: string; count: number };
-
-function longDate(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 /**
  * The one piece of the contribution calendar that needs JavaScript.
@@ -35,7 +27,14 @@ function longDate(iso: string) {
  *   the right-hand one. The tooltip is clamped inside the wrapper and flips
  *   below the cell when there is no room above, so it never clips at an edge.
  */
-export function HeatmapTooltip({ children }: { children: React.ReactNode }) {
+export function HeatmapTooltip({
+  children,
+  labels,
+}: {
+  children: React.ReactNode;
+  labels: { calendarAria: string; none: string; contributions: PluralForms };
+}) {
+  const { locale } = useLocaleContext();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<Tip | null>(null);
@@ -162,7 +161,7 @@ export function HeatmapTooltip({ children }: { children: React.ReactNode }) {
         ref={scrollerRef}
         tabIndex={0}
         role="group"
-        aria-label="Contribution calendar. Use the arrow keys to move between days."
+        aria-label={labels.calendarAria}
         onKeyDown={onKeyDown}
         onFocus={onFocus}
         onBlur={onBlur}
@@ -183,11 +182,9 @@ export function HeatmapTooltip({ children }: { children: React.ReactNode }) {
           }`}
           style={{ left: tip.x, top: tip.y }}
         >
-          <p className="font-medium text-text">{longDate(tip.date)}</p>
+          <p className="font-medium text-text">{formatDate(tip.date, locale, "long")}</p>
           <p className="mt-0.5 text-text-muted">
-            {tip.count === 0
-              ? "No contributions"
-              : `${tip.count.toLocaleString("en-US")} contribution${tip.count === 1 ? "" : "s"}`}
+            {tip.count === 0 ? labels.none : plural(locale, tip.count, labels.contributions)}
           </p>
         </div>
       ) : null}

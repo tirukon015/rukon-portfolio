@@ -52,7 +52,8 @@ Do once. Until it is done, access requests and the CV download answer 503.
 1. Branch, change, and run locally: `npm run typecheck`, `npm run lint`,
    `npm test`, `npm run build`.
 2. Against the started build: `npm run check:site`, `npm run check:functions`,
-   `npm run check:browser`.
+   `npm run check:browser`. With a throwaway database and `VERCEL=1`, also
+   `npm run check:languages` (it changes language settings; local only).
 3. Open a pull request. CI (`.github/workflows/build.yml`) runs the same
    checks with a PostgreSQL service and `npm audit`. Do not merge on red.
 4. Merge to `main`. Vercel builds; a Production build runs pending
@@ -71,11 +72,13 @@ Do once. Until it is done, access requests and the CV download answer 503.
 
 ## 6. Caching model
 
-- `app/(site)`: prerendered, served with a shared-cache lifetime. These pages
+- `app/[locale]/(site)`: prerendered, served with a shared-cache lifetime. These pages
   never read a cookie.
 - A request with a session cookie is rewritten by `src/proxy.ts` to
-  `app/private`, which verifies the session per request and answers
+  `app/[locale]/private`, which verifies the session per request and answers
   `Cache-Control: private, no-store`.
+- `/` and the addresses of a disabled language are redirects sent `no-store`.
+  Language settings reach cached pages through the tag `i18n-config`.
 - API routes that read a cookie or return private data send `no-store`.
 
 ## 7. After a deploy: quick manual check

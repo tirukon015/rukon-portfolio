@@ -1,5 +1,5 @@
 import { homepageMarkdown } from "@/lib/site-markdown";
-import { absoluteUrl } from "@/lib/seo";
+import { pageUrl } from "@/lib/seo";
 
 /**
  * /index.md: the homepage as Markdown, for tools that read text better than
@@ -14,7 +14,7 @@ export function GET() {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       "Cache-Control": "public, max-age=3600",
-      Link: `<${absoluteUrl("/")}>; rel="canonical"`,
+      Link: `<${pageUrl("en", "/")}>; rel="canonical"`,
     },
   });
 }

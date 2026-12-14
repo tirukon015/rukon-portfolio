@@ -183,11 +183,11 @@ export const cv = {
   languages: ["English", "Bengali", "Hindi", "Urdu"],
 } as const;
 
-/** The three fields that never appear in this bundle. Labels only. */
+/** The three fields that never appear in this bundle. Their labels are in the interface dictionary (`ui.cv.fields`). */
 export const protectedContactFields = [
-  { key: "email", label: "Email Address", placeholderWidth: "11rem" },
-  { key: "phone", label: "Phone Number", placeholderWidth: "9rem" },
-  { key: "address", label: "Address", placeholderWidth: "15rem" },
+  { key: "email", placeholderWidth: "11rem" },
+  { key: "phone", placeholderWidth: "9rem" },
+  { key: "address", placeholderWidth: "15rem" },
 ] as const;
 
 export type ProtectedContactKey = (typeof protectedContactFields)[number]["key"];

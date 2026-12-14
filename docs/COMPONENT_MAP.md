@@ -5,27 +5,30 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 
 ## Page composition
 
+Page addresses below are given without their language: `/work` is `/en/work`.
+
 | Route | File | Composed of |
 | --- | --- | --- |
-| all | `app/layout.tsx` | document shell only: fonts, `ThemeProvider`, `JsonLd` (Person, WebSite). Reads no cookie |
-| public tree | `app/(site)/layout.tsx` | `SiteChrome analytics`: `Header`, `<main>`, `Footer`, `GoogleAnalytics` (when an ID is set) |
-| session tree | `app/private/layout.tsx` | verifies the session, then `SiteChrome isAuthorized`: `AccessStatusIndicator`, `Header`, `<main>`, `Footer`, no analytics. Its pages mirror the public ones (see ARCHITECTURE §3) |
-| `/` | `app/(site)/page.tsx` | `Hero` → `FeaturedWork` → `GithubActivity` → `Capabilities` → `Experience` → `About` → `LatestWriting` → `Contact` |
-| `/work` | `app/(site)/work/page.tsx` → `components/pages/work-index.tsx` | `Breadcrumbs`, `WorkFilter` (client), which renders the `HRProjectCard` list and `UpcomingProjectCard` (when upcoming items exist), then `ExperimentsList` |
-| `/work/[slug]` | `app/(site)/work/[slug]/page.tsx` → `components/pages/project-overview.tsx` | page-local layout: badges, `ProjectMark`, value proposition, `previewFigure`, meta grid, highlights, `Tag`, CTA, related posts |
-| `/work/[slug]/case-study` | `app/(site)/work/[slug]/case-study/page.tsx` → `components/pages/project-case-study.tsx` | page-local: header meta, workflow strip, ecosystem band, sections with figures and notes, status table, tech groups, limitations, roadmap, links, notice |
-| `/blog` | `app/(site)/blog/page.tsx` | `BlogIndex` |
-| `/blog/category/[slug]` | `app/(site)/blog/category/[slug]/page.tsx` | `PostList` |
-| `/blog/[slug]` | `app/(site)/blog/[slug]/page.tsx` → `components/pages/blog-article.tsx` | `PostBody`, related links, Keep reading (`getRelatedPosts`: all curated `relatedPosts` up to 5, filled to 3); share image in `app/blog/[slug]/opengraph-image.tsx` |
+| all pages | `app/[locale]/layout.tsx` → `components/layout/document.tsx` | document shell only: `<html lang>`, fonts, `ThemeProvider`, `LocaleProvider`, `JsonLd` (Person, WebSite). Reads no cookie |
+| public tree | `app/[locale]/(site)/layout.tsx` | `SiteChrome analytics`: `Header`, `<main>`, `Footer`, `GoogleAnalytics` (when an ID is set) |
+| session tree | `app/[locale]/private/layout.tsx` | verifies the session, then `SiteChrome isAuthorized`: `AccessStatusIndicator`, `Header`, `<main>`, `Footer`, no analytics. Its pages mirror the public ones (see ARCHITECTURE §3) |
+| `/<locale>` | `app/[locale]/(site)/page.tsx` | `Hero` → `FeaturedWork` → `GithubActivity` → `Capabilities` → `Experience` → `About` → `LatestWriting` → `Contact` |
+| `/work` | `app/[locale]/(site)/work/page.tsx` → `components/pages/work-index.tsx` | `Breadcrumbs`, `WorkFilter` (client), which renders the `HRProjectCard` list and `UpcomingProjectCard` (when upcoming items exist), then `ExperimentsList` |
+| `/work/[slug]` | `app/[locale]/(site)/work/[slug]/page.tsx` → `components/pages/project-overview.tsx` | page-local layout: badges, `ProjectMark`, value proposition, `previewFigure`, meta grid, highlights, `Tag`, CTA, related posts |
+| `/work/[slug]/case-study` | `app/[locale]/(site)/work/[slug]/case-study/page.tsx` → `components/pages/project-case-study.tsx` | page-local: header meta, workflow strip, ecosystem band, sections with figures and notes, status table, tech groups, limitations, roadmap, links, notice |
+| `/blog` | `app/[locale]/(site)/blog/page.tsx` | `BlogIndex` |
+| `/blog/category/[slug]` | `app/[locale]/(site)/blog/category/[slug]/page.tsx` | `PostList` |
+| `/blog/[slug]` | `app/[locale]/(site)/blog/[slug]/page.tsx` → `components/pages/blog-article.tsx` | `PostBody`, related links, Keep reading (`getRelatedPosts`: all curated `relatedPosts` up to 5, filled to 3); share image in `app/[locale]/blog/[slug]/opengraph-image.tsx` |
 | `/llms.txt` | `app/llms.txt/route.ts` | plain text from `projects`, `sortedPosts()`, `site`, `about` |
 | `/llms-full.txt`, `/index.md` | `app/llms-full.txt/route.ts`, `app/index.md/route.ts` | long-form text and homepage-as-Markdown from `lib/site-markdown.ts` (public projections only) |
-| `/cv` | `app/(site)/cv/page.tsx` | `Breadcrumbs`, `CVAccess` (client) |
+| `/cv` | `app/[locale]/(site)/cv/page.tsx` | `Breadcrumbs`, `CVAccess` (client) |
 
 ## Layout
 
 | Component | File | Notes |
 | --- | --- | --- |
-| Header (client) | `components/layout/header.tsx` | nav from `content/site.ts` `nav`; active section via `lib/use-active-section.ts`; mobile menu below `md`; `ThemeToggle` |
+| Header (client) | `components/layout/header.tsx` | nav from `content/site.ts` `nav`; active section via `lib/use-active-section.ts`; mobile menu below `md`; `LanguageSwitcher`; `ThemeToggle` |
+| LanguageSwitcher (client) | `components/layout/language-switcher.tsx` | links to this page in each published language and remembers the choice; nothing while only one is published |
 | Footer | `components/layout/footer.tsx` | "Ask your AI" band (`lib/ask-ai.ts`, `CopyPromptButton`), Projects column from `footer.projectSlugs` resolved against public `projects`, Pages from `nav`, AI and social links from `footer` in `content/site.ts` |
 
 ## Homepage sections (`components/sections/`)
@@ -45,6 +48,8 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | `access-status-indicator.tsx` (client) | Header | `src/components/access/` | authorized banner indicator |
 | `access-request-form.tsx` (client) | `/access` | `src/components/access/` | visitor access request form |
 | `admin-login-form.tsx` (client) | `/admin/access-requests` | `src/components/admin/` | password gate for admin dashboard |
+| `admin-header.tsx` (client) | both admin pages | `src/components/admin/` | title, sign out, links between the admin pages |
+| `language-settings-view.tsx` (client) | `/admin/language-settings` | `src/components/admin/` | languages, fallback, country rules, history |
 | `admin-dashboard-view.tsx` (client) | `/admin/access-requests` | `src/components/admin/` | approve, reject, new link, revoke; audit log; CV upload; storage warning |
 
 ## Work components (`components/work/`)
@@ -113,7 +118,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | Hero text, facts, nav, meta description, socials | `content/site.ts` |
 | Add or edit a project (cards, both project pages, sitemap) | `content/projects.ts` + `public/images/<slug>/` (server-only; name images by the *public* slug) |
 | Work categories (also used by the client-side `/work` filter) | `content/project-categories.ts` |
-| Blog index pages | `components/sections/blog-index.tsx`, `app/(site)/blog/page.tsx`, `app/(site)/blog/page/[page]/page.tsx` |
+| Blog index pages | `components/sections/blog-index.tsx`, `app/[locale]/(site)/blog/page.tsx`, `app/[locale]/(site)/blog/page/[page]/page.tsx` |
 | Site and browser checks | `scripts/check-site.mjs`, `scripts/browser-check.mjs` |
 | Authentication secrets, session lifetimes | `lib/access/secrets.ts`, `lib/access/service.ts`; tests in `scripts/verify-auth-config.ts` |
 | Capabilities or stack | `content/skills.ts` |

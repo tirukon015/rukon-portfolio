@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useLocaleContext } from "@/components/locale-provider";
+import type { UiDictionary } from "@/content/locales/en/ui";
+import { apiMessage } from "@/lib/i18n/api-message";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
 
-export function AccessRequestForm() {
+export function AccessRequestForm({ t }: { t: UiDictionary["access"] }) {
+  const i18n = useLocaleContext();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -17,7 +21,7 @@ export function AccessRequestForm() {
     e.preventDefault();
     if (!name || !email || !reason) {
       setStatus("error");
-      setErrorMessage("Please complete all required fields.");
+      setErrorMessage(t.errRequired);
       return;
     }
 
@@ -34,14 +38,14 @@ export function AccessRequestForm() {
       const json = await res.json();
       if (!res.ok) {
         setStatus("error");
-        setErrorMessage(json.error || "Failed to submit request.");
+        setErrorMessage(apiMessage(i18n, res.status, json.error) ?? t.errFailed);
         return;
       }
 
       setStatus("success");
     } catch {
       setStatus("error");
-      setErrorMessage("Network error. Please try again.");
+      setErrorMessage(t.errNetwork);
     }
   }
 
@@ -51,10 +55,9 @@ export function AccessRequestForm() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent/15 text-accent">
           <CheckCircle2 size={24} />
         </div>
-        <h3 className="mt-4 text-xl font-semibold text-text">Access Request Received</h3>
+        <h3 className="mt-4 text-xl font-semibold text-text">{t.successTitle}</h3>
         <p className="mt-2 text-sm text-text-muted max-w-md mx-auto">
-          Thank you. Your request has been forwarded directly for review. You will receive an email with your
-          one-click access link once approved.
+          {t.successBody}
         </p>
       </div>
     );
@@ -65,7 +68,7 @@ export function AccessRequestForm() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="req-name" className="block font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-            Your Name *
+            {t.yourName}
           </label>
           <input
             id="req-name"
@@ -73,13 +76,13 @@ export function AccessRequestForm() {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Jane Doe"
+            placeholder={t.namePlaceholder}
             className="mt-2 w-full border-b border-border-strong bg-transparent px-0 py-2.5 text-base text-text outline-none transition-colors focus:border-accent"
           />
         </div>
         <div>
           <label htmlFor="req-email" className="block font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-            Work or Personal Email *
+            {t.emailLabel}
           </label>
           <input
             id="req-email"
@@ -87,7 +90,7 @@ export function AccessRequestForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="jane@company.com"
+            placeholder={t.emailPlaceholder}
             className="mt-2 w-full border-b border-border-strong bg-transparent px-0 py-2.5 text-base text-text outline-none transition-colors focus:border-accent"
           />
         </div>
@@ -96,27 +99,27 @@ export function AccessRequestForm() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="req-company" className="block font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-            Company / Organization
+            {t.companyLabel}
           </label>
           <input
             id="req-company"
             type="text"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
-            placeholder="Organization name (optional)"
+            placeholder={t.companyPlaceholder}
             className="mt-2 w-full border-b border-border-strong bg-transparent px-0 py-2.5 text-base text-text outline-none transition-colors focus:border-accent"
           />
         </div>
         <div>
           <label htmlFor="req-role" className="block font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-            Your Role / Title
+            {t.roleLabel}
           </label>
           <input
             id="req-role"
             type="text"
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            placeholder="e.g. Technical Recruiter, Engineering Lead"
+            placeholder={t.rolePlaceholder}
             className="mt-2 w-full border-b border-border-strong bg-transparent px-0 py-2.5 text-base text-text outline-none transition-colors focus:border-accent"
           />
         </div>
@@ -124,7 +127,7 @@ export function AccessRequestForm() {
 
       <div>
         <label htmlFor="req-reason" className="block font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-          Reason for Access Request *
+          {t.reasonLabel}
         </label>
         <textarea
           id="req-reason"
@@ -132,7 +135,7 @@ export function AccessRequestForm() {
           rows={4}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="Briefly describe your purpose (e.g. evaluating engineering experience for a Full-Stack Systems role, hiring evaluation, reference check)…"
+          placeholder={t.reasonPlaceholder}
           className="mt-2 w-full resize-y border-b border-border-strong bg-transparent px-0 py-2.5 text-base text-text outline-none transition-colors focus:border-accent"
         />
       </div>
@@ -147,15 +150,15 @@ export function AccessRequestForm() {
       <div className="flex items-center justify-between pt-2">
         <Button type="submit" disabled={status === "submitting"}>
           {status === "submitting" ? (
-            "Submitting Request…"
+            t.submitting
           ) : (
             <>
-              Submit Access Request <Send size={14} />
+              {t.submit} <Send size={14} />
             </>
           )}
         </Button>
         <span className="font-mono text-[11px] text-text-faint">
-          Usually reviewed within 24 hours
+          {t.reviewNotice}
         </span>
       </div>
     </form>

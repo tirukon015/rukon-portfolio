@@ -68,40 +68,40 @@ const securityHeaders = [
  * now, so nothing indexed or linked breaks.
  */
 const permanentRedirects = [
-  { from: "/blog/category/operations", to: "/blog/category/building-real-systems" },
-  { from: "/blog/category/it-systems", to: "/blog/category/building-real-systems" },
-  { from: "/blog/category/software-engineering", to: "/blog/category/full-stack-development" },
-  { from: "/blog/category/web-development", to: "/blog/category/full-stack-development" },
-  { from: "/blog/category/business-automation", to: "/blog/category/ai-and-automation" },
-  { from: "/blog/category/ui-ux", to: "/blog/category/ui-ux-and-product" },
+  { from: "/blog/category/operations", to: "/en/blog/category/building-real-systems" },
+  { from: "/blog/category/it-systems", to: "/en/blog/category/building-real-systems" },
+  { from: "/blog/category/software-engineering", to: "/en/blog/category/full-stack-development" },
+  { from: "/blog/category/web-development", to: "/en/blog/category/full-stack-development" },
+  { from: "/blog/category/business-automation", to: "/en/blog/category/ai-and-automation" },
+  { from: "/blog/category/ui-ux", to: "/en/blog/category/ui-ux-and-product" },
   {
     from: "/blog/why-production-operations-need-digital-systems",
-    to: "/blog/common-problems-manual-production-tracking",
+    to: "/en/blog/common-problems-manual-production-tracking",
   },
   // Aliases redirected to authentic project URLs
-  { from: "/work/enterprise-device-operations", to: "/work/rpoms" },
-  { from: "/work/enterprise-device-operations/case-study", to: "/work/rpoms/case-study" },
-  { from: "/work/device-print-engine", to: "/work/rpoms-print-engine" },
-  { from: "/work/device-print-engine/case-study", to: "/work/rpoms-print-engine/case-study" },
-  { from: "/work/device-vision-grading", to: "/work/rpoms-ai" },
-  { from: "/work/device-vision-grading/case-study", to: "/work/rpoms-ai/case-study" },
-  { from: "/work/asset-inventory-management", to: "/work/itms" },
-  { from: "/work/asset-inventory-management/case-study", to: "/work/itms/case-study" },
+  { from: "/work/enterprise-device-operations", to: "/en/work/rpoms" },
+  { from: "/work/enterprise-device-operations/case-study", to: "/en/work/rpoms/case-study" },
+  { from: "/work/device-print-engine", to: "/en/work/rpoms-print-engine" },
+  { from: "/work/device-print-engine/case-study", to: "/en/work/rpoms-print-engine/case-study" },
+  { from: "/work/device-vision-grading", to: "/en/work/rpoms-ai" },
+  { from: "/work/device-vision-grading/case-study", to: "/en/work/rpoms-ai/case-study" },
+  { from: "/work/asset-inventory-management", to: "/en/work/itms" },
+  { from: "/work/asset-inventory-management/case-study", to: "/en/work/itms/case-study" },
   // Projects with a confidential affiliation are served only at their public
   // slugs. Older aliases and the original slugs redirect there, never the other
   // way round, so a redirect never puts a confidential name in the address bar.
-  { from: "/work/hardware-qc-tool", to: "/work/laptop-qc-tool" },
-  { from: "/work/hardware-qc-tool/case-study", to: "/work/laptop-qc-tool/case-study" },
-  { from: "/work/bbtech-laptop-tool", to: "/work/laptop-qc-tool" },
-  { from: "/work/bbtech-laptop-tool/case-study", to: "/work/laptop-qc-tool/case-study" },
-  { from: "/work/bbtech-laptop-inspection-tool", to: "/work/driver-inspection-tool" },
-  { from: "/work/bbtech-laptop-inspection-tool/case-study", to: "/work/driver-inspection-tool/case-study" },
-  { from: "/work/device-operations-cleaning", to: "/work/router-retest-distribution" },
-  { from: "/work/device-operations-cleaning/case-study", to: "/work/router-retest-distribution/case-study" },
-  { from: "/work/erth-router-distribution", to: "/work/router-retest-distribution" },
-  { from: "/work/erth-router-distribution/case-study", to: "/work/router-retest-distribution/case-study" },
-  { from: "/work/erth", to: "/work/e-waste-circularity-platform" },
-  { from: "/work/erth/case-study", to: "/work/e-waste-circularity-platform/case-study" },
+  { from: "/work/hardware-qc-tool", to: "/en/work/laptop-qc-tool" },
+  { from: "/work/hardware-qc-tool/case-study", to: "/en/work/laptop-qc-tool/case-study" },
+  { from: "/work/bbtech-laptop-tool", to: "/en/work/laptop-qc-tool" },
+  { from: "/work/bbtech-laptop-tool/case-study", to: "/en/work/laptop-qc-tool/case-study" },
+  { from: "/work/bbtech-laptop-inspection-tool", to: "/en/work/driver-inspection-tool" },
+  { from: "/work/bbtech-laptop-inspection-tool/case-study", to: "/en/work/driver-inspection-tool/case-study" },
+  { from: "/work/device-operations-cleaning", to: "/en/work/router-retest-distribution" },
+  { from: "/work/device-operations-cleaning/case-study", to: "/en/work/router-retest-distribution/case-study" },
+  { from: "/work/erth-router-distribution", to: "/en/work/router-retest-distribution" },
+  { from: "/work/erth-router-distribution/case-study", to: "/en/work/router-retest-distribution/case-study" },
+  { from: "/work/erth", to: "/en/work/e-waste-circularity-platform" },
+  { from: "/work/erth/case-study", to: "/en/work/e-waste-circularity-platform/case-study" },
 ];
 
 /**
@@ -114,16 +114,40 @@ const permanentRedirects = [
  * browser or crawler will have cached the redirect.
  */
 const aliasRedirects = [
-  { from: "/about", to: "/#about" },
-  { from: "/contact", to: "/#contact" },
-  { from: "/resume", to: "/cv" },
-  { from: "/cv.pdf", to: "/cv" },
-  { from: "/projects", to: "/work" },
-  { from: "/projects/:slug", to: "/work/:slug" },
-  { from: "/articles", to: "/blog" },
+  { from: "/about", to: "/en#about" },
+  { from: "/contact", to: "/en#contact" },
+  { from: "/resume", to: "/en/cv" },
+  { from: "/cv.pdf", to: "/en/cv" },
+  { from: "/projects", to: "/en/work" },
+  { from: "/projects/:slug", to: "/en/work/:slug" },
+  { from: "/articles", to: "/en/blog" },
   { from: "/rss", to: "/feed.xml" },
   { from: "/rss.xml", to: "/feed.xml" },
   { from: "/blog/feed", to: "/feed.xml" },
+];
+
+/**
+ * Every English page used to live without a language in its address. Those
+ * addresses are indexed, linked and bookmarked, so each moves permanently to
+ * the same page under /en, in one hop (the tables above already name /en).
+ * The query and, in the browser, the #anchor are carried over.
+ *
+ * `/` is not here: it chooses a language per visitor (src/app/route.ts). Nor
+ * is anything that has no language: the API, the admin area, /access/verify,
+ * feeds and text views.
+ */
+const unprefixedPages = ["/work", "/work/:path+", "/blog", "/blog/:path+", "/cv", "/access"];
+
+const LOCALES = ":locale(en|de|ms|bn)";
+
+/** The addresses people guess, under a language as well. */
+const localizedAliases = [
+  { from: "/about", to: "#about" },
+  { from: "/contact", to: "#contact" },
+  { from: "/resume", to: "/cv" },
+  { from: "/projects", to: "/work" },
+  { from: "/projects/:slug", to: "/work/:slug" },
+  { from: "/articles", to: "/blog" },
 ];
 
 /**
@@ -135,17 +159,21 @@ const aliasRedirects = [
 const noIndexSources = [
   // The request form may be fetched and its links followed; it is only kept
   // out of the index, which is what its own robots meta tag says too.
-  { source: "/access", value: "noindex" },
+  { source: `/${LOCALES}/access`, value: "noindex" },
   { source: "/access/:path+", value: "noindex, nofollow" },
   { source: "/admin/:path*", value: "noindex, nofollow" },
   { source: "/api/:path*", value: "noindex, nofollow" },
   // The session route tree (src/proxy.ts answers 404 to a direct request).
   { source: "/private/:path*", value: "noindex, nofollow" },
+  { source: `/${LOCALES}/private/:path*`, value: "noindex, nofollow" },
 ];
 
 const nextConfig: NextConfig = {
   // The framework name is of no use to a visitor and of some use to a scanner.
   poweredByHeader: false,
+  // app/global-not-found.tsx: the 404 for an address outside every language.
+  // There is no single root layout for Next to render its usual one in.
+  experimental: { globalNotFound: true },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
@@ -161,6 +189,15 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
+  async rewrites() {
+    return [
+      // An address outside every language (/wp-admin) gets the global 404
+      // page. Without this, app/[locale] would take its first segment for a
+      // language. Runs after the routes with a fixed address, so the admin
+      // area, feeds and text views are not affected.
+      { source: "/:path((?!(?:en|de|ms|bn|api|_next|_vercel)(?:/|$)).+)", destination: "/_not-found" },
+    ];
+  },
   async redirects() {
     return [
       // The production deployment also answers on its Vercel address. One
@@ -174,6 +211,16 @@ const nextConfig: NextConfig = {
       },
       ...permanentRedirects.map(({ from, to }) => ({ source: from, destination: to, permanent: true })),
       ...aliasRedirects.map(({ from, to }) => ({ source: from, destination: to, permanent: false })),
+      // The first listing page is /blog itself. Here as well as in the page,
+      // which Next answers with a doubled Location header once it is cached.
+      { source: "/blog/page/1", destination: "/en/blog", permanent: true },
+      { source: `/${LOCALES}/blog/page/1`, destination: "/:locale/blog", permanent: true },
+      ...unprefixedPages.map((path) => ({ source: path, destination: `/en${path}`, permanent: true })),
+      ...localizedAliases.map(({ from, to }) => ({
+        source: `/${LOCALES}${from}`,
+        destination: `/:locale${to}`,
+        permanent: false,
+      })),
     ];
   },
 };

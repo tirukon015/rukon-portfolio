@@ -1,6 +1,7 @@
 import { Layers, Clock, User, Building2 } from "lucide-react";
 import { Tag } from "@/components/ui/tag";
 import type { UpcomingProject } from "@/content/projects";
+import { getI18n } from "@/lib/i18n/server";
 
 type UpcomingProjectCardProps = {
   project: UpcomingProject;
@@ -12,7 +13,9 @@ type UpcomingProjectCardProps = {
  * Keeps categories like iOS / Mobile and Web Apps intentional and informative
  * while work is actively being developed.
  */
-export function UpcomingProjectCard({ project }: UpcomingProjectCardProps) {
+export async function UpcomingProjectCard({ project }: UpcomingProjectCardProps) {
+  const { t: ui, content } = await getI18n();
+  const t = ui.work.upcoming;
   return (
     <article
       aria-labelledby={`upcoming-${project.slug}`}
@@ -23,7 +26,7 @@ export function UpcomingProjectCard({ project }: UpcomingProjectCardProps) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-accent/10 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-accent">
             <Layers size={12} className="shrink-0" />
-            {project.category}
+            {content.projectCategoryLabel(project.category)}
           </span>
 
           <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-400">
@@ -31,7 +34,7 @@ export function UpcomingProjectCard({ project }: UpcomingProjectCardProps) {
           </span>
         </div>
 
-        <span className="font-mono text-xs text-text-faint">Case Study in progress</span>
+        <span className="font-mono text-xs text-text-faint">{t.caseStudyInProgress}</span>
       </div>
 
       {/* Title & Value Proposition */}
@@ -49,7 +52,7 @@ export function UpcomingProjectCard({ project }: UpcomingProjectCardProps) {
         <div className="flex items-start gap-2">
           <User size={13} className="mt-0.5 shrink-0 text-accent" />
           <div>
-            <span className="block font-mono text-[10px] uppercase tracking-wider text-text-faint">Role</span>
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-text-faint">{t.role}</span>
             <span className="font-medium text-text">{project.role}</span>
           </div>
         </div>
@@ -57,7 +60,7 @@ export function UpcomingProjectCard({ project }: UpcomingProjectCardProps) {
         <div className="flex items-start gap-2">
           <Building2 size={13} className="mt-0.5 shrink-0 text-accent" />
           <div>
-            <span className="block font-mono text-[10px] uppercase tracking-wider text-text-faint">Context</span>
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-text-faint">{t.context}</span>
             <span className="text-text-muted">{project.context}</span>
           </div>
         </div>
@@ -66,7 +69,7 @@ export function UpcomingProjectCard({ project }: UpcomingProjectCardProps) {
       {/* Highlights */}
       <div className="mt-5 flex-1">
         <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-text-faint">
-          Planned Highlights
+          {t.plannedHighlights}
         </h3>
         <ul className="mt-3 flex flex-col gap-2.5">
           {project.highlights.map((bullet, idx) => (
@@ -81,7 +84,7 @@ export function UpcomingProjectCard({ project }: UpcomingProjectCardProps) {
       {/* Tech Stack */}
       <div className="mt-6 border-t border-border pt-4">
         <div className="font-mono text-[10px] uppercase tracking-wider text-text-faint mb-2">
-          Technologies
+          {t.technologies}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {project.technologies.map((t) => (
@@ -92,8 +95,8 @@ export function UpcomingProjectCard({ project }: UpcomingProjectCardProps) {
 
       {/* Footer */}
       <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-xs text-text-faint">
-        <span>In active local development</span>
-        <span className="font-mono text-[11px] text-accent">Write-up coming soon</span>
+        <span>{t.activeLocal}</span>
+        <span className="font-mono text-[11px] text-accent">{t.comingSoon}</span>
       </div>
     </article>
   );
