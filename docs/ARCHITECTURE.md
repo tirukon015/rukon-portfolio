@@ -33,7 +33,8 @@ src/
     admin/                access requests and language settings; English, authenticates itself
     access/verify/        the token route; no language in its address
     api/                  contact, cv/*, access/*, admin/*, media
-    global-not-found.tsx  404 for an address outside every language
+    global-not-found.tsx  Next's fallback 404. Unknown addresses normally reach [locale]/(site)/[...rest]
+                          through the rewrite in next.config.ts
     feed.xml/ llms.txt/ llms-full.txt/ index.md/ sitemap.ts robots.ts opengraph-image.tsx icon.svg apple-icon.png globals.css
   proxy.ts                disabled languages, and the session rewrite to private/
   components/

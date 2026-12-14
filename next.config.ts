@@ -191,11 +191,13 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      // An address outside every language (/wp-admin) gets the global 404
-      // page. Without this, app/[locale] would take its first segment for a
-      // language. Runs after the routes with a fixed address, so the admin
+      // An address outside every language (/wp-admin) gets the English 404
+      // page, one cached page for all of them. Without this, app/[locale]
+      // would take its first segment for a language. The target is an address
+      // no page claims, not Next's own /_not-found: Vercel answers a rewrite
+      // to that with status 200. The proxy uses it too. Runs after the routes with a fixed address, so the admin
       // area, feeds and text views are not affected.
-      { source: "/:path((?!(?:en|de|ms|bn|api|_next|_vercel)(?:/|$)).+)", destination: "/_not-found" },
+      { source: "/:path((?!(?:en|de|ms|bn|api|_next|_vercel)(?:/|$)).+)", destination: "/en/not-found" },
     ];
   },
   async redirects() {

@@ -19,7 +19,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Language menu in the header | Built; shown once a second language is published | `layout/language-switcher.tsx` |
 | Language settings for the owner | Built; saving needs `DATABASE_URL` | `/admin/language-settings` |
 | Breadcrumbs on inner pages (with BreadcrumbList schema) | Live | `ui/breadcrumbs.tsx` |
-| Custom 404 (noindex, no canonical) | Live | `app/global-not-found.tsx` (outside every language), `app/[locale]/(site)/not-found.tsx` (a page calling `notFound()`) |
+| Custom 404 (noindex, no canonical) | Live | `next.config.ts` rewrite to `app/[locale]/(site)/[...rest]` (unknown addresses), `app/[locale]/(site)/not-found.tsx` (a page calling `notFound()`) |
 
 ## Homepage
 
