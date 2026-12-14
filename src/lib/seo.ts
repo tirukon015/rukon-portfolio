@@ -224,6 +224,9 @@ export function openGraphFor(input: OgInput): Metadata["openGraph"] {
   };
 }
 
+/** "@handle", read from the profile link so there is one place to change it. */
+const TWITTER_HANDLE = `@${site.links.twitter.split("/").pop()}`;
+
 /** Twitter block with the site-wide defaults already applied. */
 export function twitterFor(
   title: string,
@@ -232,6 +235,7 @@ export function twitterFor(
 ): Metadata["twitter"] {
   return {
     card: "summary_large_image",
+    creator: TWITTER_HANDLE,
     title,
     description,
     images: [imageUrl],

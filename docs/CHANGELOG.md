@@ -3,6 +3,28 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-14 (SEO repair)
+
+### Fixed
+- Share images of all 183 articles work again. They answered 404 since the
+  pages moved into the `(site)` route group on 2026-12-08: Next.js adds a hash
+  to the URL of an image route inside a group, and the metadata named the URL
+  without it. The route now lives outside the group, at the same public URL.
+- `rukon-portfolio.vercel.app` redirects (308) to `www.rukon.dev`.
+- "X case study" links under an article open the case study, not the overview.
+
+### Changed
+- Home page title shortened from 72 to 54 characters. Blog pages 2 and up name
+  their page number in the `<h1>`.
+- Share tags name the X account (`twitter:creator`).
+- `/work` loads its first screenshot eagerly; it is the largest image there.
+
+### For developers
+- `npm run check:site` fetches every `og:image`, `twitter:image` and JSON-LD
+  image and fails on a 404 or a wrong size. It only checked that the tag
+  existed, which is how this was missed.
+- `check:browser` accepts `BROWSER_PATH`.
+
 ## 2026-12-09 (History rewrite)
 
 ### Security

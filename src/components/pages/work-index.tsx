@@ -75,11 +75,11 @@ export function WorkIndexView({ isAuthorized }: { isAuthorized: boolean }) {
   // and finished markup, never project data.
   const counts = getPostCountsByProject(currentProjects.map((p) => p.slug), isAuthorized);
   const items: WorkFilterItem[] = [
-    ...currentProjects.map((p) => ({
+    ...currentProjects.map((p, i) => ({
       slug: p.slug,
       categorySlug: p.categorySlug,
       categories: p.categories,
-      card: <HRProjectCard project={p} articleCount={counts[p.slug] ?? 0} />,
+      card: <HRProjectCard project={p} articleCount={counts[p.slug] ?? 0} eagerImage={i === 0} />,
     })),
     ...upcomingProjects.map((p) => ({
       slug: p.slug,

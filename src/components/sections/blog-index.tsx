@@ -38,7 +38,7 @@ export function BlogIndex({
           {current.page > 1 ? `Blog · Page ${current.page} of ${current.totalPages}` : "Blog"}
         </span>
         <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-text sm:text-5xl">
-          Notes from building real systems.
+          Notes from building real systems{current.page > 1 ? `, page ${current.page}` : ""}.
         </h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-text-muted">{description}</p>
 

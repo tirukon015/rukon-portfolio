@@ -76,7 +76,7 @@ confidential name reaches public output.
 |---|---|
 | `npm test` | no confidential name in public output |
 | `npm run audit:articles` | every article's emitted title and description: no mid-word cut, no markup, no duplicates; internal links resolve; no orphans |
-| `npm run check:site` (against a started build) | status, canonical, one h1, structured data parses, on every sitemap URL |
+| `npm run check:site` (against a started build) | status, canonical, one h1, structured data parses, on every sitemap URL; every share image is fetched and must be a real image of the declared size |
 | `npm run check:browser` | pages render in a real browser, desktop and mobile |
 
 ## 6. Known and open
@@ -86,7 +86,8 @@ confidential name reaches public output.
   separate tree with `Cache-Control: private, no-store` (ARCHITECTURE §3).
   After the deploy that introduces this, check the response headers of `/`,
   one project page and one article, and the Core Web Vitals report.
-- Sixteen article titles are 61 to 69 characters, and the home title is 72,
+- Sixteen article titles are 61 to 69 characters (the home title was 72 and is
+  54 since 2026-12-14),
   so a search result may cut the last word or two. Each was reviewed on
   2026-12-09 and left as written: in every case the part at risk is a
   trailing qualifier, and the leading words already state the topic.

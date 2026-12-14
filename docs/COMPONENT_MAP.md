@@ -16,7 +16,7 @@ Where each piece of the UI lives and what uses it. Paths are relative to `src/`.
 | `/work/[slug]/case-study` | `app/(site)/work/[slug]/case-study/page.tsx` → `components/pages/project-case-study.tsx` | page-local: header meta, workflow strip, ecosystem band, sections with figures and notes, status table, tech groups, limitations, roadmap, links, notice |
 | `/blog` | `app/(site)/blog/page.tsx` | `BlogIndex` |
 | `/blog/category/[slug]` | `app/(site)/blog/category/[slug]/page.tsx` | `PostList` |
-| `/blog/[slug]` | `app/(site)/blog/[slug]/page.tsx` → `components/pages/blog-article.tsx` | `PostBody`, related links, Keep reading (`getRelatedPosts`: all curated `relatedPosts` up to 5, filled to 3), `opengraph-image.tsx` |
+| `/blog/[slug]` | `app/(site)/blog/[slug]/page.tsx` → `components/pages/blog-article.tsx` | `PostBody`, related links, Keep reading (`getRelatedPosts`: all curated `relatedPosts` up to 5, filled to 3); share image in `app/blog/[slug]/opengraph-image.tsx` |
 | `/llms.txt` | `app/llms.txt/route.ts` | plain text from `projects`, `sortedPosts()`, `site`, `about` |
 | `/llms-full.txt`, `/index.md` | `app/llms-full.txt/route.ts`, `app/index.md/route.ts` | long-form text and homepage-as-Markdown from `lib/site-markdown.ts` (public projections only) |
 | `/cv` | `app/(site)/cv/page.tsx` | `Breadcrumbs`, `CVAccess` (client) |

@@ -13,6 +13,8 @@
  * form submission, no real password, no token. So it needs no secret, writes
  * no record and sends no email, and it is safe to run against any build.
  */
+import http from "node:http";
+
 const args = process.argv.slice(2);
 const BASE = (args.includes("--base") ? args[args.indexOf("--base") + 1] : process.env.CHECK_BASE) || "http://localhost:3100";
 const ORIGIN = process.env.SITE_ORIGIN || "https://www.rukon.dev";
@@ -59,6 +61,19 @@ for (const [from, to, status] of redirects) {
   check(`redirect ${from}`, r.status === status && locationOf(r) === to, `got ${r.status} -> ${locationOf(r)}, wanted ${status} -> ${to}`);
   const target = await get(to.split("#")[0] || "/");
   check(`redirect target ${to}`, target.status === 200, `status ${target.status}`);
+}
+
+// The deployment's Vercel address is not a second public site. `fetch` cannot
+// set Host, so this one request is made with node:http.
+if (BASE.startsWith("http://")) {
+  const { hostname, port } = new URL(BASE);
+  const r = await new Promise((resolve, reject) => {
+    http.get({ hostname, port, path: "/work/rpoms?a=1", headers: { host: "rukon-portfolio.vercel.app" } }, (res) => {
+      res.resume();
+      resolve(res);
+    }).on("error", reject);
+  });
+  check("vercel.app host redirects to the canonical host", r.statusCode === 308 && r.headers.location === `${ORIGIN}/work/rpoms?a=1`, `${r.statusCode} ${r.headers.location}`);
 }
 
 // --------------------------------------------------------- error pages

@@ -43,7 +43,7 @@ export const site = {
    * share image: this names what a search for the work would use, while the
    * visible role line stays as it is.
    */
-  seoTitle: "Touhidul Islam Rukon | Full-Stack Developer & IT Systems Lead, Cyberjaya",
+  seoTitle: "Touhidul Islam Rukon | Full-Stack Developer, Cyberjaya",
   /**
    * The hero headline. A statement about the work rather than a greeting: the
    * name is already in the header, the title tag and the About section.
