@@ -11,6 +11,8 @@
  *     loops and chains reported), no `href="#"`, no `undefined`/`null` hrefs
  *   - every indexable page has a unique title, a description, a canonical that
  *     matches its own URL, Open Graph and Twitter tags, exactly one <h1>
+ *   - every share image (og:image, twitter:image, JSON-LD `image`) answers 200
+ *     with an image of the declared size
  *   - every JSON-LD block parses
  *   - feed.xml is well-formed and every item link resolves
  *   - robots.txt names the sitemap and disallows private routes
@@ -166,6 +168,15 @@ async function main() {
   const links = new Set();
   const images = new Set();
   const external = new Set();
+  /** Share image URL -> { pages that name it, declared size }. */
+  const shareImages = new Map();
+  const addShareImage = (src, where, size) => {
+    if (!src.startsWith(`${ORIGIN}/`)) return fail(`share image is not an absolute ${ORIGIN} URL on ${where}: ${src}`);
+    const known = shareImages.get(src) ?? { pages: [], size };
+    known.pages.push(where);
+    known.size ??= size;
+    shareImages.set(src, known);
+  };
 
   for (const p of pages) {
     const where = toPath(p.url);
@@ -199,7 +210,12 @@ async function main() {
     const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
     if (!canonical) fail(`no canonical on ${where}`);
     else if (canonical !== p.url) fail(`canonical mismatch on ${where}: ${canonical}`);
-    for (const k of ["og:title", "og:description", "og:url", "og:image", "twitter:card"]) if (!meta(html, k)) fail(`no ${k} on ${where}`);
+    for (const k of ["og:title", "og:description", "og:url", "og:image", "twitter:card", "twitter:image", "twitter:creator"]) if (!meta(html, k)) fail(`no ${k} on ${where}`);
+    const ogImage = meta(html, "og:image");
+    const [w, hgt] = [meta(html, "og:image:width"), meta(html, "og:image:height")];
+    if (ogImage) addShareImage(ogImage, where, w && hgt ? `${w}x${hgt}` : undefined);
+    const twitterImage = meta(html, "twitter:image");
+    if (twitterImage) addShareImage(twitterImage, where);
     const robotsMeta = meta(html, "robots");
     if (robotsMeta && /noindex/.test(robotsMeta)) fail(`sitemap page is noindex: ${where}`);
     const h1 = (html.match(/<h1[\s>]/g) || []).length;
@@ -207,7 +223,9 @@ async function main() {
 
     for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
       try {
-        JSON.parse(m[1]);
+        for (const node of JSON.parse(m[1])["@graph"] ?? []) {
+          for (const src of [node.image ?? []].flat()) if (typeof src === "string") addShareImage(src, where);
+        }
       } catch (e) {
         fail(`invalid JSON-LD on ${where}: ${e.message}`);
       }
@@ -240,6 +258,29 @@ async function main() {
   }
   const imgResults = await pool([...images], 8, async (src) => ({ src, r: await get(BASE + src, { method: "HEAD" }) }));
   for (const { src, r } of imgResults) if (r.status !== 200) fail(`image ${src} -> ${r.status}`);
+
+  // --- share images: fetched, not only named. A tag that points at a 404 looks
+  // correct in the source and shows no picture anywhere.
+  const shareResults = await pool([...shareImages], 8, async ([src, info]) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const res = await fetch(toLocal(src), { redirect: "manual", signal: AbortSignal.timeout(30000) });
+        return { src, info, status: res.status, type: res.headers.get("content-type") || "", body: Buffer.from(await res.arrayBuffer()) };
+      } catch (e) {
+        if (attempt === 2) return { src, info, status: 0, type: String(e), body: Buffer.alloc(0) };
+      }
+    }
+  });
+  let shareOk = 0;
+  for (const { src, info, status, type, body } of shareResults) {
+    const on = `${info.pages[0]}${info.pages.length > 1 ? ` and ${info.pages.length - 1} more` : ""}`;
+    if (status !== 200) fail(`share image ${toPath(src)} -> ${status} (on ${on})`);
+    else if (!/^image\//.test(type)) fail(`share image ${toPath(src)} is ${type} (on ${on})`);
+    else if (type.startsWith("image/png") && info.size && `${body.readUInt32BE(16)}x${body.readUInt32BE(20)}` !== info.size) {
+      fail(`share image ${toPath(src)} is ${body.readUInt32BE(16)}x${body.readUInt32BE(20)}, declared ${info.size}`);
+    } else shareOk++;
+  }
+  console.log(`share images: ${shareOk} of ${shareImages.size} OK`);
 
   // --- feed
   const feed = await get(`${BASE}/feed.xml`);

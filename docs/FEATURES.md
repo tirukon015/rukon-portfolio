@@ -50,7 +50,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Scheduled publishing: an article dated in the future is hidden from every listing, route, feed and sitemap until its date (Malaysia time); blog and work routes revalidate hourly | Live | `publishedPosts()` in `content/posts/index.ts`, `revalidate = 3600` |
 | Rich blocks: code, callout, flow, image, table, list | Live | `blog/post-body.tsx` |
 | Reading time | Live | `lib/reading-time.ts` |
-| Per-article OG image | Live | `app/(site)/blog/[slug]/opengraph-image.tsx` |
+| Per-article OG image | Live | `app/blog/[slug]/opengraph-image.tsx` (outside the route group, so its URL has no hash) |
 | Related projects ↔ articles | Live | `relatedProjects` in posts |
 | RSS feed | Live | `app/feed.xml/route.ts` |
 | `/llms.txt`: plain-text site map for language models and answer engines (profile, every public project with role, period and stack, topics, all articles), built from the same public projections as the sitemap and checked by `check:site` | Live | `app/llms.txt/route.ts` |

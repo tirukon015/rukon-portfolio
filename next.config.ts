@@ -51,7 +51,7 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
   {
     key: "Strict-Transport-Security",
@@ -163,6 +163,15 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The production deployment also answers on its Vercel address. One
+      // public host: everything there moves to the canonical one. Preview
+      // deployments have other host names and are not affected.
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: "rukon-portfolio.vercel.app" }],
+        destination: "https://www.rukon.dev/:path*",
+        permanent: true,
+      },
       ...permanentRedirects.map(({ from, to }) => ({ source: from, destination: to, permanent: true })),
       ...aliasRedirects.map(({ from, to }) => ({ source: from, destination: to, permanent: false })),
     ];

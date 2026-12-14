@@ -8,6 +8,8 @@ import type { Project } from "@/content/projects";
 type HRProjectCardProps = {
   project: Project;
   articleCount?: number;
+  /** The first card's screenshot is the page's largest image: do not lazy-load it. */
+  eagerImage?: boolean;
 };
 
 /**
@@ -20,7 +22,7 @@ type HRProjectCardProps = {
  * - What technologies were used? (Clean tech stack list)
  * - Clear CTA to the full technical case study.
  */
-export function HRProjectCard({ project, articleCount }: HRProjectCardProps) {
+export function HRProjectCard({ project, articleCount, eagerImage = false }: HRProjectCardProps) {
   const { hrOverview } = project;
   const href = `/work/${project.slug}`;
 
@@ -79,6 +81,7 @@ export function HRProjectCard({ project, articleCount }: HRProjectCardProps) {
             width={project.previewFigure.width}
             height={project.previewFigure.height}
             sizes="(min-width: 1024px) 560px, 100vw"
+            {...(eagerImage ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
             className="aspect-[16/10] h-auto w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.015]"
           />
         </Link>

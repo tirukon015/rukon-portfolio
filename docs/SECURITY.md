@@ -112,7 +112,7 @@ answered as a success and dropped.
 | `X-Frame-Options` | `SAMEORIGIN` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin`; `same-origin` on the two pages whose address holds a token |
 | `Cross-Origin-Opener-Policy` | `same-origin` |
-| `Permissions-Policy` | camera, microphone, geolocation, payment, usb, browsing-topics all off |
+| `Permissions-Policy` | camera, microphone, geolocation, payment, usb all off |
 | `X-Robots-Tag` | `noindex, nofollow` on `/access/*`, `/admin/*`, `/api/*`, `/private/*` |
 | `Cache-Control` | public pages: shared-cache lifetime; anything read with a session or grant: `private, no-store` |
 

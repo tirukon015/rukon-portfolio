@@ -39,7 +39,7 @@ Every article and case study on `rukon.dev` follows strict content hygiene rules
 1. **Title Tags & Meta Descriptions:**
    - Titles aim for 60 characters or fewer, front-loaded with the primary technical entity. Articles, project pages and case studies append " | Rukon" only when the whole still fits (`brandedTitle()` in `src/lib/seo.ts`); a longer title stands alone rather than being cut.
    - Article meta descriptions are whole sentences of the article's own description, at most 160 characters, or a word-boundary cut ending in an ellipsis (`metaDescriptionFor()`). `npm run audit:articles` fails on a description that is cut mid-word, contains markup, or is duplicated.
-   - Known gap: 16 article titles and the homepage title are longer than 60 characters, and several project descriptions exceed 160. They are the owner's wording and display truncated, not wrongly.
+   - Known gap: 16 article titles are longer than 60 characters, and several project descriptions exceed 160. They are the owner's wording and display truncated, not wrongly.
 2. **Entity-Rich Technical Vocabulary:**
    - Mentions exact RFCs, protocol names, API symbols, and error codes (e.g., `SHAppBarMessage`, `ABM_NEW`, `Supavisor`, `emaxconnsession`, `NWPathMonitor`, `ModelContext`, `WMI Win32_Bios`, `RFC 4180`).
 3. **Structured Data Markup:**

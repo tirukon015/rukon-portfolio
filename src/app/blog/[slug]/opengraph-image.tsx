@@ -17,7 +17,12 @@ export function generateStaticParams() {
 }
 
 /**
- * Per-article share card.
+ * Per-article share card, at /blog/<slug>/opengraph-image.
+ *
+ * This file must stay outside the `(site)` route group. Next.js appends a hash
+ * to the URL of an image route whose path contains a group
+ * (`opengraph-image-fx5gi7`), and the article's metadata and JSON-LD name the
+ * URL without one. Inside the group every article's share image was a 404.
  *
  * Same palette and type pairing as the site-wide card, with the article title
  * as the headline so a shared link says what the article is rather than who

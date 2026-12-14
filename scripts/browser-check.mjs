@@ -6,7 +6,7 @@
  *
  * Uses an installed Chrome or Edge through playwright-core (no browser
  * download): BROWSER_CHANNEL=chrome|msedge, default msedge on Windows and
- * chrome elsewhere.
+ * chrome elsewhere. BROWSER_PATH names a browser executable instead.
  *
  * Fails on: console errors, uncaught exceptions, hydration warnings, failed
  * same-origin requests, broken images, horizontal overflow at any tested
@@ -35,7 +35,7 @@ const notes = [];
 const fail = (m) => failures.push(m);
 const report = { routes: {}, perf: {}, axe: {}, interactions: [] };
 
-const browser = await chromium.launch({ channel: CHANNEL });
+const browser = await chromium.launch(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : { channel: CHANNEL });
 
 /** A page with console, error and network listeners attached. */
 async function openPage(width, height = 900, isMobile = width < 768) {
