@@ -41,7 +41,8 @@ export function applyOverlay<T>(base: T, overlay: unknown, onProblem?: (p: Overl
 
   if (typeof base === "string") {
     if (typeof overlay !== "string") return report("expected text"), base;
-    if (!overlay.trim()) return report("empty text"), base;
+    // An empty English text (a blank table header cell) stays empty.
+    if (!overlay.trim()) return base.trim() ? (report("empty text"), base) : base;
     return overlay as T;
   }
   if (Array.isArray(base)) {

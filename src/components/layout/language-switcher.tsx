@@ -74,7 +74,8 @@ export function LanguageSwitcher({
       <button
         ref={buttonRef}
         type="button"
-        aria-label={fill(t.currentAria, { language: LOCALE_META[locale].nativeName })}
+        // Starts with the code the button shows, so voice control can name it.
+        aria-label={`${locale.toUpperCase()}: ${fill(t.currentAria, { language: LOCALE_META[locale].nativeName })}`}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}

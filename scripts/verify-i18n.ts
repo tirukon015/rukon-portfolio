@@ -58,7 +58,10 @@ assert(!isValidLocale("EN") && !isValidLocale("fr") && !isValidLocale(""), "Only
 
 console.log("\n2. Choosing a language...");
 const allOn: I18nConfig = { ...DEFAULT_CONFIG, enabled: SUPPORTED_LOCALES };
-equal(chooseLocale(DEFAULT_CONFIG, { country: "DE" }), "en", "As shipped, Germany gets English because German is disabled");
+equal(chooseLocale({ ...DEFAULT_CONFIG, enabled: ["en"] }, { country: "DE" }), "en", "With German disabled, Germany gets English");
+equal(chooseLocale(DEFAULT_CONFIG, { country: "DE" }), "de", "As shipped, Germany gets German");
+equal(chooseLocale(DEFAULT_CONFIG, { country: "MY" }), "en", "As shipped, Malaysia gets English");
+equal(chooseLocale(DEFAULT_CONFIG, { country: "BD" }), "en", "As shipped, Bangladesh gets English");
 equal(chooseLocale(allOn, { country: "DE" }), "de", "With German enabled, Germany gets German");
 for (const country of ["BD", "MY", "US", "AT", "SG", "", null, undefined, "??", "de-DE"]) {
   equal(chooseLocale(allOn, { country }), "en", `Default rules, every language enabled: country ${JSON.stringify(country)} gets English`);
@@ -79,7 +82,12 @@ console.log("\n3. Defaults and countries...");
 const sql = fs.readFileSync(path.join(process.cwd(), "db/migrations/002_i18n_settings.sql"), "utf8");
 const seeded = [...sql.matchAll(/\('([A-Z]{2})', '([a-z]{2})', (true|false)\)/g)].map((m) => ({ code: m[1], locale: m[2], automatic: m[3] === "true" }));
 equal(seeded, DEFAULT_CONFIG.countries, "The migration seeds the same country rules as the code's defaults");
-equal([...sql.matchAll(/\('([a-z]{2})', (true|false)\)/g)].filter((m) => m[2] === "true").map((m) => m[1]), DEFAULT_CONFIG.enabled, "The migration enables the same languages as the code's defaults");
+const sql003 = fs.readFileSync(path.join(process.cwd(), "db/migrations/003_enable_translations.sql"), "utf8");
+const enabledByMigrations = [
+  ...[...sql.matchAll(/\('([a-z]{2})', (true|false)\)/g)].filter((m) => m[2] === "true").map((m) => m[1]),
+  ...[...(sql003.match(/WHERE locale IN \(([^)]*)\)/)?.[1] ?? "").matchAll(/'([a-z]{2})'/g)].map((m) => m[1]),
+];
+equal(enabledByMigrations, DEFAULT_CONFIG.enabled, "The migrations enable the same languages as the code's defaults");
 assert(/VALUES \(1, true, 'en'\)/.test(sql) && DEFAULT_CONFIG.fallback === "en" && DEFAULT_CONFIG.countryDetection, "Fallback and country detection agree too");
 equal(DEFAULT_CONFIG.countries.filter((c) => c.automatic), [{ code: "DE", locale: "de", automatic: true }], "Germany is the only automatic rule by default");
 assert(countryName("DE") === "Germany" && countryName("BD") === "Bangladesh" && countryName("MY") === "Malaysia", "Country codes have names");
