@@ -3,6 +3,20 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-15 (Performance)
+
+### Changed
+- `/` is answered by the proxy, near the visitor, instead of a function in
+  US East: about 300 ms less on every visit to the bare domain from Asia.
+- Google Analytics loads after the page has loaded (`lazyOnload`), with no
+  preload competing for the first screen. Same tag, same configuration.
+- `@next/third-parties` removed (no longer used).
+
+### Added
+- `npm run check:performance`: per-page JavaScript, CSS and HTML budgets,
+  source image sizes, and Lighthouse limits; runs in CI. See
+  `docs/performance/`.
+
 ## 2026-12-15 (German, Malay and Bangla)
 
 ### Added

@@ -21,7 +21,7 @@ cannot do the job.
 ```
 src/
   app/                    routes (App Router)
-    route.ts              `/`: sends a visitor to their language (§3a)
+    route.ts              `/`: fallback; the proxy answers it (lib/i18n/front-door.ts, §3a)
     [locale]/             every public page, under /en (and /de /ms /bn when enabled)
       layout.tsx          root layout: <html lang>, fonts, ThemeProvider, default metadata, Person + WebSite JSON-LD. No cookie
       (site)/             the PUBLIC tree (a route group: no URL segment). Prerendered
@@ -107,7 +107,7 @@ English, German, Malay and Bangla are supported; English is published.
   same for everyone and cacheable. The old addresses without a language
   redirect permanently (308) in one hop. The API, `/admin`, `/access/verify`,
   feeds and text views have no language.
-- **`/`** (`app/route.ts`) is the only address that looks at the visitor. It
+- **`/`** (the proxy, through `lib/i18n/front-door.ts`; `app/route.ts` gives the same answer as a fallback) is the only address that looks at the visitor. It
   answers 307, `private, no-store`: the language saved in the
   `portfolio_locale` cookie, else the country's rule, else the fallback. The
   country comes from `x-vercel-ip-country`, believed only on Vercel, used for
