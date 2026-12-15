@@ -35,6 +35,9 @@ console.log("route".padEnd(34), "html".padStart(9), "js".padStart(9), "css".padS
 const cache = new Map();
 for (const [route, b] of Object.entries(budget.routes)) {
   const res = await fetch(BASE + route, { redirect: "manual" });
+  // A language switched off redirects to English (as in CI, after the
+  // language-settings test); it has no page of its own to measure.
+  if (res.status === 307 && !route.startsWith("/en")) { console.log(route.padEnd(34), "skipped: language switched off"); continue; }
   if (res.status !== 200) { fail(`${route} answered ${res.status}`); continue; }
   const html = await res.text();
   const htmlGz = gzipSync(Buffer.from(html), { level: 9 }).length;
