@@ -1,7 +1,7 @@
 {
   "routes": {
     "/en": {
-      "htmlKB": 45
+      "htmlKB": 62
     },
     "/en/work": {
       "htmlKB": 60
@@ -19,7 +19,7 @@
       "htmlKB": 85
     },
     "/de": {
-      "htmlKB": 48
+      "htmlKB": 66
     },
     "/bn/work": {
       "htmlKB": 72
