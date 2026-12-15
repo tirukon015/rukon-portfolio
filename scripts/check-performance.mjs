@@ -74,11 +74,18 @@ if (process.argv.includes("--lighthouse")) {
   for (const route of lh.routes) {
     const runs = [];
     for (let i = 0; i < lh.runs; i++) {
-      const out = execFileSync("npx", ["-y", "lighthouse@12.8.2", BASE + route, "--quiet", "--only-categories=performance", "--output=json", "--output-path=stdout",
-        "--chrome-flags=--headless=new --no-sandbox"], { encoding: "utf8", maxBuffer: 64 << 20, env: process.env });
+      let out;
+      try {
+        out = execFileSync("npx", ["-y", "lighthouse@12.8.2", BASE + route, "--quiet", "--only-categories=performance", "--output=json", "--output-path=stdout",
+          "--chrome-flags=--headless=new --no-sandbox"], { encoding: "utf8", maxBuffer: 64 << 20, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+      } catch (error) {
+        fail(`${route}: Lighthouse did not run: ${String(error.stderr || error.message).trim().split("\n").slice(-3).join(" | ").slice(0, 400)}`);
+        break;
+      }
       const r = JSON.parse(out), a = r.audits;
       runs.push({ score: r.categories.performance.score * 100, lcp: a["largest-contentful-paint"].numericValue, tbt: a["total-blocking-time"].numericValue, cls: a["cumulative-layout-shift"].numericValue, fcp: a["first-contentful-paint"].numericValue });
     }
+    if (!runs.length) continue;
     const med = (k) => runs.map((r) => r[k]).sort((x, y) => x - y)[Math.floor(runs.length / 2)];
     const m = { score: med("score"), fcp: med("fcp"), lcp: med("lcp"), tbt: med("tbt"), cls: med("cls") };
     console.log(`lighthouse ${route}: performance ${m.score.toFixed(0)}, FCP ${(m.fcp / 1000).toFixed(2)} s, LCP ${(m.lcp / 1000).toFixed(2)} s, TBT ${m.tbt.toFixed(0)} ms, CLS ${m.cls.toFixed(3)}`);
@@ -89,6 +96,10 @@ if (process.argv.includes("--lighthouse")) {
   }
 }
 
-for (const f of failures) console.log(`  FAIL: ${f}`);
+for (const f of failures) {
+  console.log(`  FAIL: ${f}`);
+  // Readable on the run's summary page without opening the log.
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=check-performance::${f}`);
+}
 console.log(failures.length ? `check-performance: ${failures.length} failure(s)` : "check-performance: OK");
 process.exit(failures.length ? 1 : 0);
