@@ -1,0 +1,50 @@
+{
+  "routes": {
+    "/en": {
+      "htmlKB": 45
+    },
+    "/en/work": {
+      "htmlKB": 60
+    },
+    "/en/blog": {
+      "htmlKB": 42
+    },
+    "/en/blog/a-listing-page-from-2-5-seconds-to-20-ms-without-a-cache-layer": {
+      "htmlKB": 26
+    },
+    "/en/work/rpoms": {
+      "htmlKB": 47
+    },
+    "/en/work/rpoms/case-study": {
+      "htmlKB": 85
+    },
+    "/de": {
+      "htmlKB": 48
+    },
+    "/bn/work": {
+      "htmlKB": 72
+    },
+    "/en/access": {
+      "htmlKB": 16
+    }
+  },
+  "jsKB": 175,
+  "cssKB": 15,
+  "maxFiles": 14,
+  "imageKB": 1600,
+  "imageExceptionsKB": {
+    "public/images/profile.png": 3800
+  },
+  "lighthouse": {
+    "routes": [
+      "/en",
+      "/en/work",
+      "/en/blog/a-listing-page-from-2-5-seconds-to-20-ms-without-a-cache-layer"
+    ],
+    "runs": 3,
+    "minScore": 85,
+    "maxLcpMs": 3500,
+    "maxTbtMs": 350,
+    "maxCls": 0.1
+  }
+}

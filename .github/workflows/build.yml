@@ -98,3 +98,9 @@ jobs:
         env:
           BROWSER_CHANNEL: chrome
         run: npm run check:browser -- --quick
+
+      # Performance budgets: the site's own JavaScript, CSS and HTML per page,
+      # source image sizes, and Lighthouse (mobile, median of three) on three
+      # pages. Budgets: performance-budget.json; docs/performance/README.md.
+      - name: Performance budgets
+        run: npm run check:performance -- --lighthouse

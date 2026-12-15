@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { GoogleAnalytics as GoogleTag } from "@next/third-parties/google";
+import Script from "next/script";
 
 /**
  * Google Analytics 4, loaded through the official Google tag component.
@@ -19,9 +19,24 @@ import { GoogleAnalytics as GoogleTag } from "@next/third-parties/google";
  */
 export function GoogleAnalytics({ gaId }: { gaId: string }) {
   const pathname = usePathname();
-  if (pathname.startsWith("/admin")) return null;
-  return <GoogleTag gaId={gaId} />;
+  if (pathname.startsWith("/admin") || !GA_ID.test(gaId)) return null;
+  // The same tag and configuration as Google's snippet, loaded once the page
+  // has finished loading and the browser is idle ("lazyOnload"), so its
+  // ~180 KB script never competes with the page's own first paint. It used
+  // to load right after hydration, with a preload in the <head>. Page views
+  // are still recorded: the queued config call runs when the script arrives.
+  return (
+    <>
+      <Script id="ga-init" strategy="lazyOnload">
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+      </Script>
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="lazyOnload" />
+    </>
+  );
 }
+
+/** A GA4 measurement ID. Checked because it is written into an inline script. */
+const GA_ID = /^G-[A-Z0-9]{4,16}$/;
 
 /**
  * Rendered by the session tree in place of the tag. The tag is never loaded

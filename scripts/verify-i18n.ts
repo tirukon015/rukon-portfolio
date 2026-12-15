@@ -168,10 +168,11 @@ setLocaleContentForTests(undefined);
 
 console.log("\n11. Boundaries...");
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
-for (const rel of ["src/app/route.ts", "src/proxy.ts", "src/lib/i18n/config.ts", "src/lib/i18n/config-store.ts"]) {
+for (const rel of ["src/app/route.ts", "src/proxy.ts", "src/lib/i18n/front-door.ts", "src/lib/i18n/config.ts", "src/lib/i18n/config-store.ts"]) {
   assert(!/translation-status|page-config|content\/(locales|posts|projects)/.test(read(rel)), `${rel} does not pull the site's content into every request`);
 }
-assert(/process\.env\.VERCEL \?/.test(read("src/app/route.ts")), "The country header is believed only on Vercel");
+assert(/process\.env\.VERCEL \?/.test(read("src/lib/i18n/front-door.ts")), "The country header is believed only on Vercel");
+assert(/pathname === "\/"\) return frontDoor/.test(read("src/proxy.ts")) && /^\s*"\/",$/m.test(read("src/proxy.ts")), "The proxy answers the front door, near the visitor");
 const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 const sources = walk(path.join(process.cwd(), "src")).filter((f) => /\.tsx?$/.test(f));
 equal(sources.filter((f) => /lib-pseudo-locale|setLocaleContentForTests\(/.test(fs.readFileSync(f, "utf8")) && !f.endsWith(path.join("locales", "index.ts"))), [], "No site code uses the test stand-in");

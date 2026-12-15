@@ -3,10 +3,11 @@ import { ADMIN_COOKIE_NAME, SESSION_COOKIE_NAME } from "@/lib/access/cookie-name
 import { sessionRouteFor } from "@/lib/access/session-routing";
 import { activeFallback } from "@/lib/i18n/config";
 import { getI18nConfig } from "@/lib/i18n/config-store";
+import { frontDoor } from "@/lib/i18n/front-door";
 import { localePath, stripLocalePrefix } from "@/lib/i18n/locales";
 
 /**
- * Two jobs, both routing only.
+ * Three jobs, all routing only.
  *
  * 1. A language that is switched off has no pages: its addresses go to the
  *    same page in the fallback language, temporarily and uncached, because
@@ -15,6 +16,8 @@ import { localePath, stripLocalePrefix } from "@/lib/i18n/locales";
  *
  * 2. Sends a request that carries a session cookie to the route tree that
  * verifies it, and refuses direct requests for that tree.
+ *
+ * 3. Answers `/`, the front door, with a redirect to the visitor's language.
  *
  * Read `lib/access/session-routing.ts` first: this file decides nothing about
  * access. It checks that a cookie is present and rewrites; the session itself
@@ -27,6 +30,8 @@ import { localePath, stripLocalePrefix } from "@/lib/i18n/locales";
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  // 3. The front door: answered here, near the visitor (lib/i18n/front-door.ts).
+  if (pathname === "/") return frontDoor(request);
   const hasSessionCookie =
     request.cookies.has(SESSION_COOKIE_NAME) || request.cookies.has(ADMIN_COOKIE_NAME);
   const route = sessionRouteFor(pathname, hasSessionCookie);
@@ -64,6 +69,8 @@ export async function proxy(request: NextRequest) {
  */
 export const config = {
   matcher: [
+    // The front door: picks the visitor's language.
+    "/",
     "/private",
     "/private/:path*",
     // Session pages are refused under a language too. The languages that can
