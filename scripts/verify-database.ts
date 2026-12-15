@@ -178,9 +178,9 @@ async function main() {
   const migrate = (...args: string[]) =>
     execFileSync(process.execPath, ["scripts/db-migrate.mjs", ...args], { env: nodeEnv, encoding: "utf8" });
   const first = migrate();
-  assert(/2 applied/.test(first), "A fresh database gets both migrations applied", first.trim());
-  assert(/0 applied, 2 already in place/.test(migrate()), "Running it again applies nothing");
-  assert(/applied\s+001_initial\.sql[\s\S]*applied\s+002_i18n_settings\.sql/.test(migrate("--status")), "--status lists them as applied");
+  assert(/3 applied/.test(first), "A fresh database gets every migration applied", first.trim());
+  assert(/0 applied, 3 already in place/.test(migrate()), "Running it again applies nothing");
+  assert(/applied\s+001_initial\.sql[\s\S]*applied\s+002_i18n_settings\.sql[\s\S]*applied\s+003_enable_translations\.sql/.test(migrate("--status")), "--status lists them as applied");
   const tables = (await sql<{ tablename: string }>("SELECT tablename FROM pg_tables WHERE schemaname = 'public'"))
     .map((r) => r.tablename)
     .sort();
@@ -577,6 +577,8 @@ async function main() {
   assert(isDeepStrictEqual(await readI18nConfig(), DEFAULT_CONFIG), "A migrated database holds exactly the built-in defaults", JSON.stringify(await readI18nConfig()));
   const refusal = async (change: Promise<unknown>) => change.then(() => "accepted", (e) => (e instanceof I18nSettingsError ? String(e.status) : `crashed: ${e}`));
   const rule = (c: I18nConfig, code: string) => c.countries.find((x) => x.code === code);
+  // The tests below start from English alone, to cover disabled languages.
+  for (const locale of ["de", "ms", "bn"] as const) await setLanguageEnabled(locale, false);
 
   let config = await addCountry({ code: "AT", locale: "en", automatic: true });
   assert(isDeepStrictEqual(rule(config, "AT"), { code: "AT", locale: "en", automatic: true }), "A country rule is added");
@@ -604,7 +606,7 @@ async function main() {
 
   const [a, b] = await Promise.all([refusal(addCountry({ code: "SG", locale: "en", automatic: true })), refusal(addCountry({ code: "SG", locale: "en", automatic: true }))]);
   assert([a, b].sort().join() === "409,accepted", "Two simultaneous additions make one rule", `${a} ${b}`);
-  assert(isDeepStrictEqual(await restoreDefaults(), DEFAULT_CONFIG), "Restoring the defaults gives Germany German and everywhere else English");
+  assert(isDeepStrictEqual(await restoreDefaults(), { ...DEFAULT_CONFIG, enabled: ["en"] }), "Restoring the defaults gives Germany German and everywhere else English");
   await setLanguageEnabled("ms", true);
   assert((await restoreDefaults()).enabled.includes("ms"), "Restoring the defaults does not switch languages on or off");
   await setLanguageEnabled("ms", false);

@@ -193,7 +193,11 @@ async function main() {
 
     const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1];
     if (!title) fail(`no <title> on ${where}`);
-    else titles.set(title, [...(titles.get(title) || []), where]);
+    // Titles must differ within a language; "Blog" may read the same in two.
+    else {
+      const key = `${where.split("/")[1]} ${title}`;
+      titles.set(key, [...(titles.get(key) || []), where]);
+    }
     const desc = meta(html, "description");
     if (!desc) fail(`no meta description on ${where}`);
     else descs.set(desc, [...(descs.get(desc) || []), where]);
@@ -241,7 +245,7 @@ async function main() {
       if (attr(m[0], "alt") === undefined) fail(`<img> without alt on ${where}: ${src}`);
     }
   }
-  for (const [t, ps] of titles) if (ps.length > 1) fail(`duplicate title "${t}" on ${ps.join(", ")}`);
+  for (const [t, ps] of titles) if (ps.length > 1) fail(`duplicate title "${t.slice(t.indexOf(" ") + 1)}" on ${ps.join(", ")}`);
   for (const ps of descs.values()) if (ps.length > 1) warn(`duplicate description on ${ps.join(", ")}`);
 
   // --- internal links and images

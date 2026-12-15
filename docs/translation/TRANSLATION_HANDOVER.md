@@ -35,9 +35,9 @@ Newest last. Rows written while no second language exists use `none yet`.
 
 | ID | Date | Page | Content ID | Type | English change | Source | Languages | Priority | Status | Agent / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-0001 | 2026-12-14 | all | launch set (§5.1) | New | First translation into German | §3 | `de` | High | PENDING | |
-| T-0002 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Malay | §3 | `ms` | Medium | PENDING | |
-| T-0003 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Bangla | §3 | `bn` | Medium | PENDING | |
+| T-0001 | 2026-12-14 | all | launch set (§5.1) | New | First translation into German | §3 | `de` | High | COMPLETED | Claude (Anthropic), authorised by the owner on 2026-12-15; all 16 projects and 183 articles; `check:translations` OK. Not yet reviewed by a native speaker |
+| T-0002 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Malay | §3 | `ms` | Medium | COMPLETED | Claude (Anthropic), authorised by the owner on 2026-12-15; all 16 projects and 183 articles; `check:translations` OK. Not yet reviewed by a native speaker |
+| T-0003 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Bangla | §3 | `bn` | Medium | COMPLETED | Claude (Anthropic), authorised by the owner on 2026-12-15; all 16 projects and 183 articles; `check:translations` OK. Not yet reviewed by a native speaker |
 
 The English changed on 2026-12-14 (home title, page number in the blog heading,
 interface text moved into one dictionary) is covered by these rows.
@@ -90,9 +90,9 @@ message), `/llms.txt`, `/llms-full.txt`, `/index.md`, the RSS feed, and the
 | Code | Language | Status | Files |
 | --- | --- | --- | --- |
 | `en` | English | Source, published | `src/content/` and `src/content/locales/en/ui.ts` |
-| `de` | German | Translation required. Visitors from Germany get it as soon as it is enabled | `src/content/locales/de/` |
-| `ms` | Malay | Translation required. No country is routed to it until the owner says so | `src/content/locales/ms/` |
-| `bn` | Bangla | Translation required. No country is routed to it until the owner says so | `src/content/locales/bn/` |
+| `de` | German | Translated and enabled (2026-12-15). Visitors from Germany get it | `src/content/locales/de/` |
+| `ms` | Malay | Translated and enabled (2026-12-15). No country is routed to it until the owner says so | `src/content/locales/ms/` |
+| `bn` | Bangla | Translated and enabled (2026-12-15). No country is routed to it until the owner says so | `src/content/locales/bn/` |
 
 Add a row only when the owner approves a language.
 

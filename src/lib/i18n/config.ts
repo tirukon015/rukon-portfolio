@@ -30,11 +30,12 @@ export type I18nConfig = {
  * by "Restore defaults". The same values are seeded by migration 002;
  * scripts/verify-i18n.ts fails if the two drift apart.
  *
- * German starts disabled because it has no translation yet. Its rule is
- * already on, so enabling German is the only step left once it has one.
+ * Every language is switched on: all three are translated. A language still
+ * publishes only while its translation is complete (see the language status in lib/i18n).
+ * Migration 003 enables the same languages in the database.
  */
 export const DEFAULT_CONFIG: I18nConfig = {
-  enabled: ["en"],
+  enabled: ["en", "de", "ms", "bn"],
   fallback: "en",
   countryDetection: true,
   countries: [

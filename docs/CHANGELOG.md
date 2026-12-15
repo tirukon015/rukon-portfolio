@@ -3,6 +3,21 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-15 (German, Malay and Bangla)
+
+### Added
+- The whole site in German (`/de`), Malay (`/ms`) and Bangla (`/bn`): interface,
+  all 16 projects and all 183 articles. Translated by Claude at the owner's
+  request; not yet reviewed by native speakers. The language menu appears in
+  the header.
+- All four languages are on by default (`DEFAULT_CONFIG`, migration 003).
+  Germany gets German on a first visit; everyone else English.
+
+### Changed
+- The language button's accessible name starts with the code it shows ("EN").
+- An empty English text (a blank table header cell) may stay empty in a
+  translation. `check:site` compares titles within one language.
+
 ## 2026-12-14 (Languages)
 
 ### Changed
