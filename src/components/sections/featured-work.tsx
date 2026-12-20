@@ -1,42 +1,42 @@
-import { ArrowRight, Lock } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
 import { ProjectMark } from "@/components/ui/project-mark";
-import { upcomingWork, type Project } from "@/content/projects";
+import { upcomingWork, type Project, type WorkListItem } from "@/content/projects";
 import { site } from "@/content/site";
 import type { UiDictionary } from "@/content/locales/en/ui";
-import { pendingUi } from "@/content/locales/en/ui-pending";
 import { getI18n } from "@/lib/i18n/server";
+import { fill, plural } from "@/lib/i18n/text";
 import { Link } from "@/components/ui/link";
+import { pendingUi } from "@/content/locales/en/ui-pending";
 
 /**
- * Selected work, in four weights.
+ * Selected work, in three tiers.
  *
- * 1. The flagship platform, with its facts and connected systems.
- * 2. The connected operational systems: separate applications that work
- *    together, shown as a compact grid so each is understandable on its own.
- * 3. A few other featured projects, same compact card.
- * 4. Everything else as a name-and-line list.
- *
- * The homepage only carries each project's short form (`project.home`): one
- * line, a role, up to four points and a few technologies. The overview and
- * case study pages keep the full account.
+ * The hierarchy is the point of this section: one flagship platform with its
+ * connected subsystems, then featured client work, then an editorial list of
+ * everything else. Three visual weights rather than three identical cards.
  */
 export async function FeaturedWork() {
   const { t: ui, content } = await getI18n();
   const t = ui.featuredWork;
-  const p = pendingUi.work;
   const flagship = content.projectsByTier("flagship");
-  const connected = content.projectsByTier("connected");
-  const featured = content.projectsByTier("featured");
+  // The connected operational systems come first, in the order of the
+  // project list, then the other featured work. Same block for both.
+  const featured = [...content.projectsByTier("connected"), ...content.projectsByTier("featured")];
   const secondary = content.projectsByTier("secondary");
 
   return (
-    <section id="work" aria-label={t.ariaLabel} className="border-b border-border py-20 sm:py-24 lg:py-28">
+    <section id="work" aria-label={t.ariaLabel} className="border-b border-border py-20 sm:py-24 lg:py-32">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading eyebrow={t.eyebrow} title={t.title} description={t.description} />
+          <SectionHeading
+            eyebrow={t.eyebrow}
+            title={t.title}
+            description={t.description}
+          />
           <Link
             href={site.workHref}
             className="inline-flex items-center gap-1.5 text-sm text-text-muted transition-colors hover:text-text"
@@ -45,20 +45,18 @@ export async function FeaturedWork() {
           </Link>
         </div>
 
-        <div className="mt-12 flex flex-col gap-16 lg:mt-16 lg:gap-20">
+        <div className="mt-14 flex flex-col gap-20 lg:mt-20 lg:gap-28">
           {flagship.map((project) => (
             <Flagship key={project.slug} project={project} />
           ))}
 
-          {connected.length > 0 ? (
-            <CardGroup id="work-connected" title={p.connectedTitle} description={p.connectedDescription} projects={connected} />
-          ) : null}
+          {featured.map((project) => (
+            <Featured key={project.slug} project={project} />
+          ))}
 
-          {featured.length > 0 ? (
-            <CardGroup id="work-featured" title={p.featuredTitle} projects={featured} />
-          ) : null}
-
-          {secondary.length > 0 || upcomingWork.length > 0 ? <MoreWork projects={secondary} /> : null}
+          {(secondary.length > 0 || upcomingWork.length > 0) && (
+            <SecondaryList projects={secondary} upcoming={upcomingWork} />
+          )}
         </div>
       </Container>
     </section>
@@ -67,40 +65,34 @@ export async function FeaturedWork() {
 
 /* -------------------------------------------------------------------------- */
 
-const eyebrowClass = "font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint";
-
-/** The short line, falling back to the tagline for a project without one. */
-const line = (project: Project) => project.home?.line ?? project.tagline;
-
-function Points({ items, className }: { items: string[]; className?: string }) {
-  if (items.length === 0) return null;
-  return (
-    <ul className={className ?? "mt-5 space-y-2"}>
-      {items.map((item) => (
-        <li key={item} className="flex gap-3 text-sm leading-relaxed text-text-muted">
-          <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
-  );
+/** "University project" / "Personal project", or null for professional work. */
+function kindLabel(project: Project, t: UiDictionary["featuredWork"]): string | null {
+  if (project.kind === "university-project") return t.universityProject;
+  if (project.kind === "personal-project") return t.personalProject;
+  return null;
 }
 
 /**
- * The flagship: the short form on the left, its mark, facts and connected
- * systems on the right. The full summary, workflow and status stay on the
- * project's own pages.
+ * The flagship block.
+ *
+ * Seven columns of copy beside a five-column visual that is built from the
+ * project's own data: its mark, the path a unit takes through it, and the
+ * subsystems connected to it. The preview screenshot is deliberately not shown
+ * here (removed at the owner's request on 2026-10-01); it stays on the project
+ * overview and in the case study.
  */
 async function Flagship({ project }: { project: Project }) {
-  const t = (await getI18n()).t.featuredWork;
+  const { locale, t: ui, content } = await getI18n();
+  const t = ui.featuredWork;
+  const writing = content.postsForProject(project.slug);
   const href = `/work/${project.slug}`;
 
   return (
     <Reveal>
       <article aria-labelledby={`work-${project.slug}`} className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-6">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-            <span className="text-accent">{pendingUi.work.flagshipLabel}</span>
+            <span className="text-accent">{t.flagship}</span>
             <span aria-hidden="true">/</span>
             <span>{project.period}</span>
             {project.confidential ? (
@@ -119,22 +111,40 @@ async function Flagship({ project }: { project: Project }) {
             </Link>
           </h3>
           <p className="mt-2 text-base text-text-muted">{project.fullName}</p>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-text sm:text-lg sm:leading-relaxed">{line(project)}</p>
 
-          <Points items={project.home?.points ?? project.highlights.slice(0, 4)} className="mt-6 max-w-2xl space-y-2.5" />
+          {/*
+            The homepage short form (`project.home.line`); the full summary is
+            on the overview and the case study.
+          */}
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg sm:leading-relaxed">
+            {project.home?.line ?? project.summary}
+          </p>
 
-          <dl className="mt-7 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-4 border-t border-border pt-5 sm:grid-cols-2">
+          <dl className="mt-8 grid max-w-xl grid-cols-1 gap-x-8 gap-y-4 border-t border-border pt-6 sm:grid-cols-2">
             <div>
-              <dt className={eyebrowClass}>{t.role}</dt>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.role}</dt>
               <dd className="mt-1.5 text-sm text-text">{project.role}</dd>
             </div>
             <div>
-              <dt className={eyebrowClass}>{t.builtWith}</dt>
-              <dd className="mt-1.5 text-sm text-text">{project.tech.slice(0, 5).join(", ")}</dd>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.builtWith}</dt>
+              <dd className="mt-1.5 text-sm text-text">{project.tech.slice(0, 6).join(", ")}</dd>
             </div>
           </dl>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          {project.facts && project.facts.length > 0 ? (
+            <ul className="mt-8 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
+              {project.facts.map((fact) => (
+                <li key={fact.label} className="bg-bg-elevated px-4 py-3">
+                  <span className="block text-2xl font-semibold tracking-tight text-text">{fact.value}</span>
+                  <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-text-faint">
+                    {fact.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
               href={href}
               className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
@@ -147,10 +157,15 @@ async function Flagship({ project }: { project: Project }) {
             >
               {t.fullCaseStudy} <ArrowRight size={15} />
             </Link>
+            {writing.length > 0 ? (
+              <span className="text-sm text-text-faint">
+                {plural(locale, writing.length, t.articles)}
+              </span>
+            ) : null}
           </div>
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6">
           <FlagshipVisual project={project} />
         </div>
       </article>
@@ -158,42 +173,62 @@ async function Flagship({ project }: { project: Project }) {
   );
 }
 
-/** The flagship's visual: its mark, its facts and the systems connected to it, by name. */
-function FlagshipVisual({ project }: { project: Project }) {
+/**
+ * The visual area for a confidential system: the mark, the flow a unit takes
+ * through it, and the connected subsystems. All of it is data the case study
+ * already publishes, laid out rather than screenshotted.
+ */
+async function FlagshipVisual({ project }: { project: Project }) {
+  const t = (await getI18n()).t.featuredWork;
   return (
-    <div className="relative flex h-full flex-col gap-8 overflow-hidden rounded-lg border border-border bg-bg-elevated p-7 shadow-[var(--shadow-card)] sm:p-8">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-lg border border-border bg-bg-elevated p-7 shadow-[var(--shadow-card)] sm:p-9">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-accent-soft blur-3xl"
       />
-      <ProjectMark
-        project={project}
-        width={240}
-        height={80}
-        className="relative h-14 w-auto object-contain object-left sm:h-16"
-        fallbackClassName="relative font-mono text-2xl font-semibold tracking-tight text-text"
-      />
 
-      {project.facts && project.facts.length > 0 ? (
-        <ul className="relative grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border">
-          {project.facts.slice(0, 4).map((fact) => (
-            <li key={fact.label} className="bg-bg-elevated px-4 py-3">
-              <span className="block text-2xl font-semibold tracking-tight text-text">{fact.value}</span>
-              <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-text-faint">
-                {fact.label}
-              </span>
+      <div className="relative flex items-center justify-between gap-4">
+        <ProjectMark
+          project={project}
+          width={240}
+          height={80}
+          className="h-14 w-auto object-contain object-left sm:h-[4.5rem]"
+          fallbackClassName="font-mono text-2xl font-semibold tracking-tight text-text"
+        />
+        {project.ecosystem ? (
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
+            {project.ecosystem.label}
+          </span>
+        ) : null}
+      </div>
+
+      {project.workflow.length > 0 ? (
+        <ol className="relative mt-12 flex flex-col gap-0" aria-label={t.howUnitMovesAria}>
+          {project.workflow.map((step, i) => (
+            <li key={step} className="flex items-stretch gap-5">
+              <div className="flex flex-col items-center">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border-strong bg-bg font-mono text-[10px] text-accent">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {i < project.workflow.length - 1 ? (
+                  <span aria-hidden="true" className="w-px flex-1 bg-border-strong" />
+                ) : null}
+              </div>
+              <span className="pb-5 pt-1 text-[15px] text-text sm:text-base">{step}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       ) : null}
 
       {project.ecosystem ? (
-        <div className="relative border-t border-border pt-5">
-          <p className={eyebrowClass}>{pendingUi.work.connectedTo}</p>
-          <ul className="mt-3 flex flex-col gap-2.5">
+        <div className="relative mt-8 border-t border-border pt-6">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
+            {t.connectedSystems}
+          </p>
+          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {project.ecosystem.systems.map((system) => (
-              <li key={system.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-sm">
-                <span className="inline-flex items-center gap-2 font-medium text-text">
+              <li key={system.name} className="rounded-md border border-border bg-bg/60 px-4 py-3">
+                <p className="flex items-center gap-2 text-sm font-medium text-text">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
                   {system.slug || system.href ? (
                     <Link
@@ -205,8 +240,13 @@ function FlagshipVisual({ project }: { project: Project }) {
                   ) : (
                     system.name
                   )}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-faint">{system.relation}</span>
+                </p>
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-text-faint">
+                  {system.relation}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-text-faint">
+                  {system.summary ?? fill(t.systemWriteUpToFollow, { relation: system.relation, project: project.name })}
+                </p>
               </li>
             ))}
           </ul>
@@ -218,140 +258,222 @@ function FlagshipVisual({ project }: { project: Project }) {
 
 /* -------------------------------------------------------------------------- */
 
-/** A titled grid of compact project cards. */
-async function CardGroup({
-  id,
-  title,
-  description,
-  projects,
-}: {
-  id: string;
-  title: string;
-  description?: string;
-  projects: Project[];
-}) {
-  return (
-    <section aria-labelledby={id}>
-      <Reveal>
-        <div className="border-t border-border pt-8">
-          <h3 id={id} className="text-xl font-semibold tracking-tight text-text sm:text-2xl">
-            {title}
-          </h3>
-          {description ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-muted">{description}</p> : null}
-        </div>
-      </Reveal>
-      <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-        {projects.map((project) => (
-          <li key={project.slug} className="flex">
-            <ProjectCard project={project} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /**
- * One project in short form: name, one line, role, up to four points, a few
- * technologies and one link. The whole card is not a link, so the name and
- * the action stay the only two interactive things in it.
+ * A featured project. Same shape as the flagship at a smaller scale, with the
+ * visual on the left so the two blocks alternate rather than stack alike.
  */
-async function ProjectCard({ project }: { project: Project }) {
-  const t = (await getI18n()).t.featuredWork;
+async function Featured({ project }: { project: Project }) {
+  const { t: ui, content } = await getI18n();
+  const t = ui.featuredWork;
+  const related = (project.related ?? [])
+    .map((slug) => content.project(slug))
+    .filter((p): p is Project => Boolean(p));
   const href = `/work/${project.slug}`;
-  const kind = kindLabel(project, t);
+  const live = project.links?.find((l) => l.external);
 
   return (
-    <Reveal className="flex w-full">
-      <article
-        aria-labelledby={`card-${project.slug}`}
-        className="flex w-full flex-col rounded-lg border border-border bg-bg-elevated p-6 transition-colors hover:border-border-strong sm:p-7"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <p className={eyebrowClass}>{kind ?? project.period.split(" (")[0]}</p>
-          <ProjectMark
-            project={project}
-            width={120}
-            height={40}
-            className="h-7 w-auto max-w-[7rem] shrink-0 object-contain object-right"
-            fallbackClassName="hidden"
-          />
+    <Reveal>
+      <article aria-labelledby={`work-${project.slug}`} className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div
+          className={`order-2 lg:order-1 lg:col-span-6 ${project.previewFigure ? "lg:flex lg:items-center" : ""}`}
+        >
+          {/*
+            A surface rather than a card: no border, no shadow, the mark at a
+            scale that reads as the project's identity rather than a favicon.
+            A project with a real screenshot (`previewFigure`) shows it instead.
+          */}
+          {project.previewFigure ? (
+            <Link
+              href={href}
+              aria-label={`${project.name} overview`}
+              className="group block w-full overflow-hidden rounded-lg border border-border bg-bg-elevated shadow-[var(--shadow-card)] transition-colors hover:border-border-strong"
+            >
+              <Image
+                src={project.previewFigure.src}
+                alt={project.previewFigure.alt}
+                width={project.previewFigure.width}
+                height={project.previewFigure.height}
+                sizes="(min-width: 1024px) 560px, 100vw"
+                className="h-auto w-full transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.015]"
+              />
+            </Link>
+          ) : (
+            <div className="relative flex h-full min-h-64 items-center justify-center overflow-hidden rounded-lg bg-bg-elevated p-10 sm:min-h-80">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-accent-soft blur-3xl"
+              />
+              <ProjectMark
+                project={project}
+                width={360}
+                height={210}
+                className="relative h-28 w-auto object-contain sm:h-40"
+                fallbackClassName="relative font-mono text-3xl font-semibold tracking-tight text-text"
+              />
+            </div>
+          )}
         </div>
-        <h4 id={`card-${project.slug}`} className="mt-3 text-xl font-semibold tracking-tight text-text">
-          <Link href={href} className="transition-colors hover:text-accent-strong">
-            {project.name}
-          </Link>
-        </h4>
-        <p className="mt-2 text-[15px] leading-relaxed text-text-muted">{line(project)}</p>
-        <p className="mt-4 text-sm text-text">
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">{t.role} </span>
-          {project.role}
-        </p>
-        <Points items={project.home?.points ?? project.highlights.slice(0, 3)} />
-        <p className="mt-5 text-xs text-text-faint">{project.tech.slice(0, 4).join(" · ")}</p>
-        <div className="mt-auto pt-5">
-          <Link
-            href={href}
-            className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
-          >
-            {pendingUi.work.explore} <ArrowRight size={14} />
-          </Link>
+
+        <div className="order-1 lg:order-2 lg:col-span-6">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
+            <span className="text-accent">{t.featured}</span>
+            <span aria-hidden="true">/</span>
+            <span>{project.period}</span>
+            <span aria-hidden="true">/</span>
+            <span>{project.affiliation}</span>
+          </p>
+
+          <h3 id={`work-${project.slug}`} className="mt-5 text-3xl font-semibold tracking-tight text-text sm:text-4xl">
+            <Link href={href} className="transition-colors hover:text-accent-strong">
+              {project.name}
+            </Link>
+          </h3>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-muted">{project.tagline}</p>
+
+          <dl className="mt-8 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-4 border-t border-border pt-6 sm:grid-cols-2">
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.role}</dt>
+              <dd className="mt-1.5 text-sm text-text">{project.role}</dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.builtWith}</dt>
+              <dd className="mt-1.5 text-sm text-text">{project.tech.slice(0, 5).join(", ")}</dd>
+            </div>
+            {related.length > 0 ? (
+              <div className="sm:col-span-2">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
+                  {pendingUi.work.relatedSystems}
+                </dt>
+                <dd className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-text">
+                  {related.map((p) => (
+                    <Link key={p.slug} href={`/work/${p.slug}`} className="transition-colors hover:text-accent-strong">
+                      {p.name}
+                    </Link>
+                  ))}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link
+              href={href}
+              className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
+            >
+              {t.viewOverview} <ArrowRight size={15} />
+            </Link>
+            {live ? (
+              <a
+                href={live.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm text-text-muted transition-colors hover:text-text"
+              >
+                {live.label} <ArrowUpRight size={14} />
+              </a>
+            ) : null}
+          </div>
         </div>
       </article>
     </Reveal>
   );
 }
 
-/** "University project" / "Personal project", or null for professional work. */
-function kindLabel(project: Project, t: UiDictionary["featuredWork"]): string | null {
-  if (project.kind === "university-project") return t.universityProject;
-  if (project.kind === "personal-project") return t.personalProject;
-  return null;
-}
-
 /* -------------------------------------------------------------------------- */
 
 /**
- * Everything else, as a compact directory: a name and one line each. Each
- * project keeps its own overview and case study; experiments are on /work.
+ * Everything else, as rows.
+ *
+ * A project with a case study gets its tagline, meta and links. A project with
+ * only a name is listed by name and says a write-up is to follow, which is the
+ * truth, rather than being padded with a sentence nobody verified.
  */
-async function MoreWork({ projects }: { projects: Project[] }) {
+async function SecondaryList({ projects, upcoming }: { projects: Project[]; upcoming: WorkListItem[] }) {
   const t = (await getI18n()).t.featuredWork;
-  const p = pendingUi.work;
   return (
-    <section aria-labelledby="work-more">
-      <Reveal>
-        <div className="border-t border-border pt-8">
-          <h3 id="work-more" className="text-xl font-semibold tracking-tight text-text sm:text-2xl">
-            {p.moreTitle}
-          </h3>
-        </div>
-        <ul className="mt-6 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
-          {projects.map((project) => (
-            <li key={project.slug} className="border-b border-border py-4">
-              <Link href={`/work/${project.slug}`} className="group block">
-                <span className="flex items-baseline justify-between gap-4">
-                  <span className="font-medium text-text transition-colors group-hover:text-accent-strong">
-                    {project.name}
-                  </span>
-                  <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-text-faint">
-                    {kindLabel(project, t) ?? project.period.split(" (")[0]}
-                  </span>
-                </span>
-                <span className="mt-1 block text-sm leading-relaxed text-text-muted">{project.tagline}</span>
-              </Link>
+    <Reveal>
+      <div className="border-t border-border">
+        <p className="pt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
+          {t.otherWork}
+        </p>
+        <ul className="mt-2 divide-y divide-border">
+          {projects.map((project) => {
+            const href = `/work/${project.slug}`;
+            const external = project.links?.filter((l) => l.external) ?? [];
+            return (
+              <li key={project.slug} className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:gap-6">
+                <div className="sm:col-span-3">
+                  <h3 className="text-lg font-semibold tracking-tight text-text">
+                    <Link href={href} className="transition-colors hover:text-accent-strong">
+                      {project.name}
+                    </Link>
+                  </h3>
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">
+                    {kindLabel(project, t) ?? project.affiliation}
+                    <span aria-hidden="true"> · </span>
+                    {project.period}
+                  </p>
+                </div>
+                <p className="text-sm leading-relaxed text-text-muted sm:col-span-6">{project.tagline}</p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:col-span-3 sm:justify-end">
+                  <Link
+                    href={href}
+                    className="inline-flex items-center gap-1.5 text-sm text-text transition-colors hover:text-accent-strong"
+                  >
+                    {t.overview} <ArrowRight size={13} />
+                  </Link>
+                  {external.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm text-text-muted transition-colors hover:text-text"
+                    >
+                      {link.label.replace(" on GitHub", "")} <ArrowUpRight size={13} />
+                    </a>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+
+          {upcoming.map((item) => (
+            <li key={item.name} className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:gap-6">
+              <div className="sm:col-span-3">
+                <h3 className="text-lg font-semibold tracking-tight text-text">
+                  {item.href ? (
+                    item.external ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="transition-colors hover:text-accent-strong"
+                      >
+                        {item.name}
+                      </a>
+                    ) : (
+                      <Link href={item.href} className="transition-colors hover:text-accent-strong">
+                        {item.name}
+                      </Link>
+                    )
+                  ) : (
+                    item.name
+                  )}
+                </h3>
+                {item.meta ? (
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">
+                    {item.meta}
+                  </p>
+                ) : null}
+              </div>
+              <p className="text-sm leading-relaxed text-text-faint sm:col-span-6">
+                {item.summary ?? t.writeUpToFollow}
+              </p>
             </li>
           ))}
         </ul>
-        <div className="mt-6">
-          <Link
-            href={site.workHref}
-            className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
-          >
-            {p.allProjects} <ArrowRight size={14} />
-          </Link>
-        </div>
-      </Reveal>
-    </section>
+      </div>
+    </Reveal>
   );
 }

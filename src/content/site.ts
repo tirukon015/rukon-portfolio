@@ -32,7 +32,7 @@ export const site = {
    */
   canonicalHost: "www.rukon.dev",
   statement:
-    "I work across IT systems, operations, web and software: understanding an operational problem, designing the system for it, building and deploying it, then supporting and improving it once people depend on it daily. The Router Production Operations Management System (RPOMS), the operations system running a live router-refurbishment line, is the clearest example; alongside it sit a deployed browser-to-printer label engine, an AI photo-inspection system, a live AI research assistant and native iOS apps.",
+    "I work across IT systems, operations and software development: from understanding the operational problem to implementing, deploying and supporting the system in production. RPOMS, the operations system behind a live router-refurbishment line, is the clearest example.",
   /** Search and share description: the statement, cut to snippet length. */
   metaDescription:
     "Full-stack developer in Cyberjaya, Malaysia: operations systems, Next.js and TypeScript web apps, PostgreSQL and Supabase backends, AI tools and iOS apps.",
