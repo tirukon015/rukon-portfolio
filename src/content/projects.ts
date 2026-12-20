@@ -854,6 +854,232 @@ export const allProjects: Project[] = [
   },
 
   {
+    slug: "itms",
+    seoTitle: "ITMS: Inventory Management & B2B Operations Platform",
+    seoDescription: "An inventory platform grown from an Excel tracker into Next.js and Supabase, with B2B documents, label printing and RPOMS and hardware integrations.",
+    published: "2026-09-30",
+    updated: "2026-12-20",
+    name: "ITMS",
+    fullName: "ITMS: BBTech's inventory management and B2B operations platform, from an Excel workflow to a connected web application",
+    tagline: "An inventory workflow that started in Excel, moved to the web, and is becoming the system BBTech's other tools connect to.",
+    summary:
+      "BBTech's inventory management system for its refurbished-laptop operation, and the platform it is turning into. It began as the BBTech Stock Tracker, an Excel workbook I worked on and maintained from July 2025. In 2026 another BBTech developer built the first web version in Next.js and Supabase, and since its release I have taken on more and more of its development: hardware intake from the BBTech Laptop Tool with a staff review queue, label printing through my RPOMS Print Engine, a customizable dashboard and warranty claims, and, on the current development branch, a B2B operations module for quotations, invoices, delivery and purchase orders, delivery orders sent from RPOMS, and laptop hardware history from the Inspection Hub. It is the project where most of my integration work now meets.",
+    category: "Systems / ERP / WMS",
+    categorySlug: "systems",
+    categories: ["Systems / ERP / WMS", "Web Apps / Software"],
+    hrOverview: {
+      valueProposition:
+        "An inventory platform that grew from an operational Excel tracker into a Next.js and Supabase web application, which I now develop: hardware intake from the Laptop Tool, direct label printing, warranty claims, and a B2B operations module with RPOMS and Inspection Hub integrations.",
+      role: "Developer: Modules, Integrations & Excel Automation",
+      roleScope: "Excel formulas and VBA; Laptop Tool intake API and review queue; Print Engine integration; dashboard and warranty claims; B2B operations module; RPOMS and Inspection Hub integrations",
+      context: "BBTech (Blue Bee Technologies), Cyberjaya. The first web version was built by another BBTech developer; I have developed its new modules and integrations since late 2026.",
+      highlights: [
+        "Grew the BBTech Stock Tracker (Excel) with dynamic group SKU formulas (LET, TEXTJOIN), duplicate barcode checks and VBA logs of every status change",
+        "Built hardware intake from the BBTech Laptop Tool: an API with idempotent submissions, hardware duplicate matching and a staff review queue, deployed to production on 8 November 2026",
+        "Connected ITMS to my RPOMS Print Engine for direct label printing, with CSV export, deployed on 4 October 2026 (commit 0f67de6)",
+        "Added a customizable dashboard, warranty claims with shareable claim links, device lookup and bulk printing (on main since 27 November 2026)",
+        "Built a B2B operations module: quotations, proforma invoices, delivery and purchase orders, credit notes, server-generated PDFs, an Excel import wizard with a dry run, receivables ageing and a backup and restore center, tested on staging in December 2026",
+        "Built the ITMS side of a signed delivery-order API for RPOMS and of laptop hardware history from the Inspection Hub; 539 automated tests passing in CI on 13 December 2026",
+      ],
+      technologies: ["Next.js", "React", "TypeScript", "Supabase (PostgreSQL)", "Vitest", "Microsoft Excel / VBA", "Web Bluetooth (via Print Engine)"],
+    },
+    role: "Developer: Modules, Integrations & Excel Automation",
+    roleScope: "Excel formulas and VBA; Laptop Tool intake API and review queue; Print Engine integration; dashboard and warranty claims; B2B operations module; RPOMS and Inspection Hub integrations",
+    period: "2025 – present (Excel tracker July 2025; web application 2026; my modules and integrations since Oct 2026)",
+    affiliation: "BBTech (Blue Bee Technologies Sdn. Bhd.)",
+    confidential: true,
+    kind: "professional",
+    tier: "featured",
+    ecosystem: {
+      label: "Connected systems",
+      systems: [
+        {
+          name: "RPOMS Print Engine",
+          relation: "Label printing, in production",
+          summary:
+            "My Web Bluetooth label-printing workstation. ITMS opens its relay page to print device QR labels; the Print Engine drives the printer and reports the real result back.",
+          slug: "rpoms-print-engine",
+        },
+        {
+          name: "BBTech Laptop Tool",
+          relation: "Hardware intake, in production",
+          summary:
+            "The portable Windows QC utility sends each laptop's detected hardware to the ITMS intake API, or as a single QR code for offline intake, where staff review it before a device is created.",
+          slug: "bbtech-laptop-tool",
+        },
+        {
+          name: "RPOMS",
+          relation: "Delivery orders, receiving side tested on staging",
+          summary:
+            "ITMS receives completed RPOMS delivery orders over a signed server-to-server API, with the official document attached; staff match, approve and print them in ITMS.",
+          slug: "rpoms",
+        },
+        {
+          name: "Inspection Hub",
+          relation: "Hardware history; the Hub is in production",
+          summary:
+            "The Laptop Tool's server side keeps every laptop's scans and hardware changes. ITMS shows that history on the device, can request a new scan and opens customer returns, without letting Hub data create or change a device.",
+          slug: "bbtech-laptop-tool",
+        },
+      ],
+    },
+    tech: ["Next.js", "React", "TypeScript", "Supabase", "PostgreSQL", "Vitest", "Microsoft Excel / MS365", "VBA macros", "Web Bluetooth (via Print Engine)"],
+    techGroups: [
+      { label: "Excel phase (my work)", items: ["Microsoft Excel / MS365", "Dynamic formulas (LET, lookups, TEXTJOIN)", "VBA macros", "Data validation", "Conditional formatting", "User documentation"] },
+      { label: "Web application", items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase (PostgreSQL, row-level security)", "Vitest"] },
+      { label: "Modules I built", items: ["Laptop Tool intake API and review queue", "Customizable dashboard", "Warranty claims", "B2B documents and server-generated PDFs", "Excel / CSV import wizard", "Backup and restore center"] },
+      { label: "Integrations (my work)", items: ["RPOMS Print Engine relay", "RPOMS delivery orders (HMAC-signed API)", "Inspection Hub hardware history", "BBTech Laptop Tool (API and offline QR)"] },
+    ],
+    highlights: [
+      "The operation first ran on the BBTech Stock Tracker, a macro-enabled Excel workbook I enhanced with dynamic group SKU generation and automated VBA status logging",
+      "The first web ITMS was built from that process by another BBTech developer in 2026; I moved from troubleshooting it to developing its new modules",
+      "Laptop Tool intake went to production on 8 November 2026: idempotent submissions, hardware duplicate matching and a review queue, so no laptop enters inventory without a person approving it",
+      "Direct thermal label printing through my Print Engine, from the new-device form, the device details and the device drawer (commit 0f67de6)",
+      "A B2B operations module for quotations, proforma invoices, delivery and purchase orders and credit notes, with server-generated PDFs, an import wizard that never merges two customers without confirmation, and a backup and restore center",
+      "A signed API for delivery orders from RPOMS and laptop hardware history from the Inspection Hub, with ITMS keeping ownership of its own records",
+    ],
+    workflow: [
+      "Excel stock tracker in daily use",
+      "First web version by another developer",
+      "Laptop Tool intake and review queue",
+      "Label printing through the Print Engine",
+      "Dashboard, warranty claims and B2B operations",
+      "Delivery orders from RPOMS, hardware history from the Inspection Hub",
+    ],
+    sections: [
+      {
+        heading: "Overview",
+        body: [
+          "ITMS is the inventory management system for BBTech's refurbished-device operation: devices are received, identified by barcode and group SKUs, moved through their stages, and sold or handled under warranty. It now also covers the business documents around those sales, and it is where BBTech's other systems hand their data over. This page is about how it got there and what my part in it has been, which grew from phase to phase.",
+        ],
+        note: "The first version of the web application was written by another BBTech developer. The modules and integrations described on this page are mine; the system's internals are not shown because it is internal company software.",
+      },
+      {
+        heading: "The Excel workflow",
+        body: [
+          "Before any web application, the operation ran on the BBTech Stock Tracker, a macro-enabled Excel workbook that went live on 1 July 2025. I worked on it as a small product, and its own change history records versions from June 2025 to January 2026: splitting receiving, technician and e-commerce work into separate sheets; generating barcode SKUs from the serial, model and specification; group SKUs so e-commerce could list variants together on Easystore; switching long SKUs to QR codes; and tracking cost, sell price, sold date and warranty end date.",
+          "The automation lived in formulas and VBA. A macro logs each status change with the timestamp, the time spent in the previous stage and the person who made the change, so the time each department took could be measured. An Update button lets staff scan a SKU and edit its record without touching formula-driven cells. A user guide explains which columns are formulated, which are drop-downs and which are free text, and how to extend the drop-down lists, and several versions were changes users asked for. Labels were printed from it on a NIIMBOT printer, the same printer the Print Engine later drives.",
+          "The team ran the operation on it and shared it as a weekly submission. It is also where I learned the process itself, which is what still makes me useful when the web system misbehaves.",
+        ],
+      },
+      {
+        heading: "The web application",
+        body: [
+          "BBTech then moved the workflow into a web application. I was committed to other BBTech projects at the time, so another developer built the first web ITMS: a Next.js, TypeScript and Supabase application covering devices, SKU generation, sales, warranty, members, audit history and reporting.",
+          "I did not write that first version, and this portfolio does not claim it. Once it was released I became involved again, first troubleshooting and fixing problems as the team used it, then building new parts of it.",
+        ],
+      },
+      {
+        heading: "Hardware intake from the Laptop Tool",
+        body: [
+          "Laptops used to be typed into inventory by hand, and generated stock tags hid the fact that the same laptop had come back for a second refurbishment. The BBTech Laptop Tool already reads a laptop's firmware serial and hardware; I built the ITMS side that receives it.",
+          "A laptop arrives either through the intake API, where each submission carries its own request id so a retry cannot create a second record, or as a single QR code scanned at the bench for laptops without a network. Nothing goes straight into inventory: submissions land in a review queue, are matched against existing hardware to catch duplicates, and a member of staff decides. It went to production on 8 November 2026.",
+        ],
+      },
+      {
+        heading: "Solving label printing",
+        body: [
+          "Label printing was one of the problems I took on, and my manager asked me to solve it. Rather than patch around it inside ITMS, I built the RPOMS Print Engine: my own, independently developed browser workstation that drives a NIIMBOT B1 Pro thermal printer over Web Bluetooth, with a device-label module for BBTech's QR labels and a relay page that other applications print through.",
+          "I built the ITMS side of that integration, merged and deployed on 4 October 2026 (commit 0f67de6): a small print service that validates a device's barcode and group SKUs and opens the relay, and print buttons on the new-device form, the device details and the device drawer, plus a printer-setup button in the devices header. ITMS never talks to the printer; the open, connected Print Engine does, and reports the real result back. Bulk printing and a printer status indicator followed in November.",
+        ],
+      },
+      {
+        heading: "Dashboard, warranty and B2B operations",
+        body: [
+          "On main since 27 November 2026: a dashboard whose widgets each person arranges and keeps, warranty claims with a public claim page and shareable claim links, a device lookup with model-variant search, and business reporting.",
+          "The largest piece is a B2B operations module, built on the development branch and tested on staging in December 2026. It covers quotations, proforma invoices, delivery orders, purchase orders and credit notes, each with its own numbering, and produces the company's official documents as PDFs on the server from versioned templates. An Excel and CSV import wizard brings in the history the team kept in spreadsheets: a dry run lists every row that needs a decision first, and it never combines two spellings of a customer, or treats another customer's document as the same record, without a person confirming it. Customer statements, receivables ageing, quotation follow-ups and a management overview sit on top, and a backup and restore center checks that backups happen and says so in words when one fails.",
+          "Access is permission-based and checked on the server, so an action the server would refuse is not offered in the first place.",
+        ],
+      },
+      {
+        heading: "Integrations: RPOMS and the Inspection Hub",
+        body: [
+          "ITMS now has a receiving side for delivery orders from RPOMS, the operations platform I built for the router programme. Each request is signed with a shared secret and a timestamp, the RPOMS record id rather than the printed DO number identifies the order, and a revision number tells a retry from a real change. ITMS keeps the first official document it receives for each revision and never replaces it, and never calls RPOMS back. Staff match, approve and print the orders in ITMS. The receiving side was tested on staging in December 2026; the sending side in RPOMS is not released yet.",
+          "The Inspection Hub, the server side of my BBTech Laptop Tool and in production since December 2026, keeps the hardware history of every laptop the Tool scans. ITMS shows that history on the device, can ask the Hub for a new scan, and opens customer returns with their warranty claim. A laptop is linked to a device only on an exact firmware serial, or on the asset number when the serials do not contradict it; when two candidates fit, nothing is linked and an administrator chooses. Hub data never creates or changes a device, and ITMS sends the Hub only reference numbers and the reason staff typed, never a customer's name, phone, address or price.",
+        ],
+      },
+    ],
+    status: [
+      {
+        label: "BBTech Stock Tracker (Excel)",
+        state: "implemented",
+        detail: "Live from 1 July 2025 and used operationally, including weekly submissions; superseded by the web ITMS.",
+      },
+      {
+        label: "Web ITMS",
+        state: "implemented",
+        detail: "In use at BBTech. First version by another BBTech developer; I develop its new modules and integrations.",
+      },
+      {
+        label: "Laptop Tool intake API & review queue",
+        state: "implemented",
+        detail: "Deployed to production on 8 November 2026: idempotent submissions, offline QR intake, hardware duplicate matching and a staff review queue.",
+      },
+      {
+        label: "Label printing through the Print Engine",
+        state: "implemented",
+        detail: "Deployed on 4 October 2026 (commit 0f67de6); print buttons on the device drawer, details and new-device form, plus CSV export.",
+      },
+      {
+        label: "Dashboard, warranty claims and device lookup",
+        state: "implemented",
+        detail: "On main since 27 November 2026, committed from the running server.",
+      },
+      {
+        label: "B2B operations module",
+        state: "available",
+        detail: "Built on the development branch and tested on staging in December 2026; not yet released to production.",
+      },
+      {
+        label: "RPOMS delivery-order sync",
+        state: "available",
+        detail: "ITMS receiving side of a signed server-to-server API, tested on staging in December 2026; the RPOMS sender and the production release are still to come.",
+      },
+      {
+        label: "Inspection Hub hardware history",
+        state: "available",
+        detail: "ITMS side built on the development branch in December 2026; the Hub itself has been in production since 5 December 2026.",
+      },
+      {
+        label: "Automated test suite",
+        state: "implemented",
+        detail: "539 tests passing and 1 skipped across 51 test files, with a successful build, in the CI run of 13 December 2026 on the development branch.",
+      },
+    ],
+    facts: [
+      { value: "539", label: "automated tests passing" },
+      { value: "4", label: "connected systems, 2 in production" },
+      { value: "5", label: "B2B document types" },
+    ],
+    limitations: [
+      "ITMS is internal company software, so there is no public link or screenshot.",
+      "The Excel tracker is internal and contains operational data, so it is described rather than shown.",
+      "The B2B module and the RPOMS and Inspection Hub integrations are not in production yet. CI on main last failed at the build step (27 November 2026); the development branch passes tests and build.",
+    ],
+    confidentialNotice:
+      "ITMS is BBTech's internal software. Its first web version was developed by another BBTech developer; this page describes the Excel tracker I worked on and the modules and integrations I built, at a level that is safe to share publicly, with no internal screenshots, data or credentials.",
+    roadmap: [
+      "Release the B2B operations module and the RPOMS delivery-order sync from staging to production.",
+      "Connect ITMS to the production Inspection Hub so hardware history and customer returns appear on each device, and release the RPOMS sending side.",
+      "Validate label printing on the line with the real printer across a full batch.",
+    ],
+    links: [
+      {
+        label: "RPOMS Print Engine case study",
+        href: "/work/rpoms-print-engine",
+      },
+      {
+        label: "RPOMS case study",
+        href: "/work/rpoms",
+      },
+      {
+        label: "BBTech Laptop Tool case study",
+        href: "/work/bbtech-laptop-tool",
+      },
+    ],
+  },
+
+  {
     slug: "rpoms-print-engine",
     seoTitle: "RPOMS Print Engine: Web Bluetooth Label Printing",
     published: "2026-09-25",
@@ -2156,174 +2382,6 @@ export const allProjects: Project[] = [
   },
 
   {
-    slug: "itms",
-    seoTitle: "ITMS: Inventory Management System, Excel to Web",
-    seoDescription: "An inventory system that evolved from an operational Excel stock tracker into a web application, with direct label printing and a hardware-identity audit.",
-    published: "2026-09-30",
-    updated: "2026-12-03",
-    name: "ITMS",
-    fullName: "ITMS: BBTech's inventory management system, from an Excel workflow to a web application",
-    tagline: "An inventory workflow that started in Excel, moved to the web, and gained label printing along the way.",
-    summary:
-      "BBTech's inventory management system for its refurbished-laptop operation, and how it evolved. It began as the BBTech Stock Tracker, an Excel workbook I worked on and maintained: live from July 2025 and developed through a versioned change log, with automatic barcode and group SKUs, a receiving-to-sold pipeline across hardware, software, quality-check and e-commerce stages, VBA macros that log every status change with its time and author, and a written user guide. The team ran the operation on it and submitted it weekly. When BBTech moved the workflow into a web application in 2026, another BBTech developer built it while I was committed to other projects. Since its release I troubleshoot, fix and improve it with the developer. Label printing, already part of the Excel workflow, became a problem I was asked to solve: I built the RPOMS Print Engine independently and am integrating it with ITMS.",
-    category: "Systems / ERP / WMS",
-    categorySlug: "systems",
-    categories: ["Systems / ERP / WMS", "Web Apps / Software"],
-    hrOverview: {
-      valueProposition:
-        "An inventory system that evolved from an operational Excel stock tracker into a web application: I developed the advanced Excel logic, contributed maintenance fixes, merged direct label printing, and conducted the hardware-identity audit.",
-      role: "Contributor: Excel Automation, Printing Integration & Systems Audit",
-      roleScope: "Excel formulas and VBA automation; Print Engine direct integration; drawer UI and CSV export; hardware-identity architecture audit",
-      context: "BBTech (Blue Bee Technologies), Cyberjaya. The web application was developed by another BBTech developer.",
-      highlights: [
-        "Enhanced the historical BBTech Stock Tracker (Excel): dynamic Group SKU formulas with LET and TEXTJOIN, duplicate barcode validation, and VBA QC transition logs",
-        "The Excel workflow's stage concepts (receiving, hardware, QC, e-commerce, warranty) established the baseline for the later web application",
-        "Merged direct label printing and CSV export into production on main (commit 0f67de6), connecting ITMS to the standalone Print Engine",
-        "Resolved UI defects in the device drawer footer actions and sale timestamp presentation",
-        "Conducted the hardware-identity audit: exposed how generated sequential stock tags (HP1) concealed duplicate refurbishments, establishing the need for SMBIOS hardware binding",
-      ],
-      technologies: ["Microsoft Excel / MS365", "VBA", "Next.js", "TypeScript", "Supabase", "Web Bluetooth (via Print Engine)"],
-    },
-    role: "Contributor: Excel Automation, Printing Integration & Systems Audit",
-    roleScope: "Excel formulas and VBA automation; Print Engine direct integration; drawer UI and CSV export; hardware-identity architecture audit",
-    period: "2025 – present (Excel tracker live July 2025; web application 2026; print integration deployed Oct 2026)",
-    affiliation: "BBTech (Blue Bee Technologies Sdn. Bhd.)",
-    confidential: true,
-    kind: "professional",
-    tier: "secondary",
-    ecosystem: {
-      label: "Related systems",
-      systems: [
-        {
-          name: "RPOMS Print Engine",
-          relation: "Independent printing engine integrated with ITMS",
-          summary:
-            "The Web Bluetooth label-printing workstation. Direct button integration and CSV export deployed in ITMS (commit 0f67de6).",
-          slug: "rpoms-print-engine",
-        },
-        {
-          name: "BBTech Laptop Tool",
-          relation: "Hardware identity bridge",
-          summary:
-            "Portable .NET Framework QC utility extracting SMBIOS serials and motherboard UUIDs to provide immutable hardware identity to ITMS.",
-          slug: "bbtech-laptop-tool",
-        },
-      ],
-    },
-    tech: ["Microsoft Excel / MS365", "VBA macros", "Dynamic formulas", "Next.js", "React", "TypeScript", "Supabase", "Web Bluetooth (via Print Engine)"],
-    techGroups: [
-      { label: "Excel phase (my work)", items: ["Microsoft Excel / MS365", "Dynamic formulas (LET, lookups, TEXTJOIN)", "VBA macros", "Data validation", "Conditional formatting", "User documentation"] },
-      { label: "Web application (base by another developer)", items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase"] },
-      { label: "Printing & integration (my work)", items: ["RPOMS Print Engine", "Print relay page", "ITMS print service and buttons (merged)", "CSV export"] },
-      { label: "Hardware audit (my work)", items: ["SMBIOS hardware identity analysis", "BBTech Laptop Tool integration specification"] },
-    ],
-    highlights: [
-      "The operation first ran on the BBTech Stock Tracker, a macro-enabled Excel workbook I enhanced with dynamic Group SKU generation and automated VBA status logging",
-      "Its formulas generated barcode and group SKUs, prevented duplicate receiving scans, and calculated stage latency metrics (Avg E-Comm Min)",
-      "The web ITMS was built from that operational process by another BBTech developer in 2026; I contributed troubleshooting, drawer layout fixes, and release documentation",
-      "Integrated direct thermal label printing: print buttons on device drawer and details view merged and deployed on Supabase (commit 0f67de6)",
-      "Architectural investigation revealed that auto-generated asset tags masked re-refurbished laptops, establishing the requirement for the BBTech Laptop Tool hardware bridge",
-    ],
-    workflow: [
-      "Excel stock tracker in daily use",
-      "Moved to a web application",
-      "ITMS released and in use",
-      "Troubleshooting, maintenance and improvements",
-      "Label printing through the Print Engine",
-    ],
-    sections: [
-      {
-        heading: "Overview",
-        body: [
-          "ITMS is the inventory management system for BBTech's refurbished-device operation: devices are received, identified by barcode and group SKUs, moved through their stages, and sold or handled under warranty. This page is about how it got there and what my part in it has been, which changed from phase to phase.",
-        ],
-        note: "The web application's code was written by another BBTech developer. The contributions described on this page are mine; the system's internals are not shown because it is internal company software.",
-      },
-      {
-        heading: "The Excel workflow",
-        body: [
-          "Before any web application, the operation ran on the BBTech Stock Tracker, a macro-enabled Excel workbook that went live on 1 July 2025. I worked on it as a small product, and its own change history records versions from June 2025 to January 2026: splitting receiving, technician and e-commerce work into separate sheets; generating barcode SKUs from the serial, model and specification; group SKUs so e-commerce could list variants together on Easystore; switching long SKUs to QR codes; and tracking cost, sell price, sold date and warranty end date.",
-          "The automation lived in formulas and VBA. A macro logs each status change with the timestamp, the time spent in the previous stage and the person who made the change, so the time each department took could be measured. An Update button lets staff scan a SKU and edit its record without touching formula-driven cells. A user guide explains which columns are formulated, which are drop-downs and which are free text, and how to extend the drop-down lists, and several versions were changes users asked for. Labels were printed from it on a NIIMBOT printer, the same printer the Print Engine later drives.",
-          "The team ran the operation on it and shared it as a weekly submission. It is also where I learned the process itself, which is what still makes me useful when the web system misbehaves.",
-        ],
-      },
-      {
-        heading: "The web application",
-        body: [
-          "BBTech then moved the workflow into a web application. I was committed to other BBTech projects at the time, so another developer built the web ITMS: a Next.js, TypeScript and Supabase application covering devices, SKU generation, sales, warranty, members, audit history and reporting.",
-          "I did not write that application, and this portfolio does not claim it.",
-        ],
-      },
-      {
-        heading: "Supporting it in use",
-        body: [
-          "Once the web ITMS was released and the team started using it, I became actively involved again. I troubleshoot problems as they come up, fix issues, and make improvements, working with the developer whenever something needs changing in the application itself.",
-          "Recent examples in the code: the Excel export library is now loaded only when someone exports, so pages with tables no longer ship it, and a duplicate fetch of the device list on first load was removed.",
-        ],
-      },
-      {
-        heading: "Solving label printing",
-        body: [
-          "Label printing was one of the problems I took on, and my manager asked me to solve it. Rather than patch around it inside ITMS, I built the RPOMS Print Engine: my own, independently developed browser workstation that drives a NIIMBOT B1 Pro thermal printer over Web Bluetooth, with a device-label module for BBTech's QR labels and a relay page that other applications print through.",
-          "I built the ITMS side of that integration, merged and deployed on 4 October 2026 (commit 0f67de6): a small print service that validates a device's barcode and group SKUs and opens the relay, and print buttons on the new-device form, the device details and the device drawer, plus a printer-setup button in the devices header. ITMS never talks to the printer; the open, connected Print Engine does, and reports the real result back.",
-        ],
-      },
-    ],
-    status: [
-      {
-        label: "BBTech Stock Tracker (Excel)",
-        state: "implemented",
-        detail: "Live from 1 July 2025 and used operationally, including weekly submissions; superseded by the web ITMS.",
-      },
-      {
-        label: "Web ITMS",
-        state: "implemented",
-        detail: "In use at BBTech. Developed by another BBTech developer; I troubleshoot, maintain and improve it.",
-      },
-      {
-        label: "Laptop Tool ingestion API & review queue",
-        state: "implemented",
-        detail: "Merged into ITMS and deployed to production on 8 November 2026: ingestion of Laptop Tool submissions with an idempotency check, hardware duplicate matching and a four-way review queue.",
-      },
-      {
-        label: "RPOMS Print Engine device-label module",
-        state: "implemented",
-        detail: "Live as part of my independently developed Print Engine.",
-      },
-      {
-        label: "ITMS printing integration and recent fixes",
-        state: "implemented",
-        detail: "Merged into ITMS and deployed on 4 October 2026 (commit 0f67de6); print buttons on the device drawer, details and new-device form, plus CSV export.",
-      },
-      {
-        label: "Automated test suite",
-        state: "implemented",
-        detail: "341 tests passing across 34 test files in the CI run of 27 November 2026, covering device lifecycle, requests and export endpoints.",
-      },
-    ],
-    facts: [
-      { value: "341", label: "automated tests passing" },
-      { value: "v1.0.0", label: "production release bundle" },
-    ],
-    limitations: [
-      "ITMS is internal company software, so there is no public link or screenshot.",
-      "The Excel tracker is internal and contains operational data, so it is described rather than shown.",
-      "In the CI run of 27 November 2026 the tests pass but the run as a whole fails at the later build step.",
-    ],
-    confidentialNotice:
-      "ITMS is BBTech's internal software. The web application was developed by another BBTech developer; this page describes the Excel tracker I worked on and my contributions to the web system at a level that is safe to share publicly, with no internal screenshots, data or credentials.",
-    roadmap: [
-      "Validate label printing on the line with the real printer across a full batch.",
-    ],
-    links: [
-      {
-        label: "RPOMS Print Engine case study",
-        href: "/work/rpoms-print-engine",
-      },
-    ],
-  },
-
-  {
     slug: "drivekeep",
     seoTitle: "DriveKeep: Fuel, Mileage & Maintenance Log for iOS",
     published: "2026-09-25",
@@ -2941,14 +2999,15 @@ export const allProjects: Project[] = [
 
   {
     slug: "bbtech-laptop-tool",
-    seoTitle: "Laptop QC & SMBIOS Tool: Portable Hardware QC",
+    seoTitle: "Laptop QC Tool & Inspection Hub: Hardware Traceability",
+    seoDescription: "Portable Windows laptop QC tool with SMBIOS hardware identity, plus the Inspection Hub (ASP.NET Core, PostgreSQL) in production, feeding ITMS.",
     published: "2026-10-20",
-    updated: "2026-12-03",
+    updated: "2026-12-20",
     name: "BBTech Laptop Tool",
-    fullName: "BBTech Laptop Tool: Portable Hardware QC, SMBIOS Identity & Refurbishment Audit Utility",
+    fullName: "BBTech Laptop Tool and Inspection Hub: Portable Hardware QC, SMBIOS Identity and Laptop Traceability",
     tagline: "Zero-install .NET Framework WPF utility extracting immutable SMBIOS identifiers and logging on-device QC histories.",
     summary:
-      "A portable Windows utility built with C# and WPF on .NET Framework 4.7.2 for refurbishment technicians. Replaces error-prone manual spec typing with direct Win32 WMI and SMBIOS extraction for motherboard serials, UUIDs, CPU, RAM, battery health, and drive SMART metrics. Maintains an encrypted on-device inspection journal in ProgramData, generates standardized QC passes, and bridges physical hardware to the ITMS inventory web application. Since v1.4.0 it is paired with a central server, an ASP.NET Core 8 API with PostgreSQL. The v1.6.0 release notes record 771 client tests and 23 server tests against PostgreSQL, all passing on 25 November 2026.",
+      "A portable Windows utility built with C# and WPF on .NET Framework 4.7.2 for refurbishment technicians. Replaces error-prone manual spec typing with direct Win32 WMI and SMBIOS extraction for motherboard serials, UUIDs, CPU, RAM, battery health, and drive SMART metrics. Maintains an encrypted on-device inspection journal in ProgramData, generates standardized QC passes, and bridges physical hardware to the ITMS inventory web application. Since v1.4.0 it is paired with a central server, now the Inspection Hub: an ASP.NET Core API with PostgreSQL that has run in production since 5 December 2026 and keeps each laptop's hardware history, scans, QC decisions and returns, and passes laptops on to ITMS. Release 2.10.0 (19 December 2026) runs 312 Hub and 1,300 Laptop Tool tests on every change.",
     category: "Systems / ERP / WMS",
     categorySlug: "systems",
     categories: ["Systems / ERP / WMS"],
@@ -2963,6 +3022,7 @@ export const allProjects: Project[] = [
         "Eliminated manual spec-entry errors by extracting immutable hardware identity directly from BIOS/SMBIOS",
         "Architected encrypted on-device JSON audit journal to detect recurrent returns and prevent tampering",
         "The v1.6.0 release notes record 771 client tests and 23 server tests passing on 25 November 2026, validating hardware parsing, validation rules, and crypto storage",
+        "Took the Inspection Hub to production on 5 December 2026 and released versions 2.3.0 to 2.10.0 in December: hardware history, remote scans, returns, QC approvers and ITMS submission",
       ],
       technologies: ["C#", ".NET Framework 4.7.2", "WPF", "Win32 WMI / SMBIOS", "xUnit", "AES Encryption"],
     },
@@ -2989,7 +3049,7 @@ export const allProjects: Project[] = [
       { label: "Application & UI", items: ["C#", ".NET Framework 4.7.2", "WPF", "MVVM Pattern"] },
       { label: "Hardware Abstraction", items: ["Win32_BaseBoard", "Win32_BIOS", "Win32_DiskDrive", "Win32_Battery", "SMBIOS UUID"] },
       { label: "Security & Storage", items: ["Protected on-device JSON journal", "DPAPI / AES encryption", "System.Text.Json"] },
-      { label: "Central server", items: ["ASP.NET Core 8 API", "PostgreSQL", "Docker Compose"] },
+      { label: "Inspection Hub", items: ["ASP.NET Core 8 API", "PostgreSQL", "Docker Compose", "Hardware history API for ITMS"] },
       { label: "Testing & Quality", items: ["xUnit", "771 client and 23 server tests recorded in the v1.6.0 release notes"] },
     ],
     highlights: [
@@ -3045,6 +3105,14 @@ export const allProjects: Project[] = [
         ],
       },
       {
+        heading: "The Inspection Hub in production",
+        body: [
+          "In December 2026 the server became the bbtech Inspection Hub and went to production on 5 December. Version 2.2.0 redesigned the platform around sealed records on the USB drive, a second sync API, enrollment codes and a relay to ITMS. Versions 2.3.0 to 2.10.0, released between 13 and 19 December, added hardware history with change detection, remote scan requests and customer returns, QC approvers and a final QC step, per-USB permission to send laptops straight to ITMS, a guided Connections page, two-step sign-in and a code-signing pipeline.",
+          "ITMS reads the Hub's hardware history through its own API and never lets Hub data create or change a device; that side is described on the ITMS case study. Release 2.10.0 runs 312 Hub tests and 1,300 Laptop Tool tests on every change.",
+        ],
+        note: "The Windows tool is not code-signed yet, so 2.10.0 ships as an unsigned preview and the stable update channel still offers 2.2.0. Acceptance on real laptops and USB drives, and a real ITMS submission, are still to be done.",
+      },
+      {
         heading: "Testing and Verification",
         body: [
           "The v1.6.0 release notes record 771 client tests and 23 server tests against PostgreSQL, all passing on 25 November 2026; no CI run confirms that figure. The last figure from CI is 596 xUnit tests on 29 October 2026. The tests validate WMI fallback parsers, display aspect ratio calculations, keyboard matrix hit testing, battery wear calculations, and cryptographic payload serialization.",
@@ -3089,16 +3157,21 @@ export const allProjects: Project[] = [
         detail: "Published as release v1.6.0 on 27 November 2026. The release notes record it as implemented end to end and verified by automated tests and a live client to server to PostgreSQL run, with hands-on acceptance on real laptops still to be done.",
       },
       {
-        label: "Central server (ASP.NET Core 8 API with PostgreSQL)",
+        label: "Inspection Hub (ASP.NET Core 8 API with PostgreSQL)",
+        state: "implemented",
+        detail: "In production since 5 December 2026; deployment records in the repository up to release 2.10.0 (19 December 2026).",
+      },
+      {
+        label: "Laptop Tool 2.10.0 for Windows",
         state: "available",
-        detail: "In the repository since v1.4.0 with Docker Compose and migrations. Not deployed as far as the repository records: its audit of 25 November 2026 lists deploying the server behind TLS as still to be done.",
+        detail: "Released 19 December 2026 as an unsigned preview; the stable update channel offers 2.2.0 until the tool is code-signed.",
       },
     ],
     limitations: [
       "Designed specifically for Windows 10/11 x64 systems; does not run on Linux or macOS.",
       "Certain white-label generic motherboards report placeholder serials ('To be filled by O.E.M.'), triggering MAC/UUID fallback.",
       "Direct ITMS cloud sync requires floor network connectivity or falls back to local encrypted journal.",
-      "The v1.6.0 test figures come from the release notes, not from a CI run, and the same notes record that hands-on acceptance on real laptops is still to be done.",
+      "The test figures come from the release notes and README; acceptance on real laptops and USB drives, and a real ITMS submission, are still to be done.",
     ],
     roadmap: [
       "Automated barcode label print generation via RPOMS Print Engine relay",

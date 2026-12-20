@@ -134,6 +134,10 @@ English, German, Malay and Bangla are supported; English is published.
   with `{placeholders}`, never fragments joined in code. Content stays in the
   English modules; a translation is an overlay holding text only
   (`lib/i18n/overlay.ts`), so it cannot change a slug, link, date or state.
+  When English moves past a translation, its path goes in
+  `content/locales/stale.ts`: `localeContent()` leaves it out, so the English
+  shows (a whole project or article becomes an English fallback) while the
+  translated file stays untouched for the translator.
 - **In code.** Server components call `getI18n()` for `{ locale, t, content }`;
   client components get their part of the dictionary as a prop. Link with
   `components/ui/link.tsx` and unprefixed paths; it adds the language. Page

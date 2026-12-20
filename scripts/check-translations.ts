@@ -14,6 +14,7 @@ import { categoryMeta } from "../src/content/categories";
 import { cv } from "../src/content/cv";
 import { getExperience } from "../src/content/experience";
 import { localeContent } from "../src/content/locales";
+import { STALE_TRANSLATIONS } from "../src/content/locales/stale";
 import { enUi } from "../src/content/locales/en/ui";
 import { publishedPosts } from "../src/content/posts";
 import { projectCategories } from "../src/content/project-categories";
@@ -108,5 +109,8 @@ for (const locale of SUPPORTED_LOCALES) {
   failures += problems.length;
 }
 
+if (STALE_TRANSLATIONS.length) {
+  console.log(`stale, shown in English until translated again: ${STALE_TRANSLATIONS.map((s) => `${s.path} (${s.row})`).join(", ")}`);
+}
 console.log(failures ? `check-translations: ${failures} failure(s)` : "check-translations: OK");
 process.exit(failures ? 1 : 0);
