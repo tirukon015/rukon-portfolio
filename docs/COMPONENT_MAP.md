@@ -36,7 +36,7 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | Component | Anchor | Data | Notes |
 | --- | --- | --- | --- |
 | `hero.tsx` | `#hero` | `site.headline`, `statement`, `now`, `cvHref` | uses `CursorGrid`, `HeroSpotlight` |
-| `featured-work.tsx` | `#work` | `projectsByTier()` (flagship, connected, featured, secondary) | internal `Flagship`, `FlagshipVisual`, `CardGroup`, `ProjectCard`, `MoreWork`; cards use `project.home`; text from `locales/en/ui-pending.ts` |
+| `featured-work.tsx` | `#work` | `projectsByTier()`: flagship, then connected + featured, then secondary | internal `Flagship`, `FlagshipVisual`, `Featured`, `SecondaryList` (the original design, restored from d47516d on 2026-12-21). Flagship shows `project.home.line`; featured blocks show `previewFigure` when there is one, else `ProjectMark`, the tagline, role, tech and `project.related` as "Related systems" |
 | `github-activity.tsx` | n/a | `lib/github/contributions.ts`, `lib/github/stats.ts` | server fetch; `HeatmapTooltip` (client); stats block (4 cards, language bar) renders only when its query succeeds |
 | `capabilities.tsx` | `#capabilities` | `content/skills.ts` `capabilities`, `stack` | evidence links resolve through `getProject()` |
 | `experience.tsx` | n/a | `content/experience.ts` | |

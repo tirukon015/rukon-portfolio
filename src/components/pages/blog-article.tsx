@@ -173,7 +173,7 @@ export async function BlogArticleView({ slug, isAuthorized }: { slug: string; is
             <span>{fill(ui.writing.minRead, { count: readingMinutes(post.sections) })}</span>
           </div>
 
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-text text-balance sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-text text-balance hyphens-auto break-words sm:text-4xl">
             {post.title}
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-text-muted">{post.description}</p>

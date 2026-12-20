@@ -9,16 +9,7 @@
  */
 export const pendingUi = {
   work: {
-    flagshipLabel: "Flagship system",
-    connectedTitle: "Connected operational systems",
-    connectedDescription:
-      "Separate applications, each with its own code and deployment, connected through APIs and a print relay.",
-    featuredTitle: "Also featured",
-    moreTitle: "More projects",
-    allProjects: "All projects and experiments",
-    explore: "Explore the project",
-    caseStudy: "Case study",
-    connectedTo: "Connected systems",
+    relatedSystems: "Related systems",
   },
   github: {
     repositories: "Repositories",

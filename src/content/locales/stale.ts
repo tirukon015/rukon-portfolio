@@ -22,6 +22,8 @@ export const STALE_TRANSLATIONS: readonly { path: string; row: string }[] = [
   { path: "projects.laptop-qc-tool", row: "T-0006" },
   { path: "projects.e-waste-circularity-platform", row: "T-0009" },
   { path: "posts.hardware-identity-vs-generated-stock-prefixes-refurbishment.sections.2.body.0", row: "T-0011" },
+  { path: "site.statement", row: "T-0012" },
+  { path: "projects.driver-inspection-tool.image", row: "T-0014" },
 ];
 
 /**

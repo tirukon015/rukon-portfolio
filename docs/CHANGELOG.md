@@ -3,6 +3,26 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-21 (Original homepage design restored)
+
+### Changed
+- Work section: `featured-work.tsx` restored from d47516d, the last commit
+  of the original design (flagship block, alternating featured blocks with a
+  large visual, "Other work" rows), replacing the card grid of 2026-12-21.
+  Fonts, tokens and every other design file were never changed; 28 sampled
+  element styles match the original in light and dark.
+- Inside that design: connected systems and featured work in one sequence
+  (ITMS, Print Engine, Inspection Hub, Laptop Lifecycle Platform, E-Waste
+  Circularity Platform, ResearchForge); featured blocks show the tagline
+  only, with "Related systems" links (`project.related`); a real screenshot
+  where one exists (restores the pre-f8f6feb branch; new Print Engine
+  preview). RPOMS shows its one-line description without the status lists.
+- Hero introduction shortened to two sentences: See the work and Resume sit
+  above the fold at 1366 x 768, tablet and mobile.
+- Removed three logo images whose artwork shows a company name (Laptop
+  Lifecycle Platform, E-Waste Circularity Platform, driver inspection tool);
+  those projects show their name instead.
+
 ## 2026-12-21 (IndexNow)
 
 ### Added
