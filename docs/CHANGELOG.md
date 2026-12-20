@@ -3,6 +3,24 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-20 (GitHub update: ITMS featured)
+
+### Changed
+- ITMS is now a featured project, listed right after RPOMS: case study
+  rewritten for the owner's own modules and integrations (Laptop Tool intake,
+  Print Engine printing, dashboard and warranty claims in production; B2B
+  operations module, RPOMS delivery-order receiver and Inspection Hub hardware
+  history built and on staging or the development branch, marked "Built, not
+  live"). 539 tests from the ITMS CI run of 13 December 2026. New SEO title and
+  description.
+- BBTech Laptop Tool: the Inspection Hub in production since 5 December 2026,
+  releases 2.3.0 to 2.10.0, 312 Hub and 1,300 tool tests; new SEO title and
+  description. The ITMS experience bullet rewritten.
+### Technical
+- `src/content/locales/stale.ts`: translations the English has moved past are
+  left out when a language is read (English fallback) without touching the
+  translated files. Handover rows T-0004 to T-0006 are pending.
+
 ## 2026-12-15 (Performance)
 
 ### Changed

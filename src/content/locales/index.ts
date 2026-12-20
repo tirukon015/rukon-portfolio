@@ -14,6 +14,7 @@ import type { UiDictionary } from "./en/ui";
 import { bn } from "./bn";
 import { de } from "./de";
 import { ms } from "./ms";
+import { STALE_TRANSLATIONS } from "./stale";
 
 /**
  * Everything a language can translate, each part optional and laid over the
@@ -45,9 +46,47 @@ export type TranslatedLocale = Exclude<Locale, "en">;
 const registered: Record<TranslatedLocale, LocaleContent> = { de, ms, bn };
 let override: Partial<Record<TranslatedLocale, LocaleContent>> | undefined;
 
+const current = new Map<TranslatedLocale, LocaleContent>();
+
 export function localeContent(locale: Locale): LocaleContent {
   if (locale === "en") return {};
-  return override?.[locale] ?? registered[locale];
+  const given = override?.[locale];
+  if (given) return given;
+  let content = current.get(locale);
+  if (!content) {
+    content = withoutStale(registered[locale], STALE_TRANSLATIONS.map((s) => s.path));
+    current.set(locale, content);
+  }
+  return content;
+}
+
+/**
+ * A copy of `content` without the translations listed in `stale.ts`. Only the
+ * objects and lists on each path are copied; a list keeps its length, with
+ * the stale item left empty so the English one is shown in its place.
+ */
+export function withoutStale(content: LocaleContent, paths: readonly string[]): LocaleContent {
+  let result: unknown = content;
+  for (const path of paths) result = omit(result, path.split("."));
+  return result as LocaleContent;
+}
+
+function omit(value: unknown, keys: readonly string[]): unknown {
+  if (!value || typeof value !== "object" || keys.length === 0) return value;
+  const [key, ...rest] = keys;
+  if (Array.isArray(value)) {
+    const i = Number(key);
+    if (!Number.isInteger(i) || i < 0 || i >= value.length) return value;
+    const copy = [...value];
+    copy[i] = rest.length ? omit(copy[i], rest) : undefined;
+    return copy;
+  }
+  const record = value as Record<string, unknown>;
+  if (!(key in record)) return value;
+  const copy = { ...record };
+  if (rest.length) copy[key] = omit(record[key], rest);
+  else delete copy[key];
+  return copy;
 }
 
 /** Tests only: stands in for a translation that does not exist yet. */

@@ -39,8 +39,19 @@ Newest last. Rows written while no second language exists use `none yet`.
 | T-0002 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Malay | §3 | `ms` | Medium | COMPLETED | Claude (Anthropic), authorised by the owner on 2026-12-15; all 16 projects and 183 articles; `check:translations` OK. Not yet reviewed by a native speaker |
 | T-0003 | 2026-12-14 | all | launch set (§5.1) | New | First translation into Bangla | §3 | `bn` | Medium | COMPLETED | Claude (Anthropic), authorised by the owner on 2026-12-15; all 16 projects and 183 articles; `check:translations` OK. Not yet reviewed by a native speaker |
 
+| T-0004 | 2026-12-20 | `/work/itms` | `project:itms` | Changed | ITMS case study rewritten for the owner's new modules and integrations (B2B operations, RPOMS delivery orders, Inspection Hub); lists changed length; now a featured project | `src/content/projects.ts`, entry `itms` | `de`, `ms`, `bn` | Medium | PENDING | Listed in `src/content/locales/stale.ts`, so the page is an English fallback until translated; remove that line when done |
+| T-0005 | 2026-12-20 | `/`, `/cv` | `experience` | Changed | First experience entry, fourth bullet (ITMS) rewritten | `src/content/experience.ts`, `experience[0].bullets[3]` | `de`, `ms`, `bn` | Medium | PENDING | Listed in `src/content/locales/stale.ts`, so that bullet shows in English; remove that line when done |
+| T-0006 | 2026-12-20 | `/work/laptop-qc-tool` | `project:laptop-qc-tool` | Changed | Laptop Tool case study updated for the Inspection Hub in production and releases 2.3.0 to 2.10.0; new SEO title and description, new section, status and highlight | `src/content/projects.ts`, entry `bbtech-laptop-tool` | `de`, `ms`, `bn` | Medium | PENDING | Listed in `src/content/locales/stale.ts`, so the page is an English fallback until translated; remove that line when done |
+
 The English changed on 2026-12-14 (home title, page number in the blog heading,
 interface text moved into one dictionary) is covered by these rows.
+
+A translation the English has moved past is listed in
+`src/content/locales/stale.ts` with its row here. Listed paths are left out
+when a language is read: a whole project or article becomes an English
+fallback (noindex, canonical to English), a single text shows in English. The
+translated files are not changed. Whoever re-translates an item removes its
+line from `stale.ts` in the same change.
 
 
 
