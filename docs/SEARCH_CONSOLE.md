@@ -142,3 +142,11 @@ What was verified without a Google account on 2026-12-09: the sitemap
 answers 200 with 229 URLs, every one answers 200 with a self-referencing
 canonical, one `<h1>`, parsable structured data and no `noindex`; robots.txt
 allows them and names the sitemap.
+
+## IndexNow (Bing, Yandex, Seznam and others)
+
+The key file `public/<32 hex>.txt` proves ownership; the key is public by
+design. After a deploy that adds or renames pages, run
+`node scripts/submit-indexnow.mjs` to send every sitemap address. A 200 or
+202 answer means accepted, not indexed. Google does not use IndexNow; for
+Google, submit the sitemap in Search Console (section above).

@@ -3,6 +3,12 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-21 (IndexNow)
+
+### Added
+- IndexNow key file and `scripts/submit-indexnow.mjs`, which sends every
+  sitemap address to Bing, Yandex and the other IndexNow engines.
+
 ## 2026-12-21 (Fix: out-of-date pages no longer hide whole languages)
 
 ### Fixed
