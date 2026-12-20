@@ -90,10 +90,13 @@ const permanentRedirects = [
   // Projects with a confidential affiliation are served only at their public
   // slugs. Older aliases and the original slugs redirect there, never the other
   // way round, so a redirect never puts a confidential name in the address bar.
-  { from: "/work/hardware-qc-tool", to: "/en/work/laptop-qc-tool" },
-  { from: "/work/hardware-qc-tool/case-study", to: "/en/work/laptop-qc-tool/case-study" },
-  { from: "/work/bbtech-laptop-tool", to: "/en/work/laptop-qc-tool" },
-  { from: "/work/bbtech-laptop-tool/case-study", to: "/en/work/laptop-qc-tool/case-study" },
+  { from: "/work/hardware-qc-tool", to: "/en/work/laptop-lifecycle-platform" },
+  { from: "/work/hardware-qc-tool/case-study", to: "/en/work/laptop-lifecycle-platform/case-study" },
+  { from: "/work/bbtech-laptop-tool", to: "/en/work/laptop-lifecycle-platform" },
+  { from: "/work/bbtech-laptop-tool/case-study", to: "/en/work/laptop-lifecycle-platform/case-study" },
+  // Renamed on 2026-12-21: the project is a platform, not a QC tool.
+  { from: "/work/laptop-qc-tool", to: "/en/work/laptop-lifecycle-platform" },
+  { from: "/work/laptop-qc-tool/case-study", to: "/en/work/laptop-lifecycle-platform/case-study" },
   { from: "/work/bbtech-laptop-inspection-tool", to: "/en/work/driver-inspection-tool" },
   { from: "/work/bbtech-laptop-inspection-tool/case-study", to: "/en/work/driver-inspection-tool/case-study" },
   { from: "/work/device-operations-cleaning", to: "/en/work/router-retest-distribution" },
@@ -136,7 +139,7 @@ const aliasRedirects = [
  * is anything that has no language: the API, the admin area, /access/verify,
  * feeds and text views.
  */
-const unprefixedPages = ["/work", "/work/:path+", "/blog", "/blog/:path+", "/cv", "/access"];
+const unprefixedPages = ["/work", "/work/:path+", "/blog", "/blog/:path+", "/cv", "/github", "/access"];
 
 const LOCALES = ":locale(en|de|ms|bn)";
 
@@ -217,6 +220,13 @@ const nextConfig: NextConfig = {
       // which Next answers with a doubled Location header once it is cached.
       { source: "/blog/page/1", destination: "/en/blog", permanent: true },
       { source: `/${LOCALES}/blog/page/1`, destination: "/:locale/blog", permanent: true },
+      // The laptop platform's old public address, in every language.
+      { source: `/${LOCALES}/work/laptop-qc-tool`, destination: "/:locale/work/laptop-lifecycle-platform", permanent: true },
+      {
+        source: `/${LOCALES}/work/laptop-qc-tool/case-study`,
+        destination: "/:locale/work/laptop-lifecycle-platform/case-study",
+        permanent: true,
+      },
       ...unprefixedPages.map((path) => ({ source: path, destination: `/en${path}`, permanent: true })),
       ...localizedAliases.map(({ from, to }) => ({
         source: `/${LOCALES}${from}`,

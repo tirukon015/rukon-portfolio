@@ -305,7 +305,7 @@ export async function ProjectOverviewView({ slug, isAuthorized }: { slug: string
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 shrink-0">
+                <div className="flex min-w-0 flex-wrap items-center gap-4 lg:max-w-xl lg:justify-end">
                   <ButtonLink
                     href={`/work/${project.slug}/case-study`}
                     variant="primary"

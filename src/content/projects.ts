@@ -63,7 +63,7 @@ export type ProjectKind = "professional" | "university-project" | "personal-proj
  * Not every project is an equal card. One flagship gets the large treatment,
  * featured work gets a full block, and the rest read as an editorial list.
  */
-export type ProjectTier = "flagship" | "featured" | "secondary";
+export type ProjectTier = "flagship" | "connected" | "featured" | "secondary";
 
 /**
  * A system that belongs to a larger platform.
@@ -155,6 +155,11 @@ export type Project = {
   kind: ProjectKind;
   tier: ProjectTier;
   /**
+   * The homepage's short form: one line and up to four points. The case study
+   * keeps the full account; this is only what the homepage shows.
+   */
+  home?: { line: string; points: string[] };
+  /**
    * Keeps an entry out of every listing, route and sitemap until it is ready
    * to show. The write-up stays in the file so it can be switched on later.
    */
@@ -245,6 +250,15 @@ export const allProjects: Project[] = [
     confidential: true,
     kind: "professional",
     tier: "flagship",
+    home: {
+      line: "An end-to-end production operations platform managing inventory, router refurbishment, workforce operations, serial tracking, packing, delivery and reporting in a live business environment.",
+      points: [
+        "Sole developer and system architect: designed, built, deployed and maintains it in production",
+        "Serial-level tracking from intake through packing, delivery and electronic proof of delivery",
+        "Control Center monitoring on an append-only production ledger, with operational reporting",
+        "About 173,000 lines of TypeScript and 3,666 automated tests passing in CI"
+      ]
+    },
     /*
      * Two related systems, described from their own repositories. RPOMS AI is
      * a separate application for the same programme and shares no code or
@@ -889,7 +903,28 @@ export const allProjects: Project[] = [
     affiliation: "BBTech (Blue Bee Technologies Sdn. Bhd.)",
     confidential: true,
     kind: "professional",
-    tier: "featured",
+    tier: "connected",
+    home: {
+      line: "An inventory platform for a refurbished-laptop operation, grown from an Excel workflow into a connected web application.",
+      points: [
+        "Laptop intake API and staff review queue, in production since November 2026",
+        "Direct label printing through the Print Engine, warranty claims and a customizable dashboard",
+        "B2B documents and RPOMS delivery-order sync, built and tested on staging",
+        "539 automated tests passing in CI"
+      ]
+    },
+    image: {
+      src: "/images/itms-mark.png",
+      srcDark: "/images/itms-mark-dark.png",
+      alt: "ITMS Inventory Management System logo",
+      variant: "mark",
+    },
+    shareImage: {
+      src: "/images/itms/og-itms.png",
+      width: 1200,
+      height: 630,
+      alt: "ITMS Inventory Management System logo",
+    },
     ecosystem: {
       label: "Connected systems",
       systems: [
@@ -1115,7 +1150,16 @@ export const allProjects: Project[] = [
     affiliation: "Blue Bee Technologies Sdn. Bhd., ERTH × Maxis programme",
     confidential: false,
     kind: "professional",
-    tier: "featured",
+    tier: "connected",
+    home: {
+      line: "A standalone printing service that turns any PC with Chrome into a label station for a NIIMBOT B1 Pro, used by RPOMS and ITMS.",
+      points: [
+        "Browser-to-printer over Web Bluetooth; the print path works offline",
+        "Barcode SKU and group SKU QR labels on a fixed 50 × 30 mm template",
+        "A relay page through which other applications print and get the real result back",
+        "Node.js, TypeScript and PostgreSQL backend on a self-hosted Ubuntu server"
+      ]
+    },
     ecosystem: {
       label: "Related systems",
       systems: [
@@ -1420,21 +1464,21 @@ export const allProjects: Project[] = [
   },
   {
     slug: "erth",
-    seoTitle: "National E-Waste Circularity Platform: Website Build",
-    seoDescription: "A fast, accessible, search-ready homepage for a Malaysian e-waste collector, built from the client-approved design with 3.7 kB of JavaScript.",
+    seoTitle: "E-Waste Circularity Platform: Website Design & Build",
+    seoDescription: "Website for a Malaysian e-waste recycling platform: designed, built with 3.7 kB of JavaScript, rebuilt in Next.js and optimized for search and speed.",
     published: "2026-08-25",
-    updated: "2026-11-27",
+    updated: "2026-12-21",
     name: "ERTH",
-    fullName: "ERTH: production homepage, technical SEO and GEO implementation",
-    tagline: "A design-tool prototype rebuilt as a production website that ships 3.7 kB of JavaScript.",
+    fullName: "ERTH: website design, production build, Next.js rebuild and optimization",
+    tagline: "A website I designed, built, rebuilt and optimized: from my own design file to a production page that ships 3.7 kB of JavaScript.",
     summary:
-      "A production homepage for ERTH, an e-waste collection and recycling service in Malaysia that presents itself as the country's #1 authorised collector, recognised by Jabatan Alam Sekitar (JAS). I built it from the client-approved design file, a self-extracting design-tool bundle, as static HTML, CSS and vanilla JavaScript on Vite: JavaScript cut from about 250 kB to 3.7 kB and images from 12.0 MB to 2.7 MB, with technical SEO, Schema.org structured data and accessibility, deployed on Vercel. I have since rebuilt the page in Next.js 16 and strict TypeScript; that rebuild is not yet deployed.",
+      "I designed the website of ERTH, an e-waste collection and recycling service in Malaysia that presents itself as the country's #1 authorised collector, recognised by Jabatan Alam Sekitar (JAS). My design runs on the live site at erth.app, implemented there as a WordPress theme I contributed to. I built the production homepage from that client-approved design, kept as a self-extracting design-tool bundle, as static HTML, CSS and vanilla JavaScript on Vite: JavaScript cut from about 250 kB to 3.7 kB and images from 12.0 MB to 2.7 MB, with technical SEO, Schema.org structured data and accessibility, deployed on Vercel. I have since rebuilt the page in Next.js 16 and strict TypeScript; that rebuild is not yet deployed.",
     category: "Websites",
     categorySlug: "websites",
     categories: ["Websites"],
     hrOverview: {
-      valueProposition: "A fast, accessible, search-ready homepage for a Malaysian e-waste collector, built from the client-approved design with 3.7 kB of JavaScript, and since rebuilt in Next.js and TypeScript.",
-      role: "Figma UI/UX Designer and Website Developer",
+      valueProposition: "Designed, implemented, rebuilt and optimized the website of a Malaysian e-waste recycling platform: my design runs on the live site, the production build ships 3.7 kB of JavaScript, and a Next.js and TypeScript rebuild is complete.",
+      role: "Website Designer & Front-End Engineer",
       roleScope: "Figma UI/UX Design, Asset Extraction, Static Web Development, Technical SEO, Accessibility & Next.js Rebuild",
       context: "ERTH, e-waste collection and recycling (Cyberjaya, Malaysia)",
       highlights: [
@@ -1447,13 +1491,22 @@ export const allProjects: Project[] = [
       ],
       technologies: ["Figma", "HTML5", "CSS3", "JavaScript", "Vite 7", "Schema.org JSON-LD", "WebP", "axe-core", "Next.js 16", "TypeScript"],
     },
-    role: "Figma UI/UX Designer and Website Developer",
+    role: "Website Designer & Front-End Engineer",
     roleScope: "Figma UI/UX Design, Asset Extraction, Static Web Development, Technical SEO, Accessibility & Next.js Rebuild",
-    period: "September 2026 (homepage deployed; Next.js rebuild in progress)",
+    period: "2026 (design live on erth.app; homepage build deployed on Vercel; Next.js rebuild complete, not deployed)",
     affiliation: "ERTH (e-waste collection and recycling, Malaysia)",
     confidential: false,
     kind: "professional",
     tier: "featured",
+    home: {
+      line: "Designed, implemented, rebuilt and optimized the website of a Malaysian e-waste recycling platform.",
+      points: [
+        "Designed the website; the design runs on the platform's live site",
+        "Built the production homepage with 3.7 kB of JavaScript, deployed on Vercel",
+        "Rebuilt it in Next.js 16 and TypeScript (built, not yet deployed)",
+        "Technical SEO, structured data, image and performance optimization"
+      ]
+    },
     tech: [
       "HTML5",
       "CSS3",
@@ -1473,7 +1526,7 @@ export const allProjects: Project[] = [
         items: ["HTML5", "CSS3", "Vanilla JavaScript", "Semantic HTML", "Responsive CSS", "Vite 7"],
       },
       {
-        label: "Rebuild (in progress)",
+        label: "Rebuild",
         items: ["Next.js 16 (App Router)", "React 19", "TypeScript (strict)", "Tailwind CSS v4"],
       },
       {
@@ -1617,6 +1670,11 @@ export const allProjects: Project[] = [
     ],
     status: [
       {
+        label: "Website design on the live site",
+        state: "implemented",
+        detail: "My design runs on erth.app, implemented as a WordPress theme with contributions from me. That theme's code is not in my repositories; the design file is.",
+      },
+      {
         label: "Production homepage build",
         state: "implemented",
         detail: "Complete and deployed on Vercel. Static HTML, CSS and vanilla JavaScript bundled by Vite 7; the source is public on GitHub.",
@@ -1659,7 +1717,7 @@ export const allProjects: Project[] = [
         label: "Next.js and TypeScript rebuild",
         state: "available",
         detail:
-          "The whole page rebuilt in Next.js 16, React 19 and strict TypeScript, with typed content and structured data. Complete locally; not deployed and not yet pushed.",
+          "The whole page rebuilt in Next.js 16, React 19 and strict TypeScript, with typed content and structured data. Complete and in its own repository since 29 October 2026; not deployed.",
       },
       {
         label: "Free-pickup eligibility wording",
@@ -1724,6 +1782,14 @@ export const allProjects: Project[] = [
     confidential: false,
     kind: "university-project",
     tier: "featured",
+    home: {
+      line: "A university AI research-paper assistant, live on its own domain, that declines rather than invents when a paper does not support an answer.",
+      points: [
+        "Built end to end: Next.js, FastAPI and PostgreSQL with Row Level Security",
+        "Summary, evidence-backed gap analysis and literature review per paper",
+        "538 automated tests, none calling a paid API"
+      ]
+    },
     image: {
       src: "/images/researchforge-mark.png",
       alt: "ResearchForge mark",
@@ -2998,14 +3064,177 @@ export const allProjects: Project[] = [
   },
 
   {
+    slug: "inspection-hub",
+    seoTitle: "Inspection Hub: Laptop Inspection History & Hardware API",
+    seoDescription: "An ASP.NET Core and PostgreSQL server for laptop inspections: hardware history, change detection, remote scans and an API that ITMS reads. In production.",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    name: "Inspection Hub",
+    fullName: "Inspection Hub: central inspection records, hardware history and integration API for refurbished laptops",
+    tagline: "The server where every laptop inspection lands, every hardware change is noticed, and other systems ask what a laptop really contains.",
+    summary:
+      "The central server of my laptop inspection platform. The portable BBTech Laptop Tool inspects laptops from registered USB drives; the Inspection Hub receives what it finds, keeps every hardware scan, compares each one with the one before and lists what changed for a person to review. It is where the platform is administered (USB drives, employees, departments, checklists, test definitions, updates and audit), and it answers ITMS through a read API for hardware history, remote scan requests and customer-return evidence. ASP.NET Core 8 with PostgreSQL on a self-hosted Ubuntu server, in production since 5 December 2026.",
+    category: "Systems / ERP / WMS",
+    categorySlug: "systems",
+    categories: ["Systems / ERP / WMS", "Web Apps / Software"],
+    hrOverview: {
+      valueProposition:
+        "A production server for laptop inspections: it keeps every hardware scan, detects part changes for review, and gives ITMS a read API for hardware history and returns.",
+      role: "Sole Developer",
+      roleScope: "Architecture, ASP.NET Core API, PostgreSQL schema and migrations, administration UI, deployment on a self-hosted Ubuntu server, ITMS integration API",
+      context: "BBTech (Blue Bee Technologies), Cyberjaya. Server side of the BBTech Laptop Tool, in its own part of the same repository.",
+      highlights: [
+        "Took the Hub to production on 5 December 2026 behind a Cloudflare Tunnel and nginx, running as its own hardened systemd service",
+        "Stores every hardware snapshot unchanged and lists replaced, added, removed and worn parts for a person to review",
+        "Read API for ITMS: laptops by serial or part serial, scans, changes, online state, scan requests and returns",
+        "Nightly checksummed backups with a tested, checksum-verified restore",
+        "312 automated Hub tests run on every change (release 2.10.0, 19 December 2026)",
+      ],
+      technologies: ["C#", "ASP.NET Core 8", "PostgreSQL", "nginx", "Cloudflare Tunnel", "systemd", "xUnit"],
+    },
+    role: "Sole Developer",
+    roleScope: "Architecture, ASP.NET Core API, PostgreSQL schema and migrations, administration UI, deployment on a self-hosted Ubuntu server, ITMS integration API",
+    period: "December 2026 – present (in production since 5 December 2026)",
+    affiliation: "BBTech (Blue Bee Technologies Sdn. Bhd.)",
+    confidential: true,
+    kind: "professional",
+    tier: "connected",
+    home: {
+      line: "The server behind the laptop platform: inspection records, hardware change detection and an API that ITMS reads.",
+      points: [
+        "ASP.NET Core 8 and PostgreSQL on a self-hosted Ubuntu server, in production since 5 December 2026",
+        "Keeps every hardware scan and flags replaced, added or worn parts for review",
+        "Remote scan requests and customer-return evidence for ITMS",
+        "312 automated Hub tests on every change",
+      ],
+    },
+    ecosystem: {
+      label: "Connected systems",
+      systems: [
+        {
+          name: "BBTech Laptop Tool",
+          relation: "Sends inspections from registered USB drives",
+          summary: "The portable Windows application that reads each laptop's hardware and seals its inspection records onto the USB drive before syncing them here.",
+          slug: "bbtech-laptop-tool",
+        },
+        {
+          name: "ITMS",
+          relation: "Reads hardware history and opens returns",
+          summary: "The inventory platform shows a laptop's hardware history on its device page, requests scans and opens customer returns through the Hub's API.",
+          slug: "itms",
+        },
+      ],
+    },
+    tech: ["C#", "ASP.NET Core 8", "PostgreSQL", "nginx", "Cloudflare Tunnel", "systemd", "xUnit"],
+    techGroups: [
+      { label: "Server", items: ["C#", "ASP.NET Core 8", "Embedded, additive database migrations", "Self-contained linux-x64 build"] },
+      { label: "Data", items: ["PostgreSQL", "Append-only hardware snapshots", "Audit history"] },
+      { label: "Operations", items: ["Ubuntu", "systemd", "nginx", "Cloudflare Tunnel", "Nightly checksummed backups"] },
+      { label: "Integration", items: ["Per-USB credentials for the desktop app", "Read API for ITMS", "Scan requests and returns"] },
+    ],
+    highlights: [
+      "A hardware snapshot is never changed or deleted; each new scan is compared with the last and the differences are listed for review",
+      "A difference is treated as evidence, not a conclusion: an unreadable part is recorded as unreadable, never as missing",
+      "A laptop is recognised by its serial number, else its system UUID, else its mainboard serial, never by a MAC address alone",
+      "The only thing another system can ask a laptop to do is a hardware scan; there is no way to run a command on it",
+      "The Hub holds three reference numbers per laptop (asset, sale, warranty) and no customer data",
+    ],
+    workflow: [
+      "Laptop Tool inspects a laptop from a registered USB drive",
+      "Sealed inspection syncs to the Hub",
+      "Hub compares the scan with the previous one",
+      "Changes listed for a person to review",
+      "ITMS reads the history, requests scans and opens returns",
+    ],
+    sections: [
+      {
+        heading: "Overview",
+        body: [
+          "Refurbished laptops change between visits: a drive is swapped, memory is added, a battery wears out. The Inspection Hub is the place where every inspection of a laptop is kept, so those changes are visible instead of being discovered by a customer.",
+          "It is the server side of my BBTech Laptop Tool. The desktop application runs from a registered USB drive and never connects to the database or to ITMS; it syncs its sealed inspection records to the Hub, and the Hub is the only place where the platform is administered: USB drives and their activation, employees and departments, checklists and test definitions, Wi-Fi and remote configuration, updates, audit history and system health.",
+        ],
+        note: "The Hub is internal company software. This page describes its design and behaviour; addresses, credentials and data are not shown.",
+      },
+      {
+        heading: "Hardware history",
+        body: [
+          "Each inspection stores a snapshot of the laptop's hardware. A snapshot is never changed or deleted. The Hub compares each new one with the one before and lists what differs: a part replaced, added or removed, battery health or drive life down by ten points or more, a value that could not be read this time, or a BIOS change that lowers the certainty of everything else.",
+          "A difference is evidence, not a conclusion. It does not say who changed a part and does not decide a warranty case. A value the laptop does not report is stored with the reason and never shown as a fault, because many batteries report no serial number or cycle count.",
+        ],
+      },
+      {
+        heading: "Remote scans and returns",
+        body: [
+          "Staff can ask for a fresh hardware scan of a specific laptop. The request waits up to seven days until the Laptop Tool is open on that laptop with a registered USB drive and online, and the person at the laptop is told. A hardware scan is the only thing that can be requested; there is no way to run a command on a laptop.",
+          "For a customer return, the Hub keeps the hardware evidence and findings. The return or claim itself, with the customer, sale and price, stays in ITMS.",
+        ],
+      },
+      {
+        heading: "The API for ITMS",
+        body: [
+          "ITMS reads from the Hub through a key-protected API: laptops found by serial, asset number, model or part serial, a laptop's references and latest scan, its online state, every scan and every change, and the scan requests and returns it opened. The ownership line is explicit: hardware, scans, inspections and test results belong to the Hub; stock, sale, customer, price and the warranty decision belong to ITMS.",
+          "The Hub keeps only three reference numbers per laptop, the asset, sale and warranty numbers, and no customer data.",
+        ],
+      },
+      {
+        heading: "Running it",
+        body: [
+          "The Hub runs on a self-hosted Ubuntu server as its own account and hardened systemd service, listening only on a loopback port behind nginx and a Cloudflare Tunnel that provides TLS. It is shipped as a self-contained build, so the server needs no .NET runtime, and its database migrations are embedded, additive and applied at start.",
+          "Backups run nightly: a database dump and the release store, each with a SHA-256 checksum, keeping fourteen. Restores are checksum-verified into an empty database. Each release has its own deployment record, up to 2.10.0 on 19 December 2026.",
+        ],
+      },
+    ],
+    status: [
+      {
+        label: "Inspection Hub server",
+        state: "implemented",
+        detail: "In production since 5 December 2026; deployment records in the repository up to release 2.10.0 (19 December 2026).",
+      },
+      {
+        label: "Hardware history and change detection",
+        state: "implemented",
+        detail: "Released in 2.3.0 (13 December 2026) with remote scan requests and returns.",
+      },
+      {
+        label: "ITMS reading the Hub",
+        state: "available",
+        detail: "The Hub's API is live; the ITMS side is built on its development branch and not yet released.",
+      },
+      {
+        label: "Automated tests",
+        state: "implemented",
+        detail: "312 Hub tests run on every change, as recorded in the repository at release 2.10.0.",
+      },
+    ],
+    facts: [
+      { value: "312", label: "automated Hub tests" },
+      { value: "5 Dec 2026", label: "in production since" },
+    ],
+    limitations: [
+      "Internal company software: no public address, screenshot or data.",
+      "Acceptance on real laptops and USB drives, and a real submission into ITMS, are still to be done.",
+    ],
+    confidentialNotice:
+      "Built for BBTech's refurbishment operation. The design, behaviour and deployment approach are described; hosts, credentials, employees and data are omitted.",
+    roadmap: [
+      "Connect ITMS to the Hub in production.",
+      "Complete acceptance on real laptops and USB drives.",
+    ],
+    links: [
+      { label: "BBTech Laptop Tool case study", href: "/work/bbtech-laptop-tool" },
+      { label: "ITMS case study", href: "/work/itms" },
+    ],
+  },
+
+  {
     slug: "bbtech-laptop-tool",
-    seoTitle: "Laptop QC Tool & Inspection Hub: Hardware Traceability",
-    seoDescription: "Portable Windows laptop QC tool with SMBIOS hardware identity, plus the Inspection Hub (ASP.NET Core, PostgreSQL) in production, feeding ITMS.",
+    seoTitle: "Laptop Lifecycle Platform: Identity, QC & Traceability",
+    seoDescription: "A portable Windows platform for refurbished laptops: SMBIOS hardware identity, diagnostics, SSD and battery health, QC and traceability, feeding ITMS.",
     published: "2026-10-20",
     updated: "2026-12-20",
     name: "BBTech Laptop Tool",
     fullName: "BBTech Laptop Tool and Inspection Hub: Portable Hardware QC, SMBIOS Identity and Laptop Traceability",
-    tagline: "Zero-install .NET Framework WPF utility extracting immutable SMBIOS identifiers and logging on-device QC histories.",
+    tagline: "A portable Windows platform, run from a USB drive, that identifies, tests and traces every refurbished laptop, with its own production server.",
     summary:
       "A portable Windows utility built with C# and WPF on .NET Framework 4.7.2 for refurbishment technicians. Replaces error-prone manual spec typing with direct Win32 WMI and SMBIOS extraction for motherboard serials, UUIDs, CPU, RAM, battery health, and drive SMART metrics. Maintains an encrypted on-device inspection journal in ProgramData, generates standardized QC passes, and bridges physical hardware to the ITMS inventory web application. Since v1.4.0 it is paired with a central server, now the Inspection Hub: an ASP.NET Core API with PostgreSQL that has run in production since 5 December 2026 and keeps each laptop's hardware history, scans, QC decisions and returns, and passes laptops on to ITMS. Release 2.10.0 (19 December 2026) runs 312 Hub and 1,300 Laptop Tool tests on every change.",
     category: "Systems / ERP / WMS",
@@ -3033,7 +3262,16 @@ export const allProjects: Project[] = [
     confidentialNotice:
       "Built for Blue Bee Technologies refurbishment operations. System architecture and test metrics are reported; proprietary operational endpoints and technician keys are omitted.",
     kind: "professional",
-    tier: "featured",
+    tier: "connected",
+    home: {
+      line: "A portable Windows application, run from a USB drive, that identifies, tests and traces every refurbished laptop.",
+      points: [
+        "Hardware identity from SMBIOS: serial number, system UUID and mainboard serial",
+        "Hardware diagnostics, battery health and SSD health in one inspection",
+        "QC gate, sealed inspection records and team performance reporting",
+        "1,300 automated tests; release 2.10.0 in December 2026"
+      ]
+    },
     image: {
       src: "/images/laptop-qc-tool-mark.png",
       alt: "BBTech Laptop Tool mark",
@@ -3179,6 +3417,10 @@ export const allProjects: Project[] = [
       "Integrated battery discharge load curve benchmark",
     ],
     links: [
+      {
+        label: "Inspection Hub case study",
+        href: "/work/inspection-hub",
+      },
       {
         label: "ITMS Case Study",
         href: "/work/itms",
@@ -3362,7 +3604,7 @@ export const allProjects: Project[] = [
     confidentialNotice:
       "Built for ERTH operations. Operational metrics and architectural patterns are documented; internal staff names and customer identification are protected.",
     kind: "professional",
-    tier: "featured",
+    tier: "secondary",
     image: {
       src: "/images/router-retest-distribution-mark.svg",
       alt: "ERTH Router Retest & Distribution mark",

@@ -73,18 +73,18 @@ export function sanitizeText(text: string, options: SanitizeOptions = {}): strin
   );
   result = result.replace(
     /ERTH\s*[×x]\s*Maxis\s*refurbishment\s*line/gi,
-    "National Device Circularity Refurbishment Line"
+    "Device Circularity Refurbishment Line"
   );
   result = result.replace(
     /ERTH\s*[×x]\s*Maxis\s*programme/gi,
-    "National Device Circularity Programme"
+    "Device Circularity Programme"
   );
 
   // 3a. Full tool names first: once the company's short name is replaced,
   // these compound names can no longer be recognised.
   result = result.replace(
     /BBTech Laptop Tool/gi,
-    "Laptop QC & SMBIOS Tool"
+    "Laptop Lifecycle Platform"
   );
   result = result.replace(
     /BBTech Laptop Inspection Tool/gi,
@@ -182,9 +182,9 @@ export function sanitizeText(text: string, options: SanitizeOptions = {}): strin
   result = result.replace(/\bERTH\s+(Inventory|Storeroom)\b/g, "Partner $1");
   result = result.replace(
     /\bERTH(?=\s+(?:case study|project page)\b)/g,
-    "National E-Waste Circularity Platform"
+    "E-Waste Circularity Platform"
   );
-  result = result.replace(/\[ERTH\]\(/g, "[National E-Waste Circularity Platform](");
+  result = result.replace(/\[ERTH\]\(/g, "[E-Waste Circularity Platform](");
   result = result.replace(
     /\bOn ERTH\b/g,
     "On the e-waste platform"
@@ -298,11 +298,11 @@ export function projectProject(project: Project, isAuthorized: boolean): Project
   // Authentic project names (RPOMS, RPOMS Print Engine, RPOMS AI, ITMS) remain untouched.
   // Only business names (ERTH, BBTech) in titles are sanitized.
   if (project.slug === "erth") {
-    publicName = "National E-Waste Circularity Platform";
-    publicFullName = "National E-Waste Circularity Platform: technical SEO and web implementation";
+    publicName = "E-Waste Circularity Platform";
+    publicFullName = "E-Waste Circularity Platform: website design, build, rebuild and optimization";
   } else if (project.slug === "bbtech-laptop-tool") {
-    publicName = "Laptop QC & SMBIOS Tool";
-    publicFullName = "Laptop QC & SMBIOS Tool: Portable Hardware QC & Refurbishment Audit";
+    publicName = "Laptop Lifecycle Platform";
+    publicFullName = "Laptop Lifecycle Platform: hardware identity, inspection, QC and traceability";
   } else if (project.slug === "bbtech-laptop-inspection-tool") {
     publicName = "Automated Laptop Driver Inspection & Repair Tool";
     publicFullName = "Automated Laptop Driver Inspection & Repair Tool: driver inspection and official-source repair";

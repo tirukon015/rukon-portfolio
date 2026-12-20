@@ -126,7 +126,9 @@ export const footer = {
     "researchforge",
     "neks-cloud",
     "e-waste-circularity-platform",
-    "laptop-qc-tool",
+    "laptop-lifecycle-platform",
+    "itms",
+    "inspection-hub",
     "router-retest-distribution",
   ],
   aiLinks: [

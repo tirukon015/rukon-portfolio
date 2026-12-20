@@ -5,6 +5,8 @@ import { HeatmapTooltip } from "@/components/heatmap-tooltip";
 import { site } from "@/content/site";
 import { getContributionCalendar, type ContributionDay } from "@/lib/github/contributions";
 import { getGithubStats, type GithubStats } from "@/lib/github/stats";
+import { getRepositoryOverview } from "@/lib/github/repositories";
+import { RepositorySummary } from "@/components/github/repository-summary";
 import type { UiDictionary } from "@/content/locales/en/ui";
 import { RichText } from "@/components/ui/rich-text";
 import type { Locale } from "@/lib/i18n/locales";
@@ -48,6 +50,8 @@ export async function GithubActivity() {
   // The summary block needs the calendar for its day counts, and is left out
   // entirely when its own query fails.
   const stats = calendar ? await getGithubStats(calendar) : null;
+  // Public repositories only, cached for six hours (lib/github/repositories.ts).
+  const repositories = await getRepositoryOverview();
 
   return (
     <section id="activity" aria-labelledby="activity-heading" className="border-b border-border py-16 sm:py-20 lg:py-24">
@@ -86,6 +90,7 @@ export async function GithubActivity() {
 
             {calendar ? <Calendar calendar={calendar} locale={locale} t={t} /> : <Unavailable t={t} />}
             {calendar && stats ? <Stats stats={stats} login={calendar.login} locale={locale} t={t} /> : null}
+            {repositories ? <RepositorySummary overview={repositories} locale={locale} /> : null}
           </div>
         </Reveal>
       </Container>

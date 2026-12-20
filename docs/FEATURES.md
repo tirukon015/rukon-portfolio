@@ -31,9 +31,18 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Tiered Selected Work: flagship with facts, workflow and ecosystem (no screenshot since 2026-10-01); featured blocks always show the project mark (screenshot stays on the project page and `/work`); "Other work" rows | Live | `sections/featured-work.tsx` |
 | Live GitHub contribution heatmap with tooltip | Live (needs `GITHUB_TOKEN`) | `sections/github-activity.tsx` |
 | GitHub stats under the heatmap: active days, longest streak, language count, previous-year commits, language bar (top 5 + Other; each repository counts once, split by its own language mix, not summed bytes). Hidden when the query fails; private-repo languages need the token's `repo` scope | Live (needs `GITHUB_TOKEN`) | `sections/github-activity.tsx`, `lib/github/stats.ts` |
+| Repository strip under the stats: total (only when the token can see private repositories), public, stars, forks, three public repositories, link to `/github` | Live (falls back to the public REST listing without a token) | `components/github/repository-summary.tsx`, `lib/github/repositories.ts` |
+| Work section in four weights: flagship (RPOMS), connected operational systems (ITMS, Print Engine, Inspection Hub, Laptop Lifecycle Platform), also featured, and a compact list; each card shows `project.home` (one line, up to four points) | Live | `sections/featured-work.tsx` |
 | "What I Build": five capabilities, each with project evidence links | Live | `sections/capabilities.tsx`, `content/skills.ts` |
 | Experience, About, Latest writing (3 newest) | Live | `sections/*` |
 | Contact form → email | Live (needs `RESEND_API_KEY`) | `sections/contact.tsx`, `api/contact` |
+
+## GitHub directory
+
+| Feature | Status | Where |
+| --- | --- | --- |
+| `/github`: every public repository, server-rendered, with search, language filter and sort (updated, stars, name); private repositories counted, never named, with links to the case studies | Live, cached 6 h | `app/[locale]/(site)/github/page.tsx`, `components/github/repository-directory.tsx` |
+| Company repositories listed under neutral names without their GitHub name or address; an unknown public repository naming a company is withheld automatically | Live | `content/repositories.ts` |
 
 ## Projects
 

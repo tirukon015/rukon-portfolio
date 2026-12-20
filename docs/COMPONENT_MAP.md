@@ -36,7 +36,7 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | Component | Anchor | Data | Notes |
 | --- | --- | --- | --- |
 | `hero.tsx` | `#hero` | `site.headline`, `statement`, `now`, `cvHref` | uses `CursorGrid`, `HeroSpotlight` |
-| `featured-work.tsx` | `#work` | `getProjectsByTier()`, `upcomingWork` | internal `Flagship`, `FlagshipVisual`, `Featured`, `SecondaryList`; shows `ProjectMark`, `facts`, `status` (`previewFigure` is not used on the homepage) |
+| `featured-work.tsx` | `#work` | `projectsByTier()` (flagship, connected, featured, secondary) | internal `Flagship`, `FlagshipVisual`, `CardGroup`, `ProjectCard`, `MoreWork`; cards use `project.home`; text from `locales/en/ui-pending.ts` |
 | `github-activity.tsx` | n/a | `lib/github/contributions.ts`, `lib/github/stats.ts` | server fetch; `HeatmapTooltip` (client); stats block (4 cards, language bar) renders only when its query succeeds |
 | `capabilities.tsx` | `#capabilities` | `content/skills.ts` `capabilities`, `stack` | evidence links resolve through `getProject()` |
 | `experience.tsx` | n/a | `content/experience.ts` | |
@@ -105,6 +105,7 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | `access/service.ts`, `access/store.ts` | portfolio access requests, approvals, magic links, visitor and admin sessions, admin password check |
 | `github/graphql.ts` | the one GitHub GraphQL client: token, timeout, soft failure (server-only) |
 | `github/contributions.ts` | contribution calendar fetch (GraphQL, revalidate 1 h) |
+| `github/repositories.ts` | public repositories and totals (GraphQL `privacy: PUBLIC`, REST fallback, revalidate 6 h); company repositories mapped through `content/repositories.ts` |
 | `github/stats.ts` | last year's commits and language mix (GraphQL, revalidate 24 h); active days and streak from the calendar |
 | `ask-ai.ts` | the footer's AI prompt and provider URLs |
 | `site-markdown.ts` | builders for `/llms-full.txt` and `/index.md` (server-only) |
