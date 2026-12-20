@@ -165,6 +165,10 @@ assert(!getContent("de").posts()[0].title.startsWith(MARK), "An untranslated art
 setLocaleContentForTests({ de: { ...pseudo, cv: undefined } });
 equal(translationStatus("de").missing, ["cv"], "One missing part is enough to hold a language back");
 setLocaleContentForTests(undefined);
+for (const locale of ["de", "ms", "bn"] as const) {
+  // The real files: a page listed in stale.ts falls back to English on its own.
+  assert(translationStatus(locale).ready, `A stale page does not take ${locale} offline`);
+}
 
 console.log("\n11. Boundaries...");
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
