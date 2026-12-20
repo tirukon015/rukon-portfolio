@@ -13,7 +13,7 @@ export const PROJECT_SLUG_MAPPINGS: Record<string, string> = {
   "rpoms-print-engine": "rpoms-print-engine",
   "rpoms-ai": "rpoms-ai",
   itms: "itms",
-  "bbtech-laptop-tool": "laptop-qc-tool",
+  "bbtech-laptop-tool": "laptop-lifecycle-platform",
   "bbtech-laptop-inspection-tool": "driver-inspection-tool",
   "erth-router-distribution": "router-retest-distribution",
   erth: "e-waste-circularity-platform",
@@ -35,7 +35,7 @@ export function getOriginalSlug(slug: string): string {
   if (slug === "device-print-engine") return "rpoms-print-engine";
   if (slug === "device-vision-grading") return "rpoms-ai";
   if (slug === "asset-inventory-management") return "itms";
-  if (slug === "hardware-qc-tool") return "bbtech-laptop-tool";
+  if (slug === "hardware-qc-tool" || slug === "laptop-qc-tool") return "bbtech-laptop-tool";
   if (slug === "device-operations-cleaning") return "erth-router-distribution";
   return REVERSE_PROJECT_SLUG_MAPPINGS[slug] ?? slug;
 }

@@ -14,7 +14,7 @@ import type { UiDictionary } from "./en/ui";
 import { bn } from "./bn";
 import { de } from "./de";
 import { ms } from "./ms";
-import { STALE_TRANSLATIONS } from "./stale";
+import { STALE_PAGES, STALE_TRANSLATIONS } from "./stale";
 
 /**
  * Everything a language can translate, each part optional and laid over the
@@ -87,6 +87,12 @@ function omit(value: unknown, keys: readonly string[]): unknown {
   if (rest.length) copy[key] = omit(record[key], rest);
   else delete copy[key];
   return copy;
+}
+
+/** Pages served as an English fallback because their translation is out of date (`stale.ts`). */
+export function stalePages(locale: Locale): readonly string[] {
+  if (locale === "en" || override?.[locale]) return [];
+  return STALE_PAGES.map((s) => s.path);
 }
 
 /** Tests only: stands in for a translation that does not exist yet. */

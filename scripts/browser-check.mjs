@@ -110,7 +110,7 @@ const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
 let urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => local(m[1]));
 const representative = [
   "/en", "/en/work", "/en/work/rpoms", "/en/work/rpoms/case-study", "/en/work/rpoms-print-engine/case-study",
-  "/en/work/laptop-qc-tool", "/en/work/researchforge/case-study", "/en/blog", "/en/blog/category/building-real-systems",
+  "/en/work/laptop-lifecycle-platform", "/en/work/researchforge/case-study", "/en/blog", "/en/blog/category/building-real-systems",
   "/en/blog/one-pure-function-for-preview-and-commit", "/en/blog/lan-serial-number-extraction-across-router-vendors",
   "/en/cv", "/en/access",
 ].map((p) => BASE + p);

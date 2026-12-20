@@ -1,5 +1,5 @@
 import "server-only";
-import { localeContent } from "@/content/locales";
+import { localeContent, stalePages } from "@/content/locales";
 import { allPosts, getBlogPage, getPostsByCategory, sortedPosts } from "@/content/posts";
 import { categoryMeta } from "@/content/categories";
 import { publicProjects } from "@/content/projects";
@@ -55,6 +55,7 @@ export function translationStatus(locale: Locale): TranslationStatus {
 /** A path without its language prefix, as `stripLocalePrefix` returns it. */
 export function isPageTranslated(locale: Locale, path: string): boolean {
   if (locale === "en") return true;
+  if (stalePages(locale).includes(path)) return false;
   const c = localeContent(locale);
   if (!c.ui || !c.site) return false;
   const post = (slug: string) => Boolean(c.posts?.[slug]);

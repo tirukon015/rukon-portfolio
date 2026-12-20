@@ -24,7 +24,7 @@ console.log("==================================================\n");
 
 // 1. Projects Verification
 console.log("1. Verifying All 15 Projects (Public vs Authorized)...");
-assert(allProjects.length === 17, "Private allProjects contains exactly 17 projects");
+assert(allProjects.length === 18, "Private allProjects contains exactly 18 projects");
 const nonHiddenCount = allProjects.filter((p) => !p.hidden).length;
 assert(publicProjects.length === nonHiddenCount, `Public publicProjects contains ${nonHiddenCount} visible projects (1 hidden project preserved)`);
 

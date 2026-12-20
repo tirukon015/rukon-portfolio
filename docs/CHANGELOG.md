@@ -3,6 +3,33 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-21 (Portfolio repositioning and GitHub directory)
+
+### Added
+- `/github`: every public repository from the GitHub API (cached 6 h), with
+  search, language filter and sorting; private repositories counted only.
+  Company repositories appear under neutral names without GitHub links.
+- Homepage repository strip under the GitHub activity.
+- Inspection Hub case study (`/work/inspection-hub`), in production since
+  5 December 2026.
+- ITMS logo (light and dark marks, share image).
+### Changed
+- Homepage Work section: RPOMS flagship in short form, a "Connected
+  operational systems" grid (ITMS, Print Engine, Inspection Hub, Laptop
+  Lifecycle Platform), two more featured projects and a compact list. Case
+  studies unchanged. Capabilities show one sentence and three projects each.
+- Laptop project renamed publicly to "Laptop Lifecycle Platform" at
+  `/work/laptop-lifecycle-platform`; `laptop-qc-tool` redirects (308) in
+  every language.
+- E-waste project: public name "E-Waste Circularity Platform" ("National"
+  dropped); described as designed, built, rebuilt and optimized, with the
+  design live on the platform's site.
+- Project overview: link buttons wrap instead of overflowing.
+### Technical
+- `ProjectTier` gains `connected`; `Project.home` holds the homepage short form.
+- `STALE_PAGES` in `locales/stale.ts`: `/` is an English fallback in other
+  languages until re-translated. Handover rows T-0007 to T-0011.
+
 ## 2026-12-20 (GitHub update: ITMS featured)
 
 ### Changed

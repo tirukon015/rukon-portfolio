@@ -49,6 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // The access page is indexable. The document behind it is not, and the
     // route that serves it sets its own noindex header.
     { path: "/cv", changeFrequency: "yearly", priority: 0.4 },
+    { path: "/github", changeFrequency: "weekly", priority: 0.5 },
     // /llms.txt, /llms-full.txt and /index.md are deliberately not listed.
     // They are alternative views of pages that are, /index.md says so itself
     // with a canonical Link header pointing at /en, and a sitemap is a list of
