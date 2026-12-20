@@ -3,6 +3,15 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-21 (Fix: out-of-date pages no longer hide whole languages)
+
+### Fixed
+- A page listed in `stale.ts` made its whole language count as unfinished,
+  so German, Malay and Bengali dropped out of the sitemap and were marked
+  noindex after the repositioning deploy. Readiness is now judged on the
+  translation files; stale pages still fall back to English one by one.
+  Regression test in `verify-i18n`.
+
 ## 2026-12-21 (Portfolio repositioning and GitHub directory)
 
 ### Added

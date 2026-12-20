@@ -89,6 +89,17 @@ function omit(value: unknown, keys: readonly string[]): unknown {
   return copy;
 }
 
+/**
+ * The translation files as they are, stale parts included. Only for deciding
+ * whether a language is finished: an out-of-date page is still translated, it
+ * is just not shown until it is translated again, and must not take the whole
+ * language offline.
+ */
+export function registeredLocaleContent(locale: Locale): LocaleContent {
+  if (locale === "en") return {};
+  return override?.[locale] ?? registered[locale];
+}
+
 /** Pages served as an English fallback because their translation is out of date (`stale.ts`). */
 export function stalePages(locale: Locale): readonly string[] {
   if (locale === "en" || override?.[locale]) return [];

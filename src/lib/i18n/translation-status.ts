@@ -1,5 +1,5 @@
 import "server-only";
-import { localeContent, stalePages } from "@/content/locales";
+import { localeContent, registeredLocaleContent, stalePages } from "@/content/locales";
 import { allPosts, getBlogPage, getPostsByCategory, sortedPosts } from "@/content/posts";
 import { categoryMeta } from "@/content/categories";
 import { publicProjects } from "@/content/projects";
@@ -40,9 +40,13 @@ export function translationStatus(locale: Locale): TranslationStatus {
   if (locale === "en") return { ready: true, missing: [], projects, posts };
 
   const content = localeContent(locale);
+  // Readiness is judged on the translation files themselves: a page whose
+  // translation is out of date (stale.ts) falls back to English on its own,
+  // without taking the whole language offline.
+  const files = registeredLocaleContent(locale);
   const missing = [
-    ...CORE_PARTS.filter((part) => !content[part]),
-    ...LAUNCH_PROJECTS.filter((slug) => !content.projects?.[slug]).map((slug) => `project:${slug}`),
+    ...CORE_PARTS.filter((part) => !files[part]),
+    ...LAUNCH_PROJECTS.filter((slug) => !files.projects?.[slug]).map((slug) => `project:${slug}`),
   ];
   return {
     ready: missing.length === 0,
