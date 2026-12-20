@@ -91,11 +91,17 @@ for (const [locale, country] of [["de", "DE"], ["ms", "MY"], ["bn", "BD"]]) {
   const home = await get(`/${locale}`);
   const html = await home.text();
   check(`${locale}: its homepage is served`, home.status === 200 && new RegExp(`<html[^>]* lang="${locale}"`).test(html), `status ${home.status}`);
-  check(`${locale}: canonical is its own`, html.includes(`<link rel="canonical" href="${SITE}/${locale}"`));
+  // Indexing is checked on a translated page: a page whose translation is out
+  // of date (src/content/locales/stale.ts, the homepage included) is an English
+  // fallback and correctly points its canonical at English.
+  const PROBE = "/work/rpoms";
+  const probe = await (await get(`/${locale}${PROBE}`)).text();
+  check(`${locale}: canonical is its own`, probe.includes(`<link rel="canonical" href="${SITE}/${locale}${PROBE}"`));
   const english = await (await get("/en")).text();
-  check(`${locale}: the cached English page now lists it`, new RegExp(`hrefLang="${locale}" href="${SITE}/${locale}"`).test(english));
+  const englishProbe = await (await get(`/en${PROBE}`)).text();
+  check(`${locale}: the cached English page now lists it`, new RegExp(`hrefLang="${locale}" href="${SITE}/${locale}${PROBE}"`).test(englishProbe));
   check(`${locale}: the cached English page now offers it`, english.includes(`href="/${locale}"`));
-  check(`${locale}: the sitemap lists it`, (await (await get("/sitemap.xml")).text()).includes(`<loc>${SITE}/${locale}</loc>`));
+  check(`${locale}: the sitemap lists it`, (await (await get("/sitemap.xml")).text()).includes(`<loc>${SITE}/${locale}${PROBE}</loc>`));
 
   check(`${locale}: switched off`, (await save("PATCH", `languages/${locale}`, { enabled: false })).status === 200);
   const off = await get(`/${locale}/work`);
