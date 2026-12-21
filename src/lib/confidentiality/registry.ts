@@ -8,6 +8,15 @@ import type { ConfidentialEntity } from "./types";
  * typed, context-aware public alternatives across the entire site.
  */
 
+/**
+ * Project titles the owner approved for publication on 2026-12-21, matching
+ * the names in each project's own logo. Only these exact strings are exempt:
+ * every other mention of either business stays anonymized, and the scans in
+ * scripts/lib-confidential.mjs and scripts/verify-security-full.ts strip
+ * exactly these strings before looking for confidential names.
+ */
+export const OWNER_APPROVED_PUBLIC_NAMES = ["BBTech Laptop Tool", "ERTH E-Waste Recycling Platform"] as const;
+
 export const PROJECT_SLUG_MAPPINGS: Record<string, string> = {
   rpoms: "rpoms",
   "rpoms-print-engine": "rpoms-print-engine",

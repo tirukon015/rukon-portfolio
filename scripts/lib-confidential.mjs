@@ -33,7 +33,18 @@ export function confidentialTerms(root) {
  * oversight (see the private re-audit report): the client homepage's own live
  * URL and its public repository, linked from the website case study.
  */
-const ALLOWED_PUBLIC = ["https://erth-homepage.vercel.app", "github.com/tirukon015/erth-homepage"];
+const ALLOWED_PUBLIC = [
+  "https://erth-homepage.vercel.app",
+  "github.com/tirukon015/erth-homepage",
+  ...approvedNames(),
+];
+
+/** OWNER_APPROVED_PUBLIC_NAMES from the registry, read as text like the terms above. */
+function approvedNames() {
+  const src = fs.readFileSync(path.join(process.cwd(), "src/lib/confidentiality/registry.ts"), "utf8");
+  const m = /OWNER_APPROVED_PUBLIC_NAMES\s*=\s*\[([^\]]*)\]/.exec(src);
+  return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
+}
 
 /** The confidential terms found in `raw`, described. */
 export function confidentialIn(raw, terms) {

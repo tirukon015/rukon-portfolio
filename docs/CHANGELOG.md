@@ -3,6 +3,16 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-21 (Project titles from their logos)
+
+### Changed
+- Two project titles now match their logos, by owner decision: "BBTech
+  Laptop Tool" (was Laptop Lifecycle Platform) and "ERTH E-Waste Recycling
+  Platform" (was E-Waste Circularity Platform), in titles, SEO titles and
+  every mention of either project. Addresses are unchanged. Only these exact
+  strings are exempt (`OWNER_APPROVED_PUBLIC_NAMES`); the leak checks in
+  `npm test` and check-site strip them and still fail on any other mention.
+
 ## 2026-12-21 (RPOMS release of 15 December)
 
 ### Changed

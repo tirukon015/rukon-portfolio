@@ -1,7 +1,10 @@
 import { allProjects, publicProjects, getProject } from "../src/content/projects";
 import { publishedPosts, getPost } from "../src/content/posts";
 import { getExperience } from "../src/content/experience";
-import { getPublicSlug, getOriginalSlug } from "../src/lib/confidentiality/registry";
+import { getPublicSlug, getOriginalSlug, OWNER_APPROVED_PUBLIC_NAMES } from "../src/lib/confidentiality/registry";
+
+/** The owner-approved titles are the only exempt mentions; strip exactly those. */
+const withoutApproved = (text: string) => OWNER_APPROVED_PUBLIC_NAMES.reduce((t, n) => t.split(n).join(""), text);
 import fs from "node:fs";
 import path from "node:path";
 
@@ -29,7 +32,7 @@ const nonHiddenCount = allProjects.filter((p) => !p.hidden).length;
 assert(publicProjects.length === nonHiddenCount, `Public publicProjects contains ${nonHiddenCount} visible projects (1 hidden project preserved)`);
 
 for (const p of publicProjects) {
-  const contentToAudit = JSON.stringify({
+  const contentToAudit = withoutApproved(JSON.stringify({
     name: p.name,
     fullName: p.fullName,
     tagline: p.tagline,
@@ -40,7 +43,7 @@ for (const p of publicProjects) {
     workflow: p.workflow,
     highlights: p.highlights,
     status: p.status,
-  });
+  }));
 
   const hasBBTech = /\bBBTech\b/i.test(contentToAudit);
   const hasBlueBee = /Blue Bee Technologies/i.test(contentToAudit);
@@ -74,7 +77,7 @@ assert(publicPosts.length >= 173, `All published blog posts are loaded (found ${
 
 let leakedPosts = 0;
 for (const post of publicPosts) {
-  const json = JSON.stringify(post);
+  const json = withoutApproved(JSON.stringify(post));
   if (/Blue Bee Technologies/i.test(json) || /\bBBTech\b/i.test(json) || /\bMaxis\b/i.test(json)) {
     leakedPosts++;
     console.error(`Leak detected in post: ${post.slug}`);

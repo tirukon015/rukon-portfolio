@@ -49,7 +49,8 @@ where a real date is recorded (articles, listings, categories, projects with
 A URL that is disallowed in robots.txt cannot have its `noindex` read, which
 is why `/en/access` is allowed and the token route under it is not.
 
-Confidential names never appear on a page Google can fetch: a crawler has no
+Confidential names never appear on a page Google can fetch, apart from the two
+owner-approved project titles (PROJECT_SPEC §6a): a crawler has no
 session, so it always receives the public projection. `npm test` fails if a
 confidential name reaches public output.
 

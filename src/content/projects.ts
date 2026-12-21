@@ -1465,7 +1465,7 @@ export const allProjects: Project[] = [
   },
   {
     slug: "erth",
-    seoTitle: "E-Waste Circularity Platform: Website Design & Build",
+    seoTitle: "ERTH E-Waste Recycling Platform: Website Design & Build",
     seoDescription: "Website for a Malaysian e-waste recycling platform: designed, built with 3.7 kB of JavaScript, rebuilt in Next.js and optimized for search and speed.",
     published: "2026-08-25",
     updated: "2026-12-21",
@@ -3229,7 +3229,7 @@ export const allProjects: Project[] = [
 
   {
     slug: "bbtech-laptop-tool",
-    seoTitle: "Laptop Lifecycle Platform: Identity, QC & Traceability",
+    seoTitle: "BBTech Laptop Tool: Identity, QC & Traceability",
     seoDescription: "A portable Windows platform for refurbished laptops: SMBIOS hardware identity, diagnostics, SSD and battery health, QC and traceability, feeding ITMS.",
     published: "2026-10-20",
     updated: "2026-12-20",
