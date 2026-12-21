@@ -38,8 +38,7 @@ export async function Capabilities() {
               {content.capabilities.map((cap, i) => {
                 const evidence = (cap.evidence ?? [])
                   .map((slug) => content.project(slug))
-                  .filter((p): p is NonNullable<typeof p> => Boolean(p))
-                  .slice(0, 3);
+                  .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
                 return (
                   <Reveal key={cap.title} as="li" delayMs={i * 60} className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:gap-6 sm:py-7">
@@ -49,7 +48,7 @@ export async function Capabilities() {
                     <div className="sm:col-span-11">
                       <h3 className="text-xl font-semibold tracking-tight text-text sm:text-2xl">{cap.title}</h3>
                       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-muted sm:text-base">
-                        {firstSentence(cap.description)}
+                        {cap.description}
                       </p>
                       {evidence.length > 0 ? (
                         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">
@@ -84,14 +83,4 @@ export async function Capabilities() {
       </Container>
     </section>
   );
-}
-
-/**
- * The homepage shows each area's first sentence; the rest of the description
- * stays in the content for the CV and the text views. Handles the Bangla full
- * stop as well as Latin punctuation.
- */
-function firstSentence(text: string): string {
-  const match = /^[\s\S]+?[.!?।](?=\s|$)/.exec(text);
-  return match ? match[0] : text;
 }

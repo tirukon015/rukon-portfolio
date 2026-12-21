@@ -160,12 +160,6 @@ export type Project = {
    */
   home?: { line: string; points: string[] };
   /**
-   * Separate projects that belong with this one, linked under its homepage
-   * block as "Related systems". A relation, not a claim of an integration:
-   * what connects them is written in each case study.
-   */
-  related?: string[];
-  /**
    * Keeps an entry out of every listing, route and sitemap until it is ready
    * to show. The write-up stays in the file so it can be switched on later.
    */
@@ -909,8 +903,7 @@ export const allProjects: Project[] = [
     affiliation: "BBTech (Blue Bee Technologies Sdn. Bhd.)",
     confidential: true,
     kind: "professional",
-    tier: "connected",
-    related: ["inspection-hub", "bbtech-laptop-tool", "rpoms-print-engine"],
+    tier: "secondary",
     home: {
       line: "An inventory platform for a refurbished-laptop operation, grown from an Excel workflow into a connected web application.",
       points: [
@@ -1158,14 +1151,6 @@ export const allProjects: Project[] = [
     confidential: false,
     kind: "professional",
     tier: "connected",
-    related: ["rpoms", "itms"],
-    previewFigure: {
-      src: "/images/rpoms-print-engine/templates-editor-canvas.png",
-      alt: "The RPOMS Print Engine template editor with a router label on the canvas: model text, a Code 128 barcode and the serial number, the template list on the left and the drawing toolbar above.",
-      width: 1440,
-      height: 900,
-      caption: "The label template editor: what prints is designed here and stored with the app.",
-    },
     home: {
       line: "A standalone printing service that turns any PC with Chrome into a label station for a NIIMBOT B1 Pro, used by RPOMS and ITMS.",
       points: [
@@ -1752,6 +1737,11 @@ export const allProjects: Project[] = [
       "Two sections are placeholders in the approved design pending client-supplied photography, and are carried through rather than invented.",
       "One eligibility rule is stated two ways in the approved copy and remains a client content decision.",
     ],
+    image: {
+      src: "/images/e-waste-platform-mark.png",
+      alt: "E-waste platform mark",
+      variant: "mark",
+    },
     links: [
       { label: "Deployed build", href: "https://erth-homepage.vercel.app", external: true },
       { label: "Source on GitHub", href: "https://github.com/tirukon015/erth-homepage", external: true },
@@ -3109,7 +3099,6 @@ export const allProjects: Project[] = [
     confidential: true,
     kind: "professional",
     tier: "connected",
-    related: ["bbtech-laptop-tool", "itms"],
     home: {
       line: "The server behind the laptop platform: inspection records, hardware change detection and an API that ITMS reads.",
       points: [
@@ -3274,7 +3263,11 @@ export const allProjects: Project[] = [
       "Built for Blue Bee Technologies refurbishment operations. System architecture and test metrics are reported; proprietary operational endpoints and technician keys are omitted.",
     kind: "professional",
     tier: "connected",
-    related: ["inspection-hub", "itms"],
+    image: {
+      src: "/images/laptop-qc-tool-mark.png",
+      alt: "BBTech Laptop Tool mark",
+      variant: "mark",
+    },
     home: {
       line: "A portable Windows application, run from a USB drive, that identifies, tests and traces every refurbished laptop.",
       points: [
@@ -3611,7 +3604,7 @@ export const allProjects: Project[] = [
     confidentialNotice:
       "Built for ERTH operations. Operational metrics and architectural patterns are documented; internal staff names and customer identification are protected.",
     kind: "professional",
-    tier: "secondary",
+    tier: "connected",
     image: {
       src: "/images/router-retest-distribution-mark.svg",
       alt: "ERTH Router Retest & Distribution mark",
@@ -3953,6 +3946,12 @@ export const allProjects: Project[] = [
       { value: "2", label: "runtime dependencies" },
       { value: "4", label: "report formats" },
     ],
+    image: {
+      src: "/images/driver-inspection-tool-mark.png",
+      srcDark: "/images/driver-inspection-tool-mark-dark.png",
+      alt: "Driver inspection tool mark",
+      variant: "mark",
+    },
     links: [
       {
         label: "BBTech Laptop Tool case study",
