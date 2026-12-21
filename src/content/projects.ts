@@ -903,7 +903,7 @@ export const allProjects: Project[] = [
     affiliation: "BBTech (Blue Bee Technologies Sdn. Bhd.)",
     confidential: true,
     kind: "professional",
-    tier: "secondary",
+    tier: "connected",
     home: {
       line: "An inventory platform for a refurbished-laptop operation, grown from an Excel workflow into a connected web application.",
       points: [
@@ -3604,7 +3604,7 @@ export const allProjects: Project[] = [
     confidentialNotice:
       "Built for ERTH operations. Operational metrics and architectural patterns are documented; internal staff names and customer identification are protected.",
     kind: "professional",
-    tier: "connected",
+    tier: "secondary",
     image: {
       src: "/images/router-retest-distribution-mark.svg",
       alt: "ERTH Router Retest & Distribution mark",

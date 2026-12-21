@@ -16,7 +16,7 @@ import { Link } from "@/components/ui/link";
  * "Other work" list; any other project appears in that list.
  */
 const FEATURED_ORDER = [
-  "erth-router-distribution",
+  "itms",
   "rpoms-print-engine",
   "inspection-hub",
   "bbtech-laptop-tool",
