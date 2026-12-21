@@ -11,6 +11,11 @@ visitor, and anything a future developer must know. Git history has the detail.
   on About, the CV, Experience and the FAQ. Earlier dated milestones are
   unchanged. RPOMS `updated` set to 2026-12-21.
 
+### Added
+- Article: "A Production Build That Checks the Schema Instead of Migrating
+  It" (the read-only schema gate of the 15 December release), linked from
+  the earlier schema-stamps article.
+
 ## 2026-12-21 (Personal projects listed separately)
 
 ### Changed
