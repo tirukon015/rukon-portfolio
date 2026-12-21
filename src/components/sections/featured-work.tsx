@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -10,7 +9,20 @@ import type { UiDictionary } from "@/content/locales/en/ui";
 import { getI18n } from "@/lib/i18n/server";
 import { fill, plural } from "@/lib/i18n/text";
 import { Link } from "@/components/ui/link";
-import { pendingUi } from "@/content/locales/en/ui-pending";
+
+/**
+ * The featured blocks below the flagship, in this order. Every project listed
+ * here has the `connected` or `featured` tier, which keeps it out of the
+ * "Other work" list; any other project appears in that list.
+ */
+const FEATURED_ORDER = [
+  "erth-router-distribution",
+  "rpoms-print-engine",
+  "inspection-hub",
+  "bbtech-laptop-tool",
+  "erth",
+  "researchforge",
+];
 
 /**
  * Selected work, in three tiers.
@@ -23,9 +35,7 @@ export async function FeaturedWork() {
   const { t: ui, content } = await getI18n();
   const t = ui.featuredWork;
   const flagship = content.projectsByTier("flagship");
-  // The connected operational systems come first, in the order of the
-  // project list, then the other featured work. Same block for both.
-  const featured = [...content.projectsByTier("connected"), ...content.projectsByTier("featured")];
+  const featured = FEATURED_ORDER.map((slug) => content.project(slug)).filter((p): p is Project => Boolean(p));
   const secondary = content.projectsByTier("secondary");
 
   return (
@@ -72,6 +82,12 @@ function kindLabel(project: Project, t: UiDictionary["featuredWork"]): string | 
   return null;
 }
 
+function statusSummary(project: Project) {
+  const live = project.status?.filter((s) => s.state === "implemented").map((s) => s.label) ?? [];
+  const built = project.status?.filter((s) => s.state === "available").map((s) => s.label) ?? [];
+  return { live, built };
+}
+
 /**
  * The flagship block.
  *
@@ -84,6 +100,7 @@ function kindLabel(project: Project, t: UiDictionary["featuredWork"]): string | 
 async function Flagship({ project }: { project: Project }) {
   const { locale, t: ui, content } = await getI18n();
   const t = ui.featuredWork;
+  const { live, built } = statusSummary(project);
   const writing = content.postsForProject(project.slug);
   const href = `/work/${project.slug}`;
 
@@ -113,11 +130,11 @@ async function Flagship({ project }: { project: Project }) {
           <p className="mt-2 text-base text-text-muted">{project.fullName}</p>
 
           {/*
-            The homepage short form (`project.home.line`); the full summary is
-            on the overview and the case study.
+            The summary carries every fact the tagline does and more, so it is
+            the one paragraph here. The tagline is the case study's headline.
           */}
           <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg sm:leading-relaxed">
-            {project.home?.line ?? project.summary}
+            {project.summary}
           </p>
 
           <dl className="mt-8 grid max-w-xl grid-cols-1 gap-x-8 gap-y-4 border-t border-border pt-6 sm:grid-cols-2">
@@ -129,6 +146,18 @@ async function Flagship({ project }: { project: Project }) {
               <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.builtWith}</dt>
               <dd className="mt-1.5 text-sm text-text">{project.tech.slice(0, 6).join(", ")}</dd>
             </div>
+            {live.length > 0 ? (
+              <div>
+                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.liveInProduction}</dt>
+                <dd className="mt-1.5 text-sm text-text">{live.join(", ")}</dd>
+              </div>
+            ) : null}
+            {built.length > 0 ? (
+              <div>
+                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.builtNotLive}</dt>
+                <dd className="mt-1.5 text-sm text-text">{built.join(", ")}</dd>
+              </div>
+            ) : null}
           </dl>
 
           {project.facts && project.facts.length > 0 ? (
@@ -263,55 +292,33 @@ async function FlagshipVisual({ project }: { project: Project }) {
  * visual on the left so the two blocks alternate rather than stack alike.
  */
 async function Featured({ project }: { project: Project }) {
-  const { t: ui, content } = await getI18n();
-  const t = ui.featuredWork;
-  const related = (project.related ?? [])
-    .map((slug) => content.project(slug))
-    .filter((p): p is Project => Boolean(p));
+  const t = (await getI18n()).t.featuredWork;
   const href = `/work/${project.slug}`;
   const live = project.links?.find((l) => l.external);
 
   return (
     <Reveal>
       <article aria-labelledby={`work-${project.slug}`} className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        <div
-          className={`order-2 lg:order-1 lg:col-span-6 ${project.previewFigure ? "lg:flex lg:items-center" : ""}`}
-        >
+        <div className="order-2 lg:order-1 lg:col-span-6">
           {/*
             A surface rather than a card: no border, no shadow, the mark at a
             scale that reads as the project's identity rather than a favicon.
-            A project with a real screenshot (`previewFigure`) shows it instead.
+            Every featured block shows its mark here; a project's screenshot
+            (`previewFigure`) belongs to its overview page and the Work list.
           */}
-          {project.previewFigure ? (
-            <Link
-              href={href}
-              aria-label={`${project.name} overview`}
-              className="group block w-full overflow-hidden rounded-lg border border-border bg-bg-elevated shadow-[var(--shadow-card)] transition-colors hover:border-border-strong"
-            >
-              <Image
-                src={project.previewFigure.src}
-                alt={project.previewFigure.alt}
-                width={project.previewFigure.width}
-                height={project.previewFigure.height}
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="h-auto w-full transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.015]"
-              />
-            </Link>
-          ) : (
-            <div className="relative flex h-full min-h-64 items-center justify-center overflow-hidden rounded-lg bg-bg-elevated p-10 sm:min-h-80">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-accent-soft blur-3xl"
-              />
-              <ProjectMark
-                project={project}
-                width={360}
-                height={210}
-                className="relative h-28 w-auto object-contain sm:h-40"
-                fallbackClassName="relative font-mono text-3xl font-semibold tracking-tight text-text"
-              />
-            </div>
-          )}
+          <div className="relative flex h-full min-h-64 items-center justify-center overflow-hidden rounded-lg bg-bg-elevated p-10 sm:min-h-80">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-accent-soft blur-3xl"
+            />
+            <ProjectMark
+              project={project}
+              width={360}
+              height={210}
+              className="relative h-28 w-auto object-contain sm:h-40"
+              fallbackClassName="relative font-mono text-3xl font-semibold tracking-tight text-text"
+            />
+          </div>
         </div>
 
         <div className="order-1 lg:order-2 lg:col-span-6">
@@ -329,6 +336,7 @@ async function Featured({ project }: { project: Project }) {
             </Link>
           </h3>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-muted">{project.tagline}</p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-muted">{project.summary}</p>
 
           <dl className="mt-8 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-4 border-t border-border pt-6 sm:grid-cols-2">
             <div>
@@ -339,20 +347,6 @@ async function Featured({ project }: { project: Project }) {
               <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{t.builtWith}</dt>
               <dd className="mt-1.5 text-sm text-text">{project.tech.slice(0, 5).join(", ")}</dd>
             </div>
-            {related.length > 0 ? (
-              <div className="sm:col-span-2">
-                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-                  {pendingUi.work.relatedSystems}
-                </dt>
-                <dd className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-text">
-                  {related.map((p) => (
-                    <Link key={p.slug} href={`/work/${p.slug}`} className="transition-colors hover:text-accent-strong">
-                      {p.name}
-                    </Link>
-                  ))}
-                </dd>
-              </div>
-            ) : null}
           </dl>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">

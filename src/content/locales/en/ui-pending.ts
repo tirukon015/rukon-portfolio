@@ -8,9 +8,6 @@
  * moves it into `en/ui.ts` and the three translated dictionaries together.
  */
 export const pendingUi = {
-  work: {
-    relatedSystems: "Related systems",
-  },
   github: {
     repositories: "Repositories",
     publicRepositories: "Public",

@@ -3,6 +3,24 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-21 (Complete original homepage restored)
+
+### Changed
+- Homepage presentation now matches d47516d in full: `featured-work.tsx`,
+  `capabilities.tsx` and `github-activity.tsx` are the files from that
+  commit. Reverts the earlier changes of 2026-12-21 to those sections:
+  "Related systems" links, the Print Engine preview screenshot, the
+  shortened capability descriptions and the repository strip under the
+  GitHub calendar (the `/github` page itself is unchanged).
+- Original logos referenced again: Laptop Lifecycle Platform, E-Waste
+  Circularity Platform and the driver inspection tool, as in d47516d.
+- Featured order: Router Retest & Distribution, Print Engine, Inspection
+  Hub, Laptop Lifecycle Platform, E-Waste Circularity Platform,
+  ResearchForge (`FEATURED_ORDER`). ITMS moved to "Other work".
+- Kept: the two-sentence hero introduction, every content update since.
+- Translation: `/` is no longer an English fallback page (T-0008 not
+  required); T-0013 and T-0014 not required.
+
 ## 2026-12-21 (Original homepage design restored)
 
 ### Changed
