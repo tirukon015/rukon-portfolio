@@ -16,6 +16,18 @@ visitor, and anything a future developer must know. Git history has the detail.
   It" (the read-only schema gate of the 15 December release), linked from
   the earlier schema-stamps article.
 
+## 2026-12-21 (Personal projects listed separately)
+
+### Changed
+- Homepage: Inspection Hub moved from the featured blocks to Other work.
+  Personal projects (DriveKeep, SpenDrop, rukon-link, LinkNest, Neks
+  Cloud, Startup Research Hub) moved out of Other work into a
+  "Personal & hobby projects" list after it, in the same row style.
+- ITMS tagline, summary and first highlight now lead with its four API
+  integrations (Laptop Tool intake and Print Engine labels in production;
+  RPOMS delivery orders and Inspection Hub history tested on staging). Its
+  Inspection Hub link now opens the Hub case study.
+
 ## 2026-12-21 (ITMS featured again)
 
 ### Changed

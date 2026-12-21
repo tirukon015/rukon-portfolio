@@ -36,7 +36,7 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | Component | Anchor | Data | Notes |
 | --- | --- | --- | --- |
 | `hero.tsx` | `#hero` | `site.headline`, `statement`, `now`, `cvHref` | uses `CursorGrid`, `HeroSpotlight` |
-| `featured-work.tsx` | `#work` | flagship tier, then the slugs in `FEATURED_ORDER`, then the secondary tier | internal `Flagship`, `FlagshipVisual`, `Featured`, `SecondaryList`. The file as it was at d47516d (the original design, restored in full on 2026-12-21); the only change is `FEATURED_ORDER`. Featured blocks show the `ProjectMark`, tagline, summary, role and tech |
+| `featured-work.tsx` | `#work` | flagship tier, then the slugs in `FEATURED_ORDER`, then the secondary tier as two `SecondaryList`s: Other work (professional and university) and Personal & hobby projects (`kind: "personal-project"`) | internal `Flagship`, `FlagshipVisual`, `Featured`, `SecondaryList`. The file as it was at d47516d (the original design, restored in full on 2026-12-21); the only change is `FEATURED_ORDER`. Featured blocks show the `ProjectMark`, tagline, summary, role and tech |
 | `github-activity.tsx` | n/a | `lib/github/contributions.ts`, `lib/github/stats.ts` | server fetch; `HeatmapTooltip` (client); stats block (4 cards, language bar) renders only when its query succeeds |
 | `capabilities.tsx` | `#capabilities` | `content/skills.ts` `capabilities`, `stack` | evidence links resolve through `getProject()` |
 | `experience.tsx` | n/a | `content/experience.ts` | |
