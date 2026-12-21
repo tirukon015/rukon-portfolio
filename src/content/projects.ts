@@ -875,9 +875,9 @@ export const allProjects: Project[] = [
     updated: "2026-12-20",
     name: "ITMS",
     fullName: "ITMS: BBTech's inventory management and B2B operations platform, from an Excel workflow to a connected web application",
-    tagline: "An inventory workflow that started in Excel, moved to the web, and is becoming the system BBTech's other tools connect to.",
+    tagline: "The system the company's other tools connect to: four integrations over APIs, with the BBTech Laptop Tool, the Inspection Hub, the RPOMS Print Engine and RPOMS, two of them already in production.",
     summary:
-      "BBTech's inventory management system for its refurbished-laptop operation, and the platform it is turning into. It began as the BBTech Stock Tracker, an Excel workbook I worked on and maintained from July 2025. In 2026 another BBTech developer built the first web version in Next.js and Supabase, and since its release I have taken on more and more of its development: hardware intake from the BBTech Laptop Tool with a staff review queue, label printing through my RPOMS Print Engine, a customizable dashboard and warranty claims, and, on the current development branch, a B2B operations module for quotations, invoices, delivery and purchase orders, delivery orders sent from RPOMS, and laptop hardware history from the Inspection Hub. It is the project where most of my integration work now meets.",
+      "BBTech's inventory management system for its refurbished-laptop operation, and the hub its other systems connect to. Four integrations, each with its own API contract: the BBTech Laptop Tool sends every laptop's detected hardware to the ITMS intake API, with idempotent submissions and a staff review queue (in production since 8 November 2026); the RPOMS Print Engine prints device labels through its relay and reports the real printer result back (in production since 4 October 2026); RPOMS sends completed delivery orders over an HMAC-signed server-to-server API; and the Inspection Hub, the server I run on a self-hosted Ubuntu machine, gives ITMS each laptop's hardware history, scan requests and customer returns (these two on the development branch, tested on staging). ITMS also carries device lookup, warranty claims, a customizable dashboard and a B2B module for quotations, invoices, delivery and purchase orders. It began as the BBTech Stock Tracker, an Excel workbook I maintained from July 2025; another BBTech developer built the first web version in 2026, and I have developed its modules and integrations since.",
     category: "Systems / ERP / WMS",
     categorySlug: "systems",
     categories: ["Systems / ERP / WMS", "Web Apps / Software"],
@@ -954,7 +954,7 @@ export const allProjects: Project[] = [
           relation: "Hardware history; the Hub is in production",
           summary:
             "The Laptop Tool's server side keeps every laptop's scans and hardware changes. ITMS shows that history on the device, can request a new scan and opens customer returns, without letting Hub data create or change a device.",
-          slug: "bbtech-laptop-tool",
+          slug: "inspection-hub",
         },
       ],
     },
@@ -966,6 +966,7 @@ export const allProjects: Project[] = [
       { label: "Integrations (my work)", items: ["RPOMS Print Engine relay", "RPOMS delivery orders (HMAC-signed API)", "Inspection Hub hardware history", "BBTech Laptop Tool (API and offline QR)"] },
     ],
     highlights: [
+      "Four systems integrated with ITMS over APIs: Laptop Tool hardware intake and Print Engine label printing in production; RPOMS delivery orders (HMAC-signed) and Inspection Hub hardware history tested on staging",
       "The operation first ran on the BBTech Stock Tracker, a macro-enabled Excel workbook I enhanced with dynamic group SKU generation and automated VBA status logging",
       "The first web ITMS was built from that process by another BBTech developer in 2026; I moved from troubleshooting it to developing its new modules",
       "Laptop Tool intake went to production on 8 November 2026: idempotent submissions, hardware duplicate matching and a review queue, so no laptop enters inventory without a person approving it",
@@ -3098,7 +3099,7 @@ export const allProjects: Project[] = [
     affiliation: "BBTech (Blue Bee Technologies Sdn. Bhd.)",
     confidential: true,
     kind: "professional",
-    tier: "connected",
+    tier: "secondary",
     home: {
       line: "The server behind the laptop platform: inspection records, hardware change detection and an API that ITMS reads.",
       points: [
