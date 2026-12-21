@@ -13,6 +13,7 @@ export const post: BlogPost = {
   seoTitle: "Refusing Runtime DDL on Production: Schema Stamps and a Gate",
   relatedProjects: ["rpoms"],
   relatedPosts: [
+    "a-production-build-that-checks-the-schema-instead-of-migrating-it",
     "supabase-connection-pool-exhaustion-supavisor-production",
     "sharing-one-supabase-project-between-two-apps",
     "sorting-on-the-column-the-index-serves-250000-routers",
