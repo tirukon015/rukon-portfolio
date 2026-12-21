@@ -3,6 +3,14 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-21 (RPOMS release of 15 December)
+
+### Changed
+- RPOMS figures moved to the 15 December 2026 CI run: 3,692 tests passing
+  across 287 test files (was 3,666 and 286, 30 November); the same figure
+  on About, the CV, Experience and the FAQ. Earlier dated milestones are
+  unchanged. RPOMS `updated` set to 2026-12-21.
+
 ## 2026-12-21 (Personal projects listed separately)
 
 ### Changed
