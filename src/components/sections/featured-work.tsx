@@ -9,6 +9,7 @@ import type { UiDictionary } from "@/content/locales/en/ui";
 import { getI18n } from "@/lib/i18n/server";
 import { fill, plural } from "@/lib/i18n/text";
 import { Link } from "@/components/ui/link";
+import { pendingUi } from "@/content/locales/en/ui-pending";
 
 /**
  * The featured blocks below the flagship, in this order. Every project listed
@@ -18,7 +19,6 @@ import { Link } from "@/components/ui/link";
 const FEATURED_ORDER = [
   "itms",
   "rpoms-print-engine",
-  "inspection-hub",
   "bbtech-laptop-tool",
   "erth",
   "researchforge",
@@ -36,7 +36,11 @@ export async function FeaturedWork() {
   const t = ui.featuredWork;
   const flagship = content.projectsByTier("flagship");
   const featured = FEATURED_ORDER.map((slug) => content.project(slug)).filter((p): p is Project => Boolean(p));
-  const secondary = content.projectsByTier("secondary");
+  // Other work: professional and university projects. Personal and hobby
+  // projects get a list of their own after it, in the same row style.
+  const secondaryAll = content.projectsByTier("secondary");
+  const secondary = secondaryAll.filter((p) => p.kind !== "personal-project");
+  const personal = secondaryAll.filter((p) => p.kind === "personal-project");
 
   return (
     <section id="work" aria-label={t.ariaLabel} className="border-b border-border py-20 sm:py-24 lg:py-32">
@@ -65,7 +69,11 @@ export async function FeaturedWork() {
           ))}
 
           {(secondary.length > 0 || upcomingWork.length > 0) && (
-            <SecondaryList projects={secondary} upcoming={upcomingWork} />
+            <SecondaryList title={t.otherWork} projects={secondary} upcoming={upcomingWork} />
+          )}
+
+          {personal.length > 0 && (
+            <SecondaryList title={pendingUi.work.personalProjects} projects={personal} upcoming={[]} />
           )}
         </div>
       </Container>
@@ -382,13 +390,21 @@ async function Featured({ project }: { project: Project }) {
  * only a name is listed by name and says a write-up is to follow, which is the
  * truth, rather than being padded with a sentence nobody verified.
  */
-async function SecondaryList({ projects, upcoming }: { projects: Project[]; upcoming: WorkListItem[] }) {
+async function SecondaryList({
+  title,
+  projects,
+  upcoming,
+}: {
+  title: string;
+  projects: Project[];
+  upcoming: WorkListItem[];
+}) {
   const t = (await getI18n()).t.featuredWork;
   return (
     <Reveal>
       <div className="border-t border-border">
         <p className="pt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">
-          {t.otherWork}
+          {title}
         </p>
         <ul className="mt-2 divide-y divide-border">
           {projects.map((project) => {
