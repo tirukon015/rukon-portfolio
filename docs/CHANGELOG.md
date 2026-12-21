@@ -3,6 +3,13 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2026-12-21 (ITMS featured again)
+
+### Changed
+- ITMS is back in the second featured block, with its logo
+  (`itms-mark.png`, dark variant); Router Retest & Distribution moved to
+  "Other work".
+
 ## 2026-12-21 (Complete original homepage restored)
 
 ### Changed
