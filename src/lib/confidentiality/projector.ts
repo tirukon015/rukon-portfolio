@@ -3,7 +3,7 @@ import type { Project, CaseStudySection, CaseStudyFigure, HROverview, ProjectSta
 import type { ExperienceEntry } from "@/content/experience";
 import type { BlogPost, PostSection } from "@/content/posts/types";
 import type { FaqItem } from "@/content/faq";
-import { getPublicSlug, PROJECT_SLUG_MAPPINGS } from "./registry";
+import { getPublicSlug, OWNER_APPROVED_PUBLIC_NAMES, PROJECT_SLUG_MAPPINGS } from "./registry";
 
 /**
  * Centralized Projection Engine.
@@ -22,6 +22,14 @@ interface SanitizeOptions {
  * presented under two different names.
  */
 const PUBLIC_ROUTER_SYSTEM_NAME = "Router Retest & Distribution Operations System";
+
+const [LAPTOP_TOOL_NAME, ERTH_SITE_NAME] = OWNER_APPROVED_PUBLIC_NAMES;
+/**
+ * Placeholders (private-use characters) that carry an approved name through
+ * the business-name rules below untouched, restored at the end.
+ */
+const LAPTOP_TOOL_TOKEN = "\uE000";
+const ERTH_SITE_TOKEN = "\uE001";
 
 /** True when `offset` is where a sentence (or the whole string) begins. */
 function startsSentence(whole: string, offset: number): boolean {
@@ -62,6 +70,10 @@ export function sanitizeText(text: string, options: SanitizeOptions = {}): strin
     result = result.replace(new RegExp(`/work/${origSlug}(?=[/\\s)"'\`]|$)`, "g"), `/work/${pubSlug}`);
   }
 
+  // 1b. Owner-approved project titles pass through unchanged.
+  result = result.replace(/BBTech Laptop Tool/gi, LAPTOP_TOOL_TOKEN);
+  result = result.replace(/ERTH E-Waste Recycling Platform/gi, ERTH_SITE_TOKEN);
+
   // 2. Specific Compound & Programme Names
   result = result.replace(
     /Blue Bee Technologies\s*(?:Sdn\.\s*Bhd\.)?\s*,\s*ERTH\s*[×x]\s*Maxis\s*programme/gi,
@@ -82,10 +94,6 @@ export function sanitizeText(text: string, options: SanitizeOptions = {}): strin
 
   // 3a. Full tool names first: once the company's short name is replaced,
   // these compound names can no longer be recognised.
-  result = result.replace(
-    /BBTech Laptop Tool/gi,
-    "Laptop Lifecycle Platform"
-  );
   result = result.replace(
     /BBTech Laptop Inspection Tool/gi,
     "Laptop Driver Inspection & Repair Tool"
@@ -180,11 +188,8 @@ export function sanitizeText(text: string, options: SanitizeOptions = {}): strin
   result = result.replace(/\bERTH(?=\{)/g, "ORG");
   result = result.replace(/\b(A)n\s+ERTH\s+(Inventory|Storeroom)\b/gi, "$1 Partner $2");
   result = result.replace(/\bERTH\s+(Inventory|Storeroom)\b/g, "Partner $1");
-  result = result.replace(
-    /\bERTH(?=\s+(?:case study|project page)\b)/g,
-    "E-Waste Circularity Platform"
-  );
-  result = result.replace(/\[ERTH\]\(/g, "[E-Waste Circularity Platform](");
+  result = result.replace(/\bERTH(?=\s+(?:case study|project page)\b)/g, ERTH_SITE_TOKEN);
+  result = result.replace(/\[ERTH\]\(/g, `[${ERTH_SITE_TOKEN}](`);
   result = result.replace(
     /\bOn ERTH\b/g,
     "On the e-waste platform"
@@ -241,7 +246,7 @@ export function sanitizeText(text: string, options: SanitizeOptions = {}): strin
     );
   }
 
-  return result;
+  return result.split(LAPTOP_TOOL_TOKEN).join(LAPTOP_TOOL_NAME).split(ERTH_SITE_TOKEN).join(ERTH_SITE_NAME);
 }
 
 /**
@@ -298,11 +303,11 @@ export function projectProject(project: Project, isAuthorized: boolean): Project
   // Authentic project names (RPOMS, RPOMS Print Engine, RPOMS AI, ITMS) remain untouched.
   // Only business names (ERTH, BBTech) in titles are sanitized.
   if (project.slug === "erth") {
-    publicName = "E-Waste Circularity Platform";
-    publicFullName = "E-Waste Circularity Platform: website design, build, rebuild and optimization";
+    publicName = ERTH_SITE_NAME;
+    publicFullName = `${ERTH_SITE_NAME}: website design, build, rebuild and optimization`;
   } else if (project.slug === "bbtech-laptop-tool") {
-    publicName = "Laptop Lifecycle Platform";
-    publicFullName = "Laptop Lifecycle Platform: hardware identity, inspection, QC and traceability";
+    publicName = LAPTOP_TOOL_NAME;
+    publicFullName = `${LAPTOP_TOOL_NAME}: hardware identity, inspection, QC and traceability`;
   } else if (project.slug === "bbtech-laptop-inspection-tool") {
     publicName = "Automated Laptop Driver Inspection & Repair Tool";
     publicFullName = "Automated Laptop Driver Inspection & Repair Tool: driver inspection and official-source repair";

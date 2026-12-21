@@ -133,6 +133,12 @@ Confidential names are shown only to a visitor with an approved access request
 magic link → session cookie). The owner signs in to the admin dashboard with a
 password.
 
+Exception (owner decision, 2026-12-21): two project titles match the names in
+their own logos and are public, exactly as written: "BBTech Laptop Tool" and
+"ERTH E-Waste Recycling Platform" (`OWNER_APPROVED_PUBLIC_NAMES` in
+`lib/confidentiality/registry.ts`). Every other mention of either business is
+still anonymized, and the leak scans strip only those exact strings.
+
 | Secret | Protects | Minimum | If missing or invalid in production |
 | --- | --- | --- | --- |
 | `ACCESS_SECRET` | Decision links, magic links, visitor session cookies (HMAC-SHA256) | 32 chars | `/api/access/request` answers 503; approvals answer 503; no link or session verifies |
