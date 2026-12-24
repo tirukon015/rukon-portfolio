@@ -129,6 +129,7 @@ export const footer = {
     "laptop-lifecycle-platform",
     "itms",
     "inspection-hub",
+    "infrastructure-operations-center",
     "router-retest-distribution",
   ],
   aiLinks: [

@@ -3069,7 +3069,7 @@ export const allProjects: Project[] = [
     seoTitle: "Inspection Hub: Laptop Inspection History & Hardware API",
     seoDescription: "An ASP.NET Core and PostgreSQL server for laptop inspections: hardware history, change detection, remote scans and an API that ITMS reads. In production.",
     published: "2026-12-21",
-    updated: "2026-12-21",
+    updated: "2026-12-24",
     name: "Inspection Hub",
     fullName: "Inspection Hub: central inspection records, hardware history and integration API for refurbished laptops",
     tagline: "The server where every laptop inspection lands, every hardware change is noticed, and other systems ask what a laptop really contains.",
@@ -3089,7 +3089,8 @@ export const allProjects: Project[] = [
         "Stores every hardware snapshot unchanged and lists replaced, added, removed and worn parts for a person to review",
         "Read API for ITMS: laptops by serial or part serial, scans, changes, online state, scan requests and returns",
         "Nightly checksummed backups with a tested, checksum-verified restore",
-        "312 automated Hub tests run on every change (release 2.10.0, 19 December 2026)",
+        "Added role-based access, Help & Support with email notification and full test traceability in releases 2.11.0 to 2.18.2",
+        "385 automated Hub tests run on every change (release 2.18.2, 23 December 2026)",
       ],
       technologies: ["C#", "ASP.NET Core 8", "PostgreSQL", "nginx", "Cloudflare Tunnel", "systemd", "xUnit"],
     },
@@ -3106,7 +3107,7 @@ export const allProjects: Project[] = [
         "ASP.NET Core 8 and PostgreSQL on a self-hosted Ubuntu server, in production since 5 December 2026",
         "Keeps every hardware scan and flags replaced, added or worn parts for review",
         "Remote scan requests and customer-return evidence for ITMS",
-        "312 automated Hub tests on every change",
+        "385 automated Hub tests on every change",
       ],
     },
     ecosystem: {
@@ -3181,15 +3182,23 @@ export const allProjects: Project[] = [
         heading: "Running it",
         body: [
           "The Hub runs on a self-hosted Ubuntu server as its own account and hardened systemd service, listening only on a loopback port behind nginx and a Cloudflare Tunnel that provides TLS. It is shipped as a self-contained build, so the server needs no .NET runtime, and its database migrations are embedded, additive and applied at start.",
-          "Backups run nightly: a database dump and the release store, each with a SHA-256 checksum, keeping fourteen. Restores are checksum-verified into an empty database. Each release has its own deployment record, up to 2.10.0 on 19 December 2026.",
+          "Backups run nightly: a database dump and the release store, each with a SHA-256 checksum, keeping fourteen. Restores are checksum-verified into an empty database. Each release has its own deployment record and release notes; the live Hub runs release 2.18.2 of 23 December 2026, and each update is checked by comparing every existing table before and after it.",
         ],
+      },
+      {
+        heading: "From 2.11.0 to 2.18.2",
+        body: [
+          "Between 20 and 23 December 2026 the Hub went from 2.10.0 to 2.18.2. Every attempt of every test now reaches the Hub, not only the last result in a sealed inspection: who ran it and when, repair notes, the selected tests and the decisions. Together with snapshots of what ITMS reports, that gives each laptop a full history and each employee an activity record. The administration side gained USB editing and bulk actions, protection against duplicate registrations, lifecycle counts and a submission history with retry.",
+          "Access became role-based: a Super Admin decides per role whether it may open the Hub, make changes or download the Laptop Tool, the server checks it on every page and form, and every change is written to the activity history. Downloads of the Laptop Tool moved behind sign-in and are recorded. A Help & Support area lets everyone who can sign in report a problem with up to five images, follow it and reopen it, while the people who handle reports answer, assign and prioritise them and are told by email. Employees can be deleted for good without losing their past inspections or the audit trail.",
+        ],
+        note: "Email delivery to a real mailbox has not been exercised yet, because the live Hub has no SMTP settings.",
       },
     ],
     status: [
       {
         label: "Inspection Hub server",
         state: "implemented",
-        detail: "In production since 5 December 2026; deployment records in the repository up to release 2.10.0 (19 December 2026).",
+        detail: "In production since 5 December 2026; live on release 2.18.2 (23 December 2026), as recorded in its release notes.",
       },
       {
         label: "Hardware history and change detection",
@@ -3204,11 +3213,16 @@ export const allProjects: Project[] = [
       {
         label: "Automated tests",
         state: "implemented",
-        detail: "312 Hub tests run on every change, as recorded in the repository at release 2.10.0.",
+        detail: "385 Hub tests run on every change, as recorded in the release notes of 2.18.2.",
+      },
+      {
+        label: "Role-based access and Help & Support",
+        state: "implemented",
+        detail: "Released in 2.17.0 and 2.18.0 to 2.18.2 (22 and 23 December 2026). Email notification works through the Hub's SMTP settings, which the live Hub does not have yet.",
       },
     ],
     facts: [
-      { value: "312", label: "automated Hub tests" },
+      { value: "385", label: "automated Hub tests" },
       { value: "5 Dec 2026", label: "in production since" },
     ],
     limitations: [
@@ -3228,16 +3242,161 @@ export const allProjects: Project[] = [
   },
 
   {
+    slug: "infrastructure-operations-center",
+    seoTitle: "Infrastructure Operations Center: Self-Hosted Server Monitoring",
+    seoDescription: "A self-hosted operations center for servers, websites and backups: live map, to-do list per server, incidents with causes, browser terminal and role-based access.",
+    published: "2026-12-24",
+    updated: "2026-12-24",
+    name: "Infrastructure Operations Center",
+    fullName: "Infrastructure Operations Center: self-hosted monitoring, incidents and server operations",
+    tagline: "One screen to watch the company's servers, websites and backups, see what needs doing, and do it.",
+    summary:
+      "A self-hosted network and infrastructure operations center I built for my employer in December 2026. It shows every server on a live map with its connections and fallbacks, keeps a to-do list per server (updates, restarts, failed services, filling disks, certificates), opens incidents that say why something failed, and lets an operator update a server or open a terminal from the browser, within the rights their role allows. A Node.js and React application on PostgreSQL, with Prometheus, Alertmanager, Blackbox Exporter and Grafana behind its own sign-in, run with Docker Compose. Released as 1.0.0 on 24 December 2026 and watching three real servers.",
+    category: "Web Apps / Software",
+    categorySlug: "web-apps",
+    categories: ["Web Apps / Software", "Systems / ERP / WMS"],
+    hrOverview: {
+      valueProposition:
+        "A self-hosted operations center that monitors servers, websites and backups, explains failures and lets operators act from the browser with per-server rights.",
+      role: "Sole Developer",
+      roleScope: "Architecture, Fastify API and status engine, React operator UI, PostgreSQL schema, Prometheus and Alertmanager configuration, server agent, Docker Compose deployment, security and documentation",
+      context: "Blue Bee Technologies, Cyberjaya. Internal operations tooling for the company's servers.",
+      highlights: [
+        "Built and released version 1.0.0 in two days (23 and 24 December 2026), in production on three real servers",
+        "Every API and Grafana request passes the application's own sign-in; Grafana has no login form of its own",
+        "Incidents record the evidence behind them: the PromQL, the sample time and the figures just before the failure",
+        "67 of 67 acceptance and failure-simulation checks passed, including a simulated HTTP 500 detected in 28 seconds",
+        "No passwords, keys, servers or addresses in the repository: an installer generates them on the machine",
+      ],
+      technologies: ["Node.js", "Fastify", "React", "Vite", "PostgreSQL", "Prometheus", "Alertmanager", "Grafana", "Docker Compose"],
+    },
+    role: "Sole Developer",
+    roleScope: "Architecture, Fastify API and status engine, React operator UI, PostgreSQL schema, Prometheus and Alertmanager configuration, server agent, Docker Compose deployment, security and documentation",
+    period: "December 2026 – present (1.0.0 released 24 December 2026)",
+    affiliation: "Blue Bee Technologies Sdn. Bhd.",
+    confidential: true,
+    kind: "professional",
+    tier: "secondary",
+    home: {
+      line: "A self-hosted operations center: live server map, to-do list per server, incidents with causes and a browser terminal.",
+      points: [
+        "Node.js, React and PostgreSQL with Prometheus, Alertmanager and Grafana behind one sign-in",
+        "To-do list per server: updates, restarts, failed services, disks and certificates",
+        "Incidents that record why something failed, with the figures just before",
+        "67 of 67 acceptance checks passed; 1.0.0 released 24 December 2026",
+      ],
+    },
+    tech: ["Node.js", "Fastify", "React", "Vite", "PostgreSQL", "Prometheus", "Alertmanager", "Blackbox Exporter", "Grafana", "Docker Compose", "Cloudflare Tunnel"],
+    techGroups: [
+      { label: "Application", items: ["Node.js 22", "Fastify 5", "React with Vite", "WebSocket terminal over SSH"] },
+      { label: "Monitoring", items: ["Prometheus", "Alertmanager", "Blackbox Exporter (HTTP, TCP, ICMP, DNS)", "node and PostgreSQL exporters", "Grafana behind an auth proxy"] },
+      { label: "Data", items: ["PostgreSQL 17", "Inventory, incidents and audit log", "Checked daily backups"] },
+      { label: "Operations", items: ["Docker Compose with internal networks", "Cloudflare Tunnel, no inbound port", "Server agent for Debian and Ubuntu"] },
+    ],
+    highlights: [
+      "A capability that is not configured for a server is shown as not monitored; it never counts as healthy",
+      "Incidents open by themselves, group by dependency, and cannot be resolved while the check still fails",
+      "The Update button updates one server or all, one after another, and never restarts a server",
+      "Restart reasons are reported: a person, a power cut, memory, disk or network, with the figures just before",
+      "Access per server: look only, helper, operator, admin, or exactly the rights ticked",
+    ],
+    workflow: [
+      "A server is added and its agent installed",
+      "Prometheus and probes collect its figures",
+      "The status engine turns them into a state with evidence",
+      "Failures open incidents and alerts; work appears on the to-do list",
+      "An operator acts from the browser: update, terminal, acknowledge, resolve",
+    ],
+    sections: [
+      {
+        heading: "Overview",
+        body: [
+          "The company runs several servers that carry its business systems, websites and backups. Before this project, finding out that something was wrong meant someone noticing it. The operations center puts all of it on one screen: a live map of the servers with their connections and fallback servers, a to-do list per server, incidents, performance graphs and backup checks, sized for a 24 to 35 inch wall display.",
+          "It is installed on a Linux machine with Docker and the Compose plugin. A new installation knows only the machine it runs on; every server, website, network device and backup job is added by a person, and nothing is sample data.",
+        ],
+        note: "Internal company software. This page describes its design and behaviour; hosts, addresses, credentials and data are not shown.",
+      },
+      {
+        heading: "Architecture",
+        body: [
+          "The application is a Fastify API with a status engine and a React operator interface. It stores inventory, incidents and the audit log in PostgreSQL, asks Prometheus for figures in PromQL, and writes the targets Prometheus and the Blackbox Exporter read. Alertmanager sends alerts back to the application through an authenticated webhook.",
+          "The containers sit on internal Docker networks with no published ports except the application's, which listens on the loopback address behind a Cloudflare Tunnel. Grafana is reached only through the application, which passes the signed-in user, so every API and dashboard request passes the same sign-in. Container figures come from the application's own read-only exporter through a socket proxy that allows only reads.",
+        ],
+      },
+      {
+        heading: "Status, incidents and the to-do list",
+        body: [
+          "A server's state is derived from evidence, and the evidence is shown: the query, the time of the sample and the target's state. A capability that is not configured is shown as not monitored instead of healthy. When a check fails, an incident opens by itself, is grouped with the failures it depends on, and stays open while the check fails; recovery marks it mitigated, and a person resolves it with a root cause.",
+          "The to-do list per server is fed by an agent that reports pending updates, needed restarts, failed services, filling disks and expiring certificates, each with the command that helps. Restart reasons say who restarted a server, or whether it was a power cut, memory, disk or network, with the figures just before.",
+        ],
+      },
+      {
+        heading: "Acting from the browser",
+        body: [
+          "An operator can update one server or all of them, one after another; an update never restarts a server. A terminal in the browser opens tabs and splits on several servers at once. What each person may do is set per server: look only, helper, operator, admin, or exactly the rights ticked, and every action is written to the audit log.",
+          "Sign-in is by password or Google. Notifications go by email or Telegram once configured, alongside sounds on the wall display, maintenance windows that show a server as under maintenance rather than down, and an API.",
+        ],
+      },
+      {
+        heading: "Testing and release",
+        body: [
+          "An acceptance and failure-simulation suite covers access control, onboarding, live telemetry, incidents, alerts and maintenance. On the final run 67 of 67 checks passed: a simulated HTTP 500 turned the target critical in 28 seconds, a stopped exporter was detected, and an incident could not be resolved while its check still failed. Everything the suite creates is marked as test data and removed at the end.",
+          "Version 1.0.0 was released on 24 December 2026. The repository holds no passwords, keys, servers or addresses: the installer generates the passwords on the machine and shows the first sign-in once, and site values live in files git ignores. The operations center backs itself up every night and verifies a restore every week.",
+        ],
+      },
+    ],
+    status: [
+      {
+        label: "Operations center 1.0.0",
+        state: "implemented",
+        detail: "Released 24 December 2026 and watching three real servers with the agent installed.",
+      },
+      {
+        label: "Acceptance and failure simulation",
+        state: "implemented",
+        detail: "67 of 67 checks passed on the final run.",
+      },
+      {
+        label: "Business systems and websites",
+        state: "not-connected",
+        detail: "The company's business systems and websites are not in the inventory yet; their endpoints have not been supplied.",
+      },
+      {
+        label: "Email and Telegram notifications",
+        state: "available",
+        detail: "Built and tested; off until the company's mail and Telegram settings are entered.",
+      },
+    ],
+    facts: [
+      { value: "67/67", label: "acceptance checks passed" },
+      { value: "3", label: "real servers monitored" },
+    ],
+    limitations: [
+      "Internal company software: no public address, screenshot or data.",
+      "All probes start from the operations center's own host, and it cannot report its own outage; an external uptime check is recommended.",
+      "A single instance, without high availability; backups stay on its host until an off-site copy is set up.",
+      "Server updates cover Debian and Ubuntu; SNMP network devices, Windows exporters and logs are prepared but not yet in use.",
+    ],
+    confidentialNotice:
+      "Built for the company's own infrastructure. The design, behaviour and test results are described; servers, addresses, credentials and data are omitted.",
+    roadmap: [
+      "Add the business systems and websites to the inventory.",
+      "Turn on email and Telegram notifications and an off-site backup copy.",
+      "Bring SNMP network devices and logs into use.",
+    ],
+  },
+
+  {
     slug: "bbtech-laptop-tool",
     seoTitle: "BBTech Laptop Tool: Identity, QC & Traceability",
     seoDescription: "A portable Windows platform for refurbished laptops: SMBIOS hardware identity, diagnostics, SSD and battery health, QC and traceability, feeding ITMS.",
     published: "2026-10-20",
-    updated: "2026-12-20",
+    updated: "2026-12-24",
     name: "BBTech Laptop Tool",
     fullName: "BBTech Laptop Tool and Inspection Hub: Portable Hardware QC, SMBIOS Identity and Laptop Traceability",
     tagline: "A portable Windows platform, run from a USB drive, that identifies, tests and traces every refurbished laptop, with its own production server.",
     summary:
-      "A portable Windows utility built with C# and WPF on .NET Framework 4.7.2 for refurbishment technicians. Replaces error-prone manual spec typing with direct Win32 WMI and SMBIOS extraction for motherboard serials, UUIDs, CPU, RAM, battery health, and drive SMART metrics. Maintains an encrypted on-device inspection journal in ProgramData, generates standardized QC passes, and bridges physical hardware to the ITMS inventory web application. Since v1.4.0 it is paired with a central server, now the Inspection Hub: an ASP.NET Core API with PostgreSQL that has run in production since 5 December 2026 and keeps each laptop's hardware history, scans, QC decisions and returns, and passes laptops on to ITMS. Release 2.10.0 (19 December 2026) runs 312 Hub and 1,300 Laptop Tool tests on every change.",
+      "A portable Windows utility built with C# and WPF on .NET Framework 4.7.2 for refurbishment technicians. Replaces error-prone manual spec typing with direct Win32 WMI and SMBIOS extraction for motherboard serials, UUIDs, CPU, RAM, battery health, and drive SMART metrics. Maintains an encrypted on-device inspection journal in ProgramData, generates standardized QC passes, and bridges physical hardware to the ITMS inventory web application. Since v1.4.0 it is paired with a central server, now the Inspection Hub: an ASP.NET Core API with PostgreSQL that has run in production since 5 December 2026 and keeps each laptop's hardware history, scans, QC decisions and returns, and passes laptops on to ITMS. Since 2.15.0 it also runs Final Testing before delivery and marks laptops as shipped in ITMS. Release 2.18.2 (23 December 2026) runs 385 Hub tests and the Laptop Tool's Windows unit tests on every change.",
     category: "Systems / ERP / WMS",
     categorySlug: "systems",
     categories: ["Systems / ERP / WMS"],
@@ -3252,7 +3411,7 @@ export const allProjects: Project[] = [
         "Eliminated manual spec-entry errors by extracting immutable hardware identity directly from BIOS/SMBIOS",
         "Architected encrypted on-device JSON audit journal to detect recurrent returns and prevent tampering",
         "The v1.6.0 release notes record 771 client tests and 23 server tests passing on 25 November 2026, validating hardware parsing, validation rules, and crypto storage",
-        "Took the Inspection Hub to production on 5 December 2026 and released versions 2.3.0 to 2.10.0 in December: hardware history, remote scans, returns, QC approvers and ITMS submission",
+        "Took the Inspection Hub to production on 5 December 2026 and released versions 2.3.0 to 2.18.2 in December: hardware history, remote scans, returns, QC approvers, ITMS submission, Final Testing before delivery and role-based access",
       ],
       technologies: ["C#", ".NET Framework 4.7.2", "WPF", "Win32 WMI / SMBIOS", "xUnit", "AES Encryption"],
     },
@@ -3275,7 +3434,8 @@ export const allProjects: Project[] = [
         "Hardware identity from SMBIOS: serial number, system UUID and mainboard serial",
         "Hardware diagnostics, battery health and SSD health in one inspection",
         "QC gate, sealed inspection records and team performance reporting",
-        "1,300 automated tests; release 2.10.0 in December 2026"
+        "Final Testing before delivery and Mark as Shipped, checked against ITMS",
+        "Release 2.18.2 in December 2026, tested on every change"
       ]
     },
     facts: [
@@ -3349,7 +3509,16 @@ export const allProjects: Project[] = [
           "In December 2026 the server became the bbtech Inspection Hub and went to production on 5 December. Version 2.2.0 redesigned the platform around sealed records on the USB drive, a second sync API, enrollment codes and a relay to ITMS. Versions 2.3.0 to 2.10.0, released between 13 and 19 December, added hardware history with change detection, remote scan requests and customer returns, QC approvers and a final QC step, per-USB permission to send laptops straight to ITMS, a guided Connections page, two-step sign-in and a code-signing pipeline.",
           "ITMS reads the Hub's hardware history through its own API and never lets Hub data create or change a device; that side is described on the ITMS case study. Release 2.10.0 runs 312 Hub tests and 1,300 Laptop Tool tests on every change.",
         ],
-        note: "The Windows tool is not code-signed yet, so 2.10.0 ships as an unsigned preview and the stable update channel still offers 2.2.0. Acceptance on real laptops and USB drives, and a real ITMS submission, are still to be done.",
+        note: "The Windows tool is not code-signed yet, so every release since 2.10.0 ships as an unsigned preview and the stable update channel still offers 2.2.0. Acceptance on real laptops and USB drives, and a real ITMS submission, are still to be done.",
+      },
+      {
+        heading: "Final Testing before delivery",
+        body: [
+          "Releases 2.11.0 to 2.18.2, between 20 and 23 December 2026, added a second workflow for the end of a laptop's journey. Final Testing is opened from Home, TEST or DETECT and always shows its steps: Final Testing, Approval, Ready for Shipment, Shipped. The laptop is found in ITMS by its ITMS ID, Stock ID or hardware serial, never by model name, and the person at the bench confirms that the record is the laptop in front of them; a different hardware serial stops the work.",
+          "The checklist comes from ITMS, with Pass, Fail, Not tested and N/A, and the tool's usual test screens can run inside it to fill in an item. The tester is chosen by name from the Hub's employee list; outside the E-Commerce team a person types their full name to confirm. Approval waits for a different person in ITMS, and Mark as Shipped sends one shipment event per laptop round, so a retry never ships twice. Everything is saved on the USB drive before it is sent. The Final Testing client was checked against the ITMS test website in 45 checks, all passing.",
+          "The same releases brought back the coloured QC design, a simple touchpad test with an optional advanced one, a sales channel chosen by QC and sent to ITMS, and full memory and drive details in what ITMS receives.",
+        ],
+        note: "Final Testing needs an ITMS with its matching update; with an older ITMS the tool says so and sends nothing. It has not yet been run on a physical laptop against the live ITMS.",
       },
       {
         heading: "Testing and Verification",
@@ -3401,9 +3570,14 @@ export const allProjects: Project[] = [
         detail: "In production since 5 December 2026; deployment records in the repository up to release 2.10.0 (19 December 2026).",
       },
       {
-        label: "Laptop Tool 2.10.0 for Windows",
+        label: "Laptop Tool 2.18.2 for Windows",
         state: "available",
-        detail: "Released 19 December 2026 as an unsigned preview; the stable update channel offers 2.2.0 until the tool is code-signed.",
+        detail: "Released 23 December 2026 as an unsigned preview; the stable update channel offers 2.2.0 until the tool is code-signed. Downloads are inside the Hub, for signed-in people whose role allows it.",
+      },
+      {
+        label: "Final Testing before delivery and Mark as Shipped",
+        state: "available",
+        detail: "Released in 2.15.0 and reworked in 2.16.0 (22 December 2026); checked against the ITMS test website, not yet on a physical laptop with the live ITMS.",
       },
     ],
     limitations: [

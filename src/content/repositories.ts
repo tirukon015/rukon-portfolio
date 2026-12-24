@@ -41,6 +41,13 @@ export const repositoryOverrides: Record<string, RepositoryOverride> = {
     projectSlug: "erth",
     withhold: true,
   },
+  "network-infrastructure-operations": {
+    title: "Infrastructure Operations Center",
+    description:
+      "Self-hosted monitoring and operations for servers, websites and backups (Node.js, React, PostgreSQL, Prometheus, Grafana).",
+    projectSlug: "infrastructure-operations-center",
+    withhold: true,
+  },
   tirukon015: {
     title: "GitHub profile",
     description: "The README shown on my GitHub profile.",
