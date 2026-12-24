@@ -67,6 +67,9 @@ export function isPageTranslated(locale: Locale, path: string): boolean {
 
   if (path === "/") return Boolean(c.about && c.capabilities && c.stack && c.experience) && LAUNCH_PROJECTS.every(project);
   if (path === "/cv") return Boolean(c.cv);
+  // Repository names and descriptions are shown as written on GitHub; the
+  // page itself (headings, labels, filters) is the translated part.
+  if (path === "/github") return Boolean(c.ui.githubPage && c.ui.github);
   if (path === "/work") return Boolean(c.projectCategories && c.experiments) && publicProjects.every((p) => project(p.slug));
   const work = /^\/work\/([^/]+)(\/case-study)?$/.exec(path);
   if (work) return project(work[1]);
