@@ -27,6 +27,11 @@ machines, and a flaky check gets ignored. They catch a real regression (a large
 dependency on every page, an LCP image hidden behind JavaScript, a layout
 shift), not a two-point dip.
 
+A run that ends in a Lighthouse runtime error (such as `NO_NAVSTART`, when
+Chrome fails to record the trace) is tried up to three times before the check
+fails; Lighthouse's own message says to run it again. A slow page is never
+retried: it fails on its figures.
+
 ## When a check fails
 
 1. Find what grew: compare the per-route table with the one above.

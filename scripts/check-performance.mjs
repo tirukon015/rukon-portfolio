@@ -77,11 +77,22 @@ if (process.argv.includes("--lighthouse")) {
   for (const route of lh.routes) {
     const runs = [];
     for (let i = 0; i < lh.runs; i++) {
-      let out;
-      try {
-        out = execFileSync("npx", ["-y", "lighthouse@12.8.2", BASE + route, "--quiet", "--only-categories=performance", "--output=json", "--output-path=stdout",
-          "--chrome-flags=--headless=new --no-sandbox"], { encoding: "utf8", maxBuffer: 64 << 20, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
-      } catch (error) {
+      let out, error;
+      // Chrome on CI runners sometimes fails to record the trace (NO_NAVSTART),
+      // which Lighthouse itself says to answer by running again. Only that kind
+      // of error is retried; a slow page still fails on its figures below.
+      for (let attempt = 1; attempt <= 3 && !out; attempt++) {
+        try {
+          out = execFileSync("npx", ["-y", "lighthouse@12.8.2", BASE + route, "--quiet", "--only-categories=performance", "--output=json", "--output-path=stdout",
+            "--chrome-flags=--headless=new --no-sandbox"], { encoding: "utf8", maxBuffer: 64 << 20, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+        } catch (e) {
+          error = e;
+          const text = String(e.stderr || e.message);
+          if (!/run Lighthouse again|NO_NAVSTART|NO_FCP|PROTOCOL_TIMEOUT/.test(text)) break;
+          console.log(`lighthouse ${route}: run ${i + 1} attempt ${attempt} hit a Lighthouse runtime error, trying again`);
+        }
+      }
+      if (!out) {
         fail(`${route}: Lighthouse did not run: ${String(error.stderr || error.message).trim().split("\n").slice(-3).join(" | ").slice(0, 400)}`);
         break;
       }
