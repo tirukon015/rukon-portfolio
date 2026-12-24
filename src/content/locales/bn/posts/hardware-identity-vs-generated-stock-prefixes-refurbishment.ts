@@ -66,9 +66,9 @@ export const text: TextOverlay<BlogPost> = {
       ],
     },
     {
-      "heading": "সেতু তৈরি: Laptop QC & SMBIOS Tool",
+      "heading": "সেতু তৈরি: BBTech Laptop Tool",
       "body": [
-        "পুরো ওয়েব অ্যাপ্লিকেশনের database শূন্য থেকে নতুন করে না বানিয়ে এই পরিচয়ের অমিল সমাধান করতে আমরা তৈরি করেছি [Laptop QC & SMBIOS Tool](/work/laptop-qc-tool), একটি portable .NET Framework ডেস্কটপ ইউটিলিটি, যা সরাসরি টেকনিশিয়ানের USB ড্রাইভ থেকে চলার জন্য ডিজাইন করা।",
+        "পুরো ওয়েব অ্যাপ্লিকেশনের database শূন্য থেকে নতুন করে না বানিয়ে এই পরিচয়ের অমিল সমাধান করতে আমরা তৈরি করেছি [BBTech Laptop Tool](/work/laptop-lifecycle-platform), একটি portable .NET Framework ডেস্কটপ ইউটিলিটি, যা সরাসরি টেকনিশিয়ানের USB ড্রাইভ থেকে চলার জন্য ডিজাইন করা।",
         "পরিদর্শনাধীন কোনো ল্যাপটপে লাগালে টুলটি native Win32 WMI ও SMBIOS interface দিয়ে সিস্টেমের firmware-এ query করে চারটি অপরিবর্তনীয় হার্ডওয়্যার বৈশিষ্ট্য বের করে:",
         {
           "items": [

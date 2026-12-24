@@ -6,7 +6,6 @@ import { Link } from "@/components/ui/link";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TranslationNotice } from "@/components/ui/translation-notice";
 import { RepositoryDirectory } from "@/components/github/repository-directory";
-import { pendingUi } from "@/content/locales/en/ui-pending";
 import { site } from "@/content/site";
 import { getRepositoryOverview, REPOSITORIES_REVALIDATE } from "@/lib/github/repositories";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
@@ -18,11 +17,10 @@ import { graph, pageUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
 export const revalidate = 21600;
 void REPOSITORIES_REVALIDATE;
 
-const t = pendingUi.githubPage;
-
 export async function generateMetadata(): Promise<Metadata> {
-  const { locale } = await getI18n();
-  return pageMetadata({ locale, path: "/github", title: t.seoTitle, description: t.description });
+  const { locale, t } = await getI18n();
+  const page = t.githubPage;
+  return pageMetadata({ locale, path: "/github", title: page.seoTitle, description: page.description });
 }
 
 /**
@@ -33,7 +31,9 @@ export async function generateMetadata(): Promise<Metadata> {
  * a language filter and sorting. Private repositories are counted, never named.
  */
 export default async function GithubPage() {
-  const { locale, content } = await getI18n();
+  const { locale, t: ui, content } = await getI18n();
+  const t = ui.githubPage;
+  const g = ui.github;
   const overview = await getRepositoryOverview();
   const url = pageUrl(locale, "/github");
   const prefix = `/${locale}`;
@@ -76,7 +76,7 @@ export default async function GithubPage() {
   });
 
   const dates = Object.fromEntries(
-    (overview?.repositories ?? []).map((r) => [r.key, fill(pendingUi.github.updated, { date: formatDate(r.pushedAt, locale) })])
+    (overview?.repositories ?? []).map((r) => [r.key, fill(g.updated, { date: formatDate(r.pushedAt, locale) })])
   );
 
   return (
@@ -112,11 +112,11 @@ export default async function GithubPage() {
               <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   ...(overview.total !== null && overview.total > overview.publicCount
-                    ? [{ label: pendingUi.github.repositories, value: overview.total }]
+                    ? [{ label: g.repositories, value: overview.total }]
                     : []),
-                  { label: pendingUi.github.publicRepositories, value: overview.publicCount },
-                  { label: pendingUi.github.stars, value: overview.stars },
-                  { label: pendingUi.github.forks, value: overview.forks },
+                  { label: g.publicRepositories, value: overview.publicCount },
+                  { label: g.stars, value: overview.stars },
+                  { label: g.forks, value: overview.forks },
                 ].map((f) => (
                   <div key={f.label} className="rounded-lg border border-border bg-bg-elevated px-4 py-3">
                     <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-text-faint">{f.label}</dt>
@@ -126,7 +126,7 @@ export default async function GithubPage() {
               </dl>
 
               <div className="mt-12">
-                <RepositoryDirectory repositories={overview.repositories} dates={dates} prefix={prefix} />
+                <RepositoryDirectory repositories={overview.repositories} dates={dates} prefix={prefix} ui={ui} />
               </div>
 
               {privateCount ? (

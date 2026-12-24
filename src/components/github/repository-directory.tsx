@@ -2,11 +2,8 @@
 
 import { useId, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, GitFork, Star } from "lucide-react";
-import { pendingUi } from "@/content/locales/en/ui-pending";
+import type { UiDictionary } from "@/content/locales/en/ui";
 import type { PublicRepository } from "@/lib/github/repositories";
-
-const t = pendingUi.githubPage;
-const g = pendingUi.github;
 
 type Sort = "updated" | "stars" | "name";
 
@@ -22,13 +19,17 @@ export function RepositoryDirectory({
   repositories,
   dates,
   prefix,
+  ui,
 }: {
   repositories: PublicRepository[];
   /** Formatted "Updated …" text per repository key, made on the server in the page's language. */
   dates: Record<string, string>;
   /** Language prefix for case-study links, e.g. "/en". */
   prefix: string;
+  ui: UiDictionary;
 }) {
+  const t = ui.githubPage;
+  const g = ui.github;
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState("");
   const [sort, setSort] = useState<Sort>("updated");

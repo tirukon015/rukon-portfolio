@@ -17,22 +17,6 @@
  * translated language.
  */
 export const STALE_TRANSLATIONS: readonly { path: string; row: string }[] = [
-  { path: "projects.itms", row: "T-0004" },
-  { path: "experience.0.bullets.3", row: "T-0005" },
-  { path: "projects.laptop-qc-tool", row: "T-0006" },
-  { path: "projects.e-waste-circularity-platform", row: "T-0009" },
-  { path: "posts.hardware-identity-vs-generated-stock-prefixes-refurbishment.sections.2.body.0", row: "T-0011" },
-  { path: "site.statement", row: "T-0012" },
-  { path: "about.paragraphs.2", row: "T-0016" },
-  { path: "experience.0.bullets.0", row: "T-0016" },
-  { path: "cv.experience.1.body", row: "T-0016" },
-  { path: "projects.rpoms.summary", row: "T-0016" },
-  { path: "projects.rpoms.hrOverview.highlights.8", row: "T-0016" },
-  { path: "projects.rpoms.highlights.7", row: "T-0016" },
-  { path: "projects.rpoms.sections.0.body.2", row: "T-0016" },
-  { path: "projects.rpoms.sections.16.body.0", row: "T-0016" },
-  { path: "projects.rpoms.sections.16.body.1", row: "T-0016" },
-  { path: "projects.rpoms.facts.0.value", row: "T-0016" },
 ];
 
 /**

@@ -51,6 +51,15 @@ export const text: TextOverlay<Project> = {
       },
     ],
   },
+  "home": {
+    "line": "Perkhidmatan cetakan berdiri sendiri yang menjadikan mana-mana PC dengan Chrome sebagai stesen label untuk NIIMBOT B1 Pro, digunakan oleh RPOMS dan ITMS.",
+    "points": [
+      "Dari pelayar ke pencetak melalui Web Bluetooth; laluan cetakan berfungsi secara luar talian",
+      "Label QR SKU kod bar dan SKU kumpulan pada templat tetap 50 × 30 mm",
+      "Halaman relay yang membolehkan aplikasi lain mencetak dan mendapatkan hasil sebenar kembali",
+      "Backend Node.js, TypeScript dan PostgreSQL pada pelayan Ubuntu yang dihoskan sendiri",
+    ],
+  },
   "tech": [
     "TypeScript",
     "React 19",

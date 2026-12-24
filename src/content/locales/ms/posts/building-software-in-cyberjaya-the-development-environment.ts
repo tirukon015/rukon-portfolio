@@ -21,7 +21,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Dari mana tulisan ini ditulis",
       "body": [
-        "Saya bekerja dari Cyberjaya, di Selangor, tidak jauh dari Kuala Lumpur. Saya sedang menamatkan B.Sc. dalam Teknologi Maklumat di University of Cyberjaya dan saya bekerja di sebuah syarikat teknologi Malaysia yang mantap, juga di Cyberjaya, di mana saya mengetuai bahagian sistem bagi program baik pulih penghala. Projek-projek di laman ini dibina di sini: [RPOMS](/work/rpoms), sistem operasi yang menjalankan program itu; halaman utama production untuk [National E-Waste Circularity Platform](/work/e-waste-circularity-platform), perkhidmatan e-sisa Malaysia dengan pusat serahan 24 jam di Cyberjaya; [ResearchForge](/work/researchforge), projek AI universiti; dan pemeriksa RPOMS AI.",
+        "Saya bekerja dari Cyberjaya, di Selangor, tidak jauh dari Kuala Lumpur. Saya sedang menamatkan B.Sc. dalam Teknologi Maklumat di University of Cyberjaya dan saya bekerja di sebuah syarikat teknologi Malaysia yang mantap, juga di Cyberjaya, di mana saya mengetuai bahagian sistem bagi program baik pulih penghala. Projek-projek di laman ini dibina di sini: [RPOMS](/work/rpoms), sistem operasi yang menjalankan program itu; halaman utama production untuk [ERTH E-Waste Recycling Platform](/work/e-waste-circularity-platform), perkhidmatan e-sisa Malaysia dengan pusat serahan 24 jam di Cyberjaya; [ResearchForge](/work/researchforge), projek AI universiti; dan pemeriksa RPOMS AI.",
         "Orang kadangkala bertanya apa yang diperlukan secara praktikal, jadi inilah persekitarannya seperti yang sebenarnya, dengan nombor dibaca daripada mesin dan bukan daripada ingatan. Tiada apa-apa yang luar biasa di sini. Itu sebahagian daripada maksudnya.",
       ],
     },
@@ -133,7 +133,7 @@ export const text: TextOverlay<BlogPost> = {
       "label": "Kajian kes RPOMS",
     },
     {
-      "label": "Kajian kes National E-Waste Circularity Platform",
+      "label": "Kajian kes ERTH E-Waste Recycling Platform",
     },
     {
       "label": "Kajian kes ResearchForge",

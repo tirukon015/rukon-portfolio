@@ -184,6 +184,7 @@ import { text as t179 } from "./why-system-maintenance-matters-after-deployment"
 import { text as t180 } from "./workbox-conflicting-precache-entries-empty-cache";
 import { text as t181 } from "./writing-a-page-ai-answer-engines-can-quote";
 import { text as t182 } from "./wrong-supabase-key-returns-200-and-zero-rows";
+import { text as t183 } from "./a-production-build-that-checks-the-schema-instead-of-migrating-it";
 
 export const posts = {
   "a-listing-page-from-2-5-seconds-to-20-ms-without-a-cache-layer": t0,
@@ -369,4 +370,5 @@ export const posts = {
   "workbox-conflicting-precache-entries-empty-cache": t180,
   "writing-a-page-ai-answer-engines-can-quote": t181,
   "wrong-supabase-key-returns-200-and-zero-rows": t182,
+  "a-production-build-that-checks-the-schema-instead-of-migrating-it": t183,
 };

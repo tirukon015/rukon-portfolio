@@ -8,7 +8,7 @@ export const text: TextOverlay<Project> = {
   "seoDescription": "Betriebsplattform für eine Router-Aufbereitungsanlage: Scan bei der Annahme, Packen in mehrere Kartons, QR-Lieferverfolgung und ein Append-only-Produktionsledger.",
   "fullName": "Router Production Operations Management System",
   "tagline": "Eine Betriebsplattform, in ihrer Form einem WMS/ERP ähnlich, die eine laufende Router-Aufbereitungslinie im Unternehmensumfeld steuert.",
-  "summary": "Die Betriebsplattform, die an einer laufenden Router-Aufbereitungslinie manuelle Tabellen abgelöst hat: tägliches Produktionsreporting, das beim Speichern den Bestand abbucht, Nachverfolgung auf Seriennummernebene von der Annahme in nummerierte Kartons bis zur Auslieferung, automatisch erzeugte Lieferpapiere aus der Word-Vorlage des Büros, QR-Verifizierungsportale für Kunden, elektronischer Liefernachweis (ePOD), Echtzeit-Überwachung im Control Center und ein Portal für Bestandsanfragen des Ecommerce-Teams. Allein von mir konzipiert, gebaut, deployt und gewartet als Anwendung mit Next.js, TypeScript und PostgreSQL (Supabase): rund 173,000 Zeilen TypeScript, 62 Seiten und 157 API-Route-Handler sowie 3,666 automatisierte Tests, die in der CI bestehen.",
+  "summary": "Die Betriebsplattform, die an einer laufenden Router-Aufbereitungslinie manuelle Tabellen abgelöst hat: tägliches Produktionsreporting, das beim Speichern den Bestand abbucht, Nachverfolgung auf Seriennummernebene von der Annahme in nummerierte Kartons bis zur Auslieferung, automatisch erzeugte Lieferpapiere aus der Word-Vorlage des Büros, QR-Verifizierungsportale für Kunden, elektronischer Liefernachweis (ePOD), Echtzeit-Überwachung im Control Center und ein Portal für Bestandsanfragen des Ecommerce-Teams. Allein von mir konzipiert, gebaut, deployt und gewartet als Anwendung mit Next.js, TypeScript und PostgreSQL (Supabase): rund 173,000 Zeilen TypeScript, 62 Seiten und 157 API-Route-Handler sowie 3,692 automatisierte Tests, die in der CI bestehen.",
   "hrOverview": {
     "valueProposition": "Full-Stack-Betriebsplattform für eine Router-Aufbereitungsanlage im Unternehmensumfeld: Scan bei der Annahme, Reinigung mit Echtzeit-Audiosignalen, Packen in mehrere Kartons, QR-Lieferverfolgung mit mobilem ePOD und ein Append-only-Produktionsledger.",
     "role": "Leiter IT-Systeme & Betrieb",
@@ -23,7 +23,7 @@ export const text: TextOverlay<Project> = {
       "Echtzeit-Audiosignale in sechs Scanmodulen im Lager integriert, die den Scandurchsatz erhöhen und den prüfenden Blick auf den Bildschirm überflüssig machen",
       "Registry auf Staging mit 250,000 Routern lastgetestet (indizierte erste Seite unter 1 ms); vollständiger Backup-Dump und Wiederherstellung an einer Produktionskopie nachgewiesen",
       "Architektur für mehrfache Nacharbeit an der Hardware, die Router durch zweite Reparaturen verfolgt, ohne ihre ursprüngliche Eingangsidentität zu verlieren",
-      "3,666 automatisierte Tests in 286 Testdateien bestehen in der CI (30. November 2026), einschließlich echtem SQL gegen In-Process-PostgreSQL (PGlite)",
+      "3,692 automatisierte Tests in 287 Testdateien bestehen in der CI (15. Dezember 2026), einschließlich echtem SQL gegen In-Process-PostgreSQL (PGlite)",
     ],
     "technologies": [
       "Next.js 15",
@@ -41,6 +41,15 @@ export const text: TextOverlay<Project> = {
   "roleScope": "IT-Systemarchitektur, Full-Stack-Entwicklung, Betrieb der Produktionslinie & Deployment",
   "period": "Juli 2026 – heute",
   "affiliation": "Programm „Enterprise Systems & Refurbishment“",
+  "home": {
+    "line": "Eine durchgängige Produktions- und Betriebsplattform, die Bestand, Router-Aufbereitung, Mitarbeitereinsatz, Seriennummernverfolgung, Verpackung, Lieferung und Reporting in einem laufenden Geschäftsumfeld verwaltet.",
+    "points": [
+      "Alleiniger Entwickler und Systemarchitekt: konzipiert, gebaut, ausgerollt und betreibt sie in Produktion",
+      "Seriennummernverfolgung von der Annahme über das Verpacken und die Lieferung bis zum elektronischen Liefernachweis",
+      "Überwachung im Control Center auf einem Append-only-Produktionsledger, mit operativem Reporting",
+      "Rund 173,000 Zeilen TypeScript und 3,692 automatisierte Tests, die in der CI bestehen",
+    ],
+  },
   "ecosystem": {
     "label": "RPOMS-Ökosystem",
     "systems": [
@@ -129,7 +138,7 @@ export const text: TextOverlay<Project> = {
     "Erzeugung von Word-Lieferscheinen mit eingebetteten Verifizierungs-QR-Codes, byte-genau aus der tatsächlichen Dokumentvorlage des Büros",
     "Verbrauchsmaterial wird deterministisch aus einmal eingegebenen Produktionszahlen abgebucht, nie von Hand bearbeitet",
     "Registry mit 250,000 Routern lastgetestet; vollständige Wiederherstellung eines Produktions-Backups verifiziert",
-    "3,666 automatisierte Tests in 286 Testdateien bestehen in der CI (30. November 2026), einschließlich Nebenläufigkeitssuiten gegen echtes PostgreSQL",
+    "3,692 automatisierte Tests in 287 Testdateien bestehen in der CI (15. Dezember 2026), einschließlich Nebenläufigkeitssuiten gegen echtes PostgreSQL",
   ],
   "workflow": [
     "Bestand eingebucht und in die Registry gescannt",
@@ -149,7 +158,7 @@ export const text: TextOverlay<Project> = {
       "body": [
         "RPOMS ist die Betriebsplattform für ein Router-Aufbereitungsprogramm, das ein etabliertes malaysisches Technologieunternehmen gemeinsam mit Malaysia's No. 1 E-Waste Recycling Company und einem führenden malaysischen Telekommunikationsanbieter betreibt. Es erfasst die Produktion jedes Tages, verfolgt jeden Router per Seriennummer von der Annahme in einen nummerierten Karton bis zur Auslieferung, führt den Bestand an Routern, Ladegeräten, Kabeln und Kartons und erzeugt die Lieferpapiere, die das Büro bereits verwendet. Ein Kundenportal ermöglicht den elektronischen Liefernachweis mit digitaler Unterschrift, während ein zweiter, abgeschotteter Build desselben Codes dem Ecommerce-Team ein Portal für Bestandsanfragen bietet.",
         "Der Vergleich mit einem Lager- oder Ressourcenplanungssystem bezieht sich auf die Form, nicht auf den Umfang. Es ist keine kommerzielle ERP-Suite und versucht auch nicht, eine zu sein: Es gibt kein Finanz-, Einkaufs- oder Personalmodul. Was es mit dieser Kategorie teilt, ist die Struktur: ein einziges betriebliches Datenmodell, aus dem Bestand, Produktion, Lieferung, Personal, Control Center und Reporting lesen, sodass sich jede Zahl auf einem Dashboard auf das Ereignis zurückführen lässt, das sie erzeugt hat.",
-        "Es ist eine einzige Next.js-15-Anwendung: rund 173,000 Zeilen TypeScript, 62 Seiten und 157 API-Route-Handler sowie 3,666 automatisierte Tests (Stand 30. November 2026). Alle Screenshots auf dieser Seite stammen aus dieser Anwendung, lokal mit synthetischen Daten ausgeführt.",
+        "Es ist eine einzige Next.js-15-Anwendung: rund 173,000 Zeilen TypeScript, 62 Seiten und 157 API-Route-Handler sowie 3,692 automatisierte Tests (Stand 15. Dezember 2026). Alle Screenshots auf dieser Seite stammen aus dieser Anwendung, lokal mit synthetischen Daten ausgeführt.",
       ],
       "figures": [
         {
@@ -354,8 +363,8 @@ export const text: TextOverlay<Project> = {
     {
       "heading": "Tests und Verifikation",
       "body": [
-        "3,666 automatisierte Tests in 286 Testdateien, geschrieben mit Vitest (CI-Lauf vom 30. November 2026; 131 weitere werden dort übersprungen). Die Datenbankdateien führen echtes SQL gegen PGlite aus, ein nach WebAssembly kompiliertes und im Prozess laufendes PostgreSQL, sodass Transaktionen, Sperren, Nebenläufigkeit und Schemaaufbau mit dem Produktionstreiber und ohne Datenbankserver getestet werden. Die CI führt bei jedem Push Typecheck, Lint, die Tests, einen Produktions-Build und ein Dependency-Audit aus.",
-        "Die Testsuite wuchs über die Release-Meilensteine: 958 Tests in der Baseline vom 28. September, 1,637 Tests im Release vom 20. Oktober, 2,317 Tests im Produktions-Release für Lieferverfolgung & ePOD vom 4. November, 2,388 Tests im Control-Center-Branch vom 6. November, 3,323 bestandene Tests in der CI am 26. November und 3,666 am 30. November. Nebenläufigkeitstests gegen echtes PostgreSQL 17 validieren gezielte Scanner-Stürme und stellen null doppelte Schreibvorgänge und vollständige Rollback-Integrität bei simulierten Deadlocks sicher.",
+        "3,692 automatisierte Tests in 287 Testdateien, geschrieben mit Vitest (CI-Lauf vom 15. Dezember 2026; 131 weitere werden dort übersprungen). Die Datenbankdateien führen echtes SQL gegen PGlite aus, ein nach WebAssembly kompiliertes und im Prozess laufendes PostgreSQL, sodass Transaktionen, Sperren, Nebenläufigkeit und Schemaaufbau mit dem Produktionstreiber und ohne Datenbankserver getestet werden. Die CI führt bei jedem Push Typecheck, Lint, die Tests, einen Produktions-Build und ein Dependency-Audit aus.",
+        "Die Testsuite wuchs über die Release-Meilensteine: 958 Tests in der Baseline vom 28. September, 1,637 Tests im Release vom 20. Oktober, 2,317 Tests im Produktions-Release für Lieferverfolgung & ePOD vom 4. November, 2,388 Tests im Control-Center-Branch vom 6. November, 3,323 bestandene Tests in der CI am 26. November, 3,666 am 30. November und 3,692 im Release vom 15. Dezember, das außerdem Dashboard-Aufschlüsselungen auf Touchscreens funktionsfähig machte und den Produktions-Build davon abhielt, die Datenbank zu migrieren: Er prüft jetzt nur noch das Schema, schreibgeschützt, und scheitert, wenn die Datenbank im Rückstand ist. Nebenläufigkeitstests gegen echtes PostgreSQL 17 validieren gezielte Scanner-Stürme und stellen null doppelte Schreibvorgänge und vollständige Rollback-Integrität bei simulierten Deadlocks sicher.",
       ],
       "note": "Eine End-to-End-Suite im Browser gibt es noch nicht; ein Playwright-Smoke-Test pro Rolle steht im Backlog.",
     },
@@ -527,7 +536,7 @@ export const text: TextOverlay<Project> = {
   "facts": [
     {
       "label": "automatisierte Tests, die in der CI bestehen",
-      "value": "3,666",
+      "value": "3,692",
     },
     {
       "label": "Seiten und API-Route-Handler",

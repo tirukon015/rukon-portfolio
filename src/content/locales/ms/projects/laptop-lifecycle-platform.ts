@@ -4,10 +4,11 @@ import type { TextOverlay } from "@/lib/i18n/overlay";
 import type { Project } from "@/content/projects";
 
 export const text: TextOverlay<Project> = {
-  "seoTitle": "Laptop QC & SMBIOS Tool: QC Perkakasan Mudah Alih",
-  "fullName": "Laptop QC & SMBIOS Tool: QC Perkakasan Mudah Alih & Audit Pembaikpulihan",
-  "tagline": "Utiliti WPF .NET Framework tanpa pemasangan yang mengekstrak pengecam SMBIOS yang tidak boleh diubah dan merekod sejarah QC pada peranti.",
-  "summary": "Utiliti Windows mudah alih yang dibina dengan C# dan WPF di atas .NET Framework 4.7.2 untuk juruteknik pembaikpulihan. Ia menggantikan penaipan spesifikasi secara manual yang mudah tersilap dengan pengekstrakan terus melalui Win32 WMI dan SMBIOS untuk nombor siri papan induk, UUID, CPU, RAM, kesihatan bateri dan metrik SMART pemacu. Ia menyelenggara jurnal pemeriksaan tersulit pada peranti dalam ProgramData, menjana kelulusan QC yang standard, dan menghubungkan perkakasan fizikal dengan aplikasi web inventori ITMS. Sejak v1.4.0 ia dipasangkan dengan pelayan pusat, API ASP.NET Core 8 dengan PostgreSQL. Nota keluaran v1.6.0 merekodkan 771 ujian klien dan 23 ujian pelayan terhadap PostgreSQL, semuanya lulus pada 25 November 2026.",
+  "seoTitle": "BBTech Laptop Tool: Identiti, QC & Kebolehjejakan",
+  "seoDescription": "Platform Windows mudah alih untuk laptop yang dibaik pulih: identiti perkakasan SMBIOS, diagnostik, kesihatan SSD dan bateri, QC dan kebolehjejakan, menyalurkan data ke ITMS.",
+  "fullName": "BBTech Laptop Tool: identiti perkakasan, pemeriksaan, QC dan kebolehjejakan",
+  "tagline": "Platform Windows mudah alih, dijalankan daripada pemacu USB, yang mengenal pasti, menguji dan menjejak setiap laptop yang dibaik pulih, dengan pelayan production sendiri.",
+  "summary": "Utiliti Windows mudah alih yang dibina dengan C# dan WPF di atas .NET Framework 4.7.2 untuk juruteknik pembaikpulihan. Ia menggantikan penaipan spesifikasi manual yang mudah tersilap dengan pengekstrakan Win32 WMI dan SMBIOS terus untuk nombor siri papan induk, UUID, CPU, RAM, kesihatan bateri dan metrik SMART pemacu. Ia menyelenggara jurnal pemeriksaan tersulit pada peranti dalam ProgramData, menjana kelulusan QC yang standard, dan menghubungkan perkakasan fizikal dengan aplikasi web inventori ITMS. Sejak v1.4.0 ia dipasangkan dengan pelayan pusat, kini Inspection Hub: API ASP.NET Core dengan PostgreSQL yang berjalan dalam production sejak 5 Disember 2026 dan menyimpan sejarah perkakasan, imbasan, keputusan QC dan pemulangan setiap laptop, serta menyerahkan laptop kepada ITMS. Sejak 2.15.0 ia juga menjalankan Final Testing sebelum penghantaran dan menandakan laptop sebagai dihantar dalam ITMS. Keluaran 2.18.2 (23 Disember 2026) menjalankan 385 ujian Hub dan ujian unit Windows Laptop Tool pada setiap perubahan.",
   "hrOverview": {
     "valueProposition": "Utiliti desktop .NET Framework tanpa pemasangan yang mengekstrak nombor siri perkakasan SMBIOS yang tidak boleh diubah, kesihatan bateri dan log audit QC tersulit.",
     "role": "Pembangun Tunggal",
@@ -17,6 +18,7 @@ export const text: TextOverlay<Project> = {
       "Menghapuskan ralat kemasukan spesifikasi secara manual dengan mengekstrak identiti perkakasan yang tidak boleh diubah terus daripada BIOS/SMBIOS",
       "Mereka bentuk jurnal audit JSON tersulit pada peranti untuk mengesan pemulangan berulang dan mencegah gangguan",
       "Nota keluaran v1.6.0 merekodkan 771 ujian klien dan 23 ujian pelayan lulus pada 25 November 2026, mengesahkan penghuraian perkakasan, peraturan pengesahan dan storan kriptografi",
+      "Membawa Inspection Hub ke production pada 5 Disember 2026 dan mengeluarkan versi 2.3.0 hingga 2.18.2 pada Disember: sejarah perkakasan, imbasan jauh, pemulangan, pelulus QC, penghantaran ITMS, Final Testing sebelum penghantaran dan akses berasaskan peranan",
     ],
     "technologies": [
       "C#",
@@ -32,7 +34,17 @@ export const text: TextOverlay<Project> = {
   "affiliation": "Syarikat teknologi Malaysia yang mantap",
   "confidentialNotice": "Dibina untuk operasi pembaikpulihan syarikat. Seni bina sistem dan metrik ujian dilaporkan; endpoint operasi proprietari dan kunci juruteknik tidak disertakan.",
   "image": {
-    "alt": "Logo Laptop QC & SMBIOS Tool",
+    "alt": "Tanda BBTech Laptop Tool",
+  },
+  "home": {
+    "line": "Aplikasi Windows mudah alih, dijalankan daripada pemacu USB, yang mengenal pasti, menguji dan menjejak setiap laptop yang dibaik pulih.",
+    "points": [
+      "Identiti perkakasan daripada SMBIOS: nombor siri, UUID sistem dan nombor siri papan induk",
+      "Diagnostik perkakasan, kesihatan bateri dan kesihatan SSD dalam satu pemeriksaan",
+      "Gerbang QC, rekod pemeriksaan bermeterai dan pelaporan prestasi pasukan",
+      "Final Testing sebelum penghantaran dan Mark as Shipped, disemak terhadap ITMS",
+      "Keluaran 2.18.2 pada Disember 2026, diuji pada setiap perubahan",
+    ],
   },
   "facts": [
     {
@@ -87,11 +99,12 @@ export const text: TextOverlay<Project> = {
       ],
     },
     {
-      "label": "Pelayan pusat",
+      "label": "Inspection Hub",
       "items": [
         "API ASP.NET Core 8",
         "PostgreSQL",
         "Docker Compose",
+        "API sejarah perkakasan untuk ITMS",
       ],
     },
     {
@@ -120,7 +133,7 @@ export const text: TextOverlay<Project> = {
       "body": [
         "Sebelum ini, juruteknik pembaikpulihan terpaksa menyalin secara manual tahap pemproses, kapasiti memori, peratusan kehausan bateri dan nombor siri ke dalam borang inventori. Kesilapan manusia menyebabkan kod stok tidak sepadan, spesifikasi tersalah label, dan ketidakupayaan untuk mengesan apabila laptop fizikal yang sama kembali ke fasiliti selepas tuntutan waranti.",
         "Tambahan pula, skrin tetapan Windows standard sering menyembunyikan had perkakasan yang kritikal: kelajuan turbo dinamik menyamarkan frekuensi asas, dan tag aset peringkat perisian terpadam sepenuhnya setiap kali pemacu diformat semula.",
-        "Laptop QC & SMBIOS Tool dibangunkan sebagai fail boleh laku Windows tunggal tanpa pemasangan (WPF di atas .NET Framework 4.7.2, yang sudah dipasang pada Windows 10 dan 11) yang dijalankan terus daripada pemacu USB juruteknik untuk mengautomasikan pemprofilan perkakasan dan menguatkuasakan jejak audit kawalan kualiti yang tidak boleh diubah.",
+        "BBTech Laptop Tool dibangunkan sebagai fail boleh laku Windows tunggal tanpa pemasangan (WPF di atas .NET Framework 4.7.2, yang sudah dipasang pada Windows 10 dan 11) yang dijalankan terus daripada pemacu USB juruteknik untuk mengautomasikan pemprofilan perkakasan dan menguatkuasakan jejak audit kawalan kualiti yang tidak boleh diubah.",
       ],
     },
     {
@@ -153,6 +166,23 @@ export const text: TextOverlay<Project> = {
         "Versi 1.3.0 hingga 1.6.0, bertarikh 25 November 2026 dalam changelog dan diterbitkan sebagai keluaran v1.6.0 pada 27 November 2026, menjadikan alat pemeriksaan ini rekod kitaran hayat laptop. Setiap laptop bergerak daripada diterima melalui perkakasan, perisian dan QC hingga sedia untuk dihantar, dengan gelung kerja semula: ujian yang gagal dibaiki dan diuji semula, dan QC boleh memulangkan laptop ke peringkat perkakasan atau perisian. QC ialah gerbangnya: kelulusan hanya mungkin apabila setiap item perkakasan, perisian dan senarai semak yang diwajibkan telah lulus, dan perubahan perkakasan yang dikesan selepas kelulusan QC membatalkan kelulusan itu sehingga QC mengesahkan semula.",
         "Sejak v1.4.0 alat ini dipasangkan dengan pelayan pusat: API ASP.NET Core 8 dengan PostgreSQL, dijalankan dengan Docker Compose, yang menyemak semula setiap rekod yang dimuat naik terhadap datanya sendiri. Muatan ITMS kini membawa rekod kebolehjejakan dengan hash SHA-256 yang disemak oleh alat ini terhadap resit yang dipulangkan oleh ITMS; ketidaksepadanan dikira sebagai tidak dihantar.",
       ],
+    },
+    {
+      "heading": "Inspection Hub dalam production",
+      "body": [
+        "Pada Disember 2026 pelayan itu menjadi Inspection Hub syarikat teknologi Malaysia yang mantap dan pergi ke production pada 5 Disember. Versi 2.2.0 mereka bentuk semula platform di sekitar rekod bermeterai pada pemacu USB, API penyegerakan kedua, kod pendaftaran dan relay ke ITMS. Versi 2.3.0 hingga 2.10.0, dikeluarkan antara 13 dan 19 Disember, menambah sejarah perkakasan dengan pengesanan perubahan, permintaan imbasan jauh dan pemulangan pelanggan, pelulus QC dan langkah QC akhir, kebenaran per-USB untuk menghantar laptop terus ke ITMS, halaman Connections berpandu, log masuk dua langkah dan saluran kod-tandatangan.",
+        "ITMS membaca sejarah perkakasan Hub melalui API sendiri dan tidak pernah membenarkan data Hub mencipta atau mengubah peranti; sisi itu diterangkan dalam kajian kes ITMS. Keluaran 2.10.0 menjalankan 312 ujian Hub dan 1,300 ujian Laptop Tool pada setiap perubahan.",
+      ],
+      "note": "Alat Windows belum ditandatangani kod, jadi setiap keluaran sejak 2.10.0 dihantar sebagai pratonton tidak bertandatangan dan saluran kemas kini stabil masih menawarkan 2.2.0. Penerimaan pada laptop dan pemacu USB sebenar, serta penghantaran ITMS sebenar, masih belum dilakukan.",
+    },
+    {
+      "heading": "Final Testing sebelum penghantaran",
+      "body": [
+        "Keluaran 2.11.0 hingga 2.18.2, antara 20 dan 23 Disember 2026, menambah aliran kerja kedua untuk penghujung perjalanan sesebuah laptop. Final Testing dibuka daripada Home, TEST atau DETECT dan sentiasa menunjukkan langkahnya: Final Testing, Approval, Ready for Shipment, Shipped. Laptop dicari dalam ITMS melalui ID ITMS, Stock ID atau nombor siri perkakasan, tidak pernah melalui nama model, dan orang di meja mengesahkan bahawa rekod itu ialah laptop di hadapan mereka; nombor siri perkakasan yang berbeza menghentikan kerja itu.",
+        "Senarai semak datang daripada ITMS, dengan Pass, Fail, Not tested dan N/A, dan skrin ujian biasa alat ini boleh dijalankan di dalamnya untuk mengisi sesuatu item. Penguji dipilih mengikut nama daripada senarai pekerja Hub; di luar pasukan E-Commerce seseorang menaip nama penuhnya untuk mengesahkan. Kelulusan menunggu orang lain dalam ITMS, dan Mark as Shipped menghantar satu peristiwa penghantaran bagi setiap pusingan laptop, jadi cubaan semula tidak pernah menghantar dua kali. Semuanya disimpan pada pemacu USB sebelum dihantar. Klien Final Testing disemak terhadap laman ujian ITMS dalam 45 semakan, semuanya lulus.",
+        "Keluaran yang sama mengembalikan reka bentuk QC berwarna, ujian touchpad mudah dengan ujian lanjutan pilihan, saluran jualan yang dipilih oleh QC dan dihantar ke ITMS, dan butiran memori serta pemacu penuh dalam apa yang diterima ITMS.",
+      ],
+      "note": "Final Testing memerlukan ITMS dengan kemas kini yang sepadan; dengan ITMS yang lebih lama alat ini menyatakannya dan tidak menghantar apa-apa. Ia belum dijalankan pada laptop fizikal terhadap ITMS live.",
     },
     {
       "heading": "Ujian dan Pengesahan",
@@ -192,15 +222,23 @@ export const text: TextOverlay<Project> = {
       "detail": "Diterbitkan sebagai keluaran v1.6.0 pada 27 November 2026. Nota keluaran merekodkannya sebagai dilaksanakan dari hujung ke hujung dan disahkan oleh ujian automatik serta larian live klien ke pelayan ke PostgreSQL, dengan penerimaan secara langsung pada laptop sebenar masih belum dilakukan.",
     },
     {
-      "label": "Pelayan pusat (API ASP.NET Core 8 dengan PostgreSQL)",
-      "detail": "Berada dalam repositori sejak v1.4.0 dengan Docker Compose dan migrasi. Belum di-deploy setakat yang direkodkan oleh repositori: auditnya pada 25 November 2026 menyenaraikan deployment pelayan di belakang TLS sebagai masih belum dilakukan.",
+      "label": "Inspection Hub (API ASP.NET Core 8 dengan PostgreSQL)",
+      "detail": "Dalam production sejak 5 Disember 2026; rekod deployment dalam repositori sehingga keluaran 2.10.0 (19 Disember 2026).",
+    },
+    {
+      "label": "Laptop Tool 2.18.2 untuk Windows",
+      "detail": "Dikeluarkan 23 Disember 2026 sebagai pratonton tidak bertandatangan; saluran kemas kini stabil menawarkan 2.2.0 sehingga alat ini ditandatangani kod. Muat turun berada di dalam Hub, untuk orang yang log masuk dan mempunyai peranan yang membenarkannya.",
+    },
+    {
+      "label": "Final Testing sebelum penghantaran dan Mark as Shipped",
+      "detail": "Dikeluarkan dalam 2.15.0 dan dibaiki semula dalam 2.16.0 (22 Disember 2026); disemak terhadap laman ujian ITMS, belum lagi pada laptop fizikal dengan ITMS live.",
     },
   ],
   "limitations": [
     "Direka khusus untuk sistem Windows 10/11 x64; tidak berjalan pada Linux atau macOS.",
     "Sesetengah papan induk generik white-label melaporkan nombor siri pemegang tempat ('To be filled by O.E.M.'), yang mencetuskan fallback MAC/UUID.",
     "Penyegerakan awan ITMS terus memerlukan kesambungan rangkaian di lantai operasi, atau beralih kepada jurnal tempatan tersulit.",
-    "Angka ujian v1.6.0 datang daripada nota keluaran, bukan daripada larian CI, dan nota yang sama merekodkan bahawa penerimaan secara langsung pada laptop sebenar masih belum dilakukan.",
+    "Angka ujian datang daripada nota keluaran dan README; penerimaan pada laptop sebenar dan pemacu USB, serta penghantaran sebenar ke ITMS, masih belum dilakukan.",
   ],
   "roadmap": [
     "Penjanaan cetakan label kod bar automatik melalui relay RPOMS Print Engine",
@@ -208,6 +246,9 @@ export const text: TextOverlay<Project> = {
     "Penanda aras lengkung beban nyahcas bateri bersepadu",
   ],
   "links": [
+    {
+      "label": "Kajian kes Inspection Hub",
+    },
     {
       "label": "Kajian Kes ITMS",
     },

@@ -153,7 +153,7 @@ export const text: TextOverlay<Project> = {
   },
   "links": [
     {
-      "label": "Kajian kes Laptop QC & SMBIOS Tool",
+      "label": "Kajian kes BBTech Laptop Tool",
     },
   ],
 };

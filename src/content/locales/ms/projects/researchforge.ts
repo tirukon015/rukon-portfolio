@@ -44,6 +44,14 @@ export const text: TextOverlay<Project> = {
     "alt": "Analisis ResearchForge bagi kertas demonstrasi rekaan di laman langsung: nama fail, bilangan halaman dan aksara, lencana asal-usul yang berbunyi Claude, Fallback used dan claude-opus-5, serta tab Summary, Research Gaps, Literature Review dan Paper Information di atas teks ringkasan.",
     "caption": "Analisis sebenar pada deployment langsung, dijalankan pada kertas demo yang jelas rekaan. Lencana merekodkan penyedia mana yang sebenarnya menulisnya dan bahawa sandaran telah digunakan.",
   },
+  "home": {
+    "line": "Pembantu kertas penyelidikan AI universiti, live di domainnya sendiri, yang menolak dan bukannya mereka-reka apabila kertas tidak menyokong jawapan.",
+    "points": [
+      "Dibina dari hujung ke hujung: Next.js, FastAPI dan PostgreSQL dengan Row Level Security",
+      "Ringkasan, analisis jurang berpandukan bukti dan kajian literatur bagi setiap kertas",
+      "538 ujian automatik, tiada satu pun memanggil API berbayar",
+    ],
+  },
   "facts": [
     {
       "label": "ujian automatik, tiada satu pun memanggil API berbayar",

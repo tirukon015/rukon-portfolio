@@ -6,22 +6,23 @@ mean: [README.md](README.md). Updated incrementally; do not regenerate it.
 | | |
 | --- | --- |
 | Baseline | 2026-12-14, the release that added languages |
-| Languages live | English only |
-| Open translation items | 3 (§2), one per language |
+| Languages live | English, German, Malay, Bangla |
+| Open translation items | 0 (§2) |
 | Where to start | [ANTIGRAVITY_INSTRUCTIONS.md](ANTIGRAVITY_INSTRUCTIONS.md) |
 
 ## 1. Current state
 
-**English is published. German, Malay and Bangla are built and switched off,
-because no translation exists.** Nobody sees them until the owner enables them.
+**English is published. German, Malay and Bangla are translated and enabled,
+with all 18 projects and 184 articles current (2026-12-24).** The owner
+authorised this translation update on 2026-12-24.
 
 | | |
 | --- | --- |
 | Supported languages | `en`, `de`, `ms`, `bn`, at `/en/…`, `/de/…`, `/ms/…`, `/bn/…` |
 | Default language | English; every language falls back to it, text by text |
 | i18n architecture | `docs/ARCHITECTURE.md` §3a |
-| Translation files | `src/content/locales/{de,ms,bn}/`, empty today |
-| Protected non-English files | Those three directories. Claude Code does not edit their text |
+| Translation files | `src/content/locales/{de,ms,bn}/`, complete for the current English content |
+| Protected non-English files | Those three directories. Claude Code edits their text only when the owner authorises a translation task |
 | Content management | No CMS. Typed TypeScript modules in `src/content/`; some interface text sits in components (§3) |
 
 Not translations, despite appearances: the languages listed in
@@ -55,6 +56,7 @@ Newest last. Rows written while no second language exists use `none yet`.
 | T-0017 | 2026-12-21 | `/blog/a-production-build-that-checks-the-schema-instead-of-migrating-it` | `post:a-production-build-that-checks-the-schema-instead-of-migrating-it` | New | New article on the RPOMS release of 15 December 2026 (read-only schema gate) | `src/content/posts/articles/a-production-build-that-checks-the-schema-instead-of-migrating-it.ts` | `de`, `ms`, `bn` | Medium | PENDING | No translation exists, so the article is an English fallback in those languages |
 | T-0018 | 2026-12-21 | `/work/laptop-lifecycle-platform`, `/work/e-waste-circularity-platform`, every page that names them | public project names | Changed | Public titles now "BBTech Laptop Tool" and "ERTH E-Waste Recycling Platform" (were Laptop Lifecycle Platform and E-Waste Circularity Platform); proper names, not translated | `src/lib/confidentiality/projector.ts`, `src/content/projects.ts` seoTitle | `de`, `ms`, `bn` | Low | PENDING | Both case studies are already English fallbacks (T-0006, T-0009). Translated text elsewhere that still says the old names should use the new ones |
 | T-0019 | 2026-12-24 | `/work/infrastructure-operations-center`, footer | `project:infrastructure-operations-center` | New | New case study: Infrastructure Operations Center; added to the footer's project list | `src/content/projects.ts`, entry `infrastructure-operations-center`; `src/content/site.ts` | `de`, `ms`, `bn` | Medium | PENDING | No translation exists, so the page is an English fallback |
+| T-0020 | 2026-12-24 | all changed pages | rows T-0004 to T-0007, T-0009 to T-0012, T-0015 to T-0019 | Changed / New | Translation update for every English change recorded in those rows, including the new case studies (Inspection Hub, Infrastructure Operations Center), the Laptop Tool and Hub releases up to 2.18.2 and the new RPOMS article | `src/content/locales/{de,ms,bn}/`; `src/content/locales/stale.ts` emptied; interface text from `ui-pending.ts` moved into `ui.ts` | `de`, `ms`, `bn` | Medium | COMPLETED | Claude (Anthropic), authorised by the owner on 2026-12-24 for this release; all 18 projects and 184 articles in each language; `check:translations` OK, `check:site` 937 pages OK. Closes the rows listed. Not yet reviewed by a native speaker |
 
 The English changed on 2026-12-14 (home title, page number in the blog heading,
 interface text moved into one dictionary) is covered by these rows.
@@ -95,7 +97,7 @@ after that.
 ### Interface text
 
 All of it is in `src/content/locales/en/ui.ts`, one group per area: `nav`,
-`theme`, `language`, `footer`, `hero`, `featuredWork`, `github`,
+`theme`, `language`, `footer`, `hero`, `featuredWork`, `github`, `githubPage`,
 `capabilities`, `experience`, `about`, `writing`, `contact`, `work`,
 `projectOverview`, `projectCaseStudy`, `blog`, `cv`, `access`, `errors`, `seo`.
 Content IDs: `ui:<group>`.

@@ -65,7 +65,7 @@ export const text: TextOverlay<BlogPost> = {
       "heading": "Memastikannya kekal betul selepas pelancaran",
       "body": [
         "Structured data hanya dibaca oleh mesin, jadi blok yang rosak tidak kelihatan kepada setiap penyemak manusia. Skrip pasca-build dalam repositori menghuraikan setiap blok JSON-LD dan menggagalkan build jika ada yang tidak boleh dihuraikan; selebihnya skrip itu diterangkan dalam [Mengesahkan Laman Statik yang Anda Bina Secara Manual](/blog/verifying-a-static-site-you-built-by-hand). Apa yang tidak boleh dilakukan oleh semakan penghuraian ialah memberitahu sama ada markup FAQ masih sepadan dengan FAQ pada halaman. Perbandingan itulah yang akan saya tambah seterusnya, kerana FAQ ialah bahagian halaman yang paling berkemungkinan disunting.",
-        "Untuk perniagaan tempatan, senarai semaknya pendek: satu alamat untuk satu lokasi, kawasan perkhidmatan sebagai `areaServed`, jenis yang sesuai dengan premis bersama Organization, FAQPage yang dijana daripada atau disemak terhadap FAQ yang kelihatan, dan canonical pada domain perniagaan itu sendiri. Selebihnya pembinaan ada dalam [kajian kes National E-Waste Circularity Platform](/work/e-waste-circularity-platform/case-study).",
+        "Untuk perniagaan tempatan, senarai semaknya pendek: satu alamat untuk satu lokasi, kawasan perkhidmatan sebagai `areaServed`, jenis yang sesuai dengan premis bersama Organization, FAQPage yang dijana daripada atau disemak terhadap FAQ yang kelihatan, dan canonical pada domain perniagaan itu sendiri. Selebihnya pembinaan ada dalam [kajian kes ERTH E-Waste Recycling Platform](/work/e-waste-circularity-platform/case-study).",
       ],
     },
   ],

@@ -38,6 +38,15 @@ export const text: TextOverlay<Project> = {
   "roleScope": "Hardware protocol driver, Canvas 2D renderer, offline PWA ও backend",
   "period": "September 2026 – বর্তমান (deploy করা; hardware যাচাই চলছে)",
   "affiliation": "Enterprise Systems ও Refurbishment Programme",
+  "home": {
+    "line": "একটি স্বতন্ত্র প্রিন্টিং সার্ভিস, যা Chrome-সহ যেকোনো PC-কে NIIMBOT B1 Pro-র লেবেল স্টেশনে পরিণত করে, যা RPOMS ও ITMS ব্যবহার করে।",
+    "points": [
+      "Web Bluetooth-এর মাধ্যমে ব্রাউজার থেকে প্রিন্টার; প্রিন্টের পথ অফলাইনেও কাজ করে",
+      "একটি নির্দিষ্ট 50 × 30 mm টেমপ্লেটে বারকোড SKU ও group SKU QR লেবেল",
+      "একটি relay পেজ, যার মাধ্যমে অন্য অ্যাপ্লিকেশনগুলো প্রিন্ট করে এবং আসল ফলাফল ফেরত পায়",
+      "একটি self-hosted Ubuntu সার্ভারে Node.js, TypeScript ও PostgreSQL backend",
+    ],
+  },
   "ecosystem": {
     "label": "সম্পর্কিত সিস্টেম",
     "systems": [

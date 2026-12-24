@@ -14,9 +14,9 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Mobile menu (below 768 px) | Live | `layout/header.tsx` |
 | Three themes (Light, Dark, Premium Black) chosen from a header menu, system default for new visitors, no flash | Live | `theme-provider.tsx`, `theme-toggle.tsx` |
 | Language in every address; old addresses redirect permanently | Live | `app/[locale]/`, `next.config.ts` |
-| First visit to `/` goes to the visitor's language | Live (English for all until a second language is enabled) | `app/route.ts`, `lib/i18n/config.ts` |
-| German, Malay, Bangla | Built, disabled: no translation exists yet | `content/locales/`, `lib/i18n/` |
-| Language menu in the header | Built; shown once a second language is published | `layout/language-switcher.tsx` |
+| First visit to `/` goes to the visitor's language | Live (Germany gets German by default; everyone else English) | `app/route.ts`, `lib/i18n/config.ts` |
+| German, Malay, Bangla | Live: all 18 projects and 184 articles translated (2026-12-24) | `content/locales/`, `lib/i18n/` |
+| Language menu in the header | Live (all four languages enabled) | `layout/language-switcher.tsx` |
 | Language settings for the owner | Built; saving needs `DATABASE_URL` | `/admin/language-settings` |
 | Breadcrumbs on inner pages (with BreadcrumbList schema) | Live | `ui/breadcrumbs.tsx` |
 | Custom 404 (noindex, no canonical) | Live | `next.config.ts` rewrite to `app/[locale]/(site)/[...rest]` (unknown addresses), `app/[locale]/(site)/not-found.tsx` (a page calling `notFound()`) |
@@ -32,7 +32,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Live GitHub contribution heatmap with tooltip | Live (needs `GITHUB_TOKEN`) | `sections/github-activity.tsx` |
 | GitHub stats under the heatmap: active days, longest streak, language count, previous-year commits, language bar (top 5 + Other; each repository counts once, split by its own language mix, not summed bytes). Hidden when the query fails; private-repo languages need the token's `repo` scope | Live (needs `GITHUB_TOKEN`) | `sections/github-activity.tsx`, `lib/github/stats.ts` |
 | Repository strip under the stats: total (only when the token can see private repositories), public, stars, forks, three public repositories, link to `/github` | Not shown since 2026-12-21: the homepage GitHub section is back to d47516d. Component kept for reuse | `components/github/repository-summary.tsx`, `lib/github/repositories.ts` |
-| Work section in the original design (d47516d): RPOMS flagship block, then alternating featured blocks (mark beside name, tagline, summary, role, tech) for ITMS, Print Engine, Laptop Lifecycle Platform, E-Waste Circularity Platform and ResearchForge, then the "Other work" list (professional and university projects, including Inspection Hub and Router Retest & Distribution) and a "Personal & hobby projects" list in the same row style | Live | `sections/featured-work.tsx` |
+| Work section in the original design (d47516d): RPOMS flagship block, then alternating featured blocks (mark beside name, tagline, summary, role, tech) for ITMS, Print Engine, BBTech Laptop Tool, ERTH E-Waste Recycling Platform and ResearchForge, then the "Other work" list (professional and university projects, including Inspection Hub and Router Retest & Distribution) and a "Personal & hobby projects" list in the same row style | Live | `sections/featured-work.tsx` |
 | "What I Build": five capabilities, each with project evidence links | Live | `sections/capabilities.tsx`, `content/skills.ts` |
 | Experience, About, Latest writing (3 newest) | Live | `sections/*` |
 | Contact form → email | Live (needs `RESEND_API_KEY`) | `sections/contact.tsx`, `api/contact` |

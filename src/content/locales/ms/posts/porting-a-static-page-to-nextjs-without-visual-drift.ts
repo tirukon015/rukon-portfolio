@@ -78,7 +78,7 @@ export const text: TextOverlay<BlogPost> = {
             "Bandingkan dengan versi asal pada beberapa lebar menggunakan semakan yang boleh diukur seperti ketinggian bahagian, kemudian dengan mata.",
           ],
         },
-        "Projek ini, termasuk binaan mana yang di-deploy dan mana yang tidak, diterangkan pada [halaman projek National E-Waste Circularity Platform](/work/e-waste-circularity-platform).",
+        "Projek ini, termasuk binaan mana yang di-deploy dan mana yang tidak, diterangkan pada [halaman projek ERTH E-Waste Recycling Platform](/work/e-waste-circularity-platform).",
       ],
     },
   ],

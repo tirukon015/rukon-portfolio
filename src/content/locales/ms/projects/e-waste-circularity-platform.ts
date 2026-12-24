@@ -4,18 +4,18 @@ import type { TextOverlay } from "@/lib/i18n/overlay";
 import type { Project } from "@/content/projects";
 
 export const text: TextOverlay<Project> = {
-  "seoTitle": "National E-Waste Circularity Platform: Pembinaan Laman Web",
-  "seoDescription": "Laman utama yang pantas, boleh dicapai dan sedia carian untuk pengumpul e-sisa Malaysia, dibina daripada reka bentuk yang diluluskan dengan 3.7 kB JavaScript.",
-  "fullName": "National E-Waste Circularity Platform: SEO teknikal dan pelaksanaan web",
-  "tagline": "Prototaip alat reka bentuk yang dibina semula sebagai laman web production yang menghantar 3.7 kB JavaScript.",
-  "summary": "Laman utama production untuk Malaysia's No. 1 E-Waste Recycling Company, servis pengumpulan dan kitar semula e-sisa di Malaysia yang memperkenalkan dirinya sebagai pengumpul berlesen #1 negara, diiktiraf oleh Jabatan Alam Sekitar (JAS). Saya membinanya daripada fail reka bentuk yang diluluskan klien, iaitu bundle alat reka bentuk yang mengekstrak sendiri, sebagai HTML statik, CSS dan JavaScript vanilla di atas Vite: JavaScript dikurangkan daripada kira-kira 250 kB kepada 3.7 kB dan imej daripada 12.0 MB kepada 2.7 MB, dengan SEO teknikal, data berstruktur Schema.org dan kebolehcapaian, di-deploy di Vercel. Sejak itu saya telah membina semula halaman ini dalam Next.js 16 dan TypeScript ketat; binaan semula itu belum di-deploy.",
+  "seoTitle": "ERTH E-Waste Recycling Platform: Reka Bentuk & Binaan Laman Web",
+  "seoDescription": "Laman web untuk platform kitar semula e-sisa Malaysia: direka bentuk, dibina dengan 3.7 kB JavaScript, dibina semula dalam Next.js dan dioptimumkan untuk carian serta kelajuan.",
+  "fullName": "ERTH E-Waste Recycling Platform: reka bentuk laman web, binaan, binaan semula dan pengoptimuman",
+  "tagline": "Laman web yang saya reka bentuk, bina, bina semula dan optimumkan: daripada fail reka bentuk saya sendiri kepada halaman production yang menghantar 3.7 kB JavaScript.",
+  "summary": "Saya mereka bentuk laman web Malaysia's No. 1 E-Waste Recycling Company, perkhidmatan pengumpulan dan kitar semula e-sisa di Malaysia yang memperkenalkan dirinya sebagai pengumpul berlesen #1 negara, diiktiraf oleh Jabatan Alam Sekitar (JAS). Reka bentuk saya berjalan di tapak live di erth.app, dilaksanakan di situ sebagai tema WordPress yang saya sumbangkan. Saya membina laman utama production daripada reka bentuk yang diluluskan klien itu, disimpan sebagai bundle alat reka bentuk yang mengekstrak sendiri, sebagai HTML statik, CSS dan JavaScript vanilla di atas Vite: JavaScript dikurangkan daripada kira-kira 250 kB kepada 3.7 kB dan imej daripada 12.0 MB kepada 2.7 MB, dengan SEO teknikal, data berstruktur Schema.org dan kebolehcapaian, di-deploy di Vercel. Sejak itu saya telah membina semula halaman ini dalam Next.js 16 dan TypeScript ketat; binaan semula itu belum di-deploy.",
   "hrOverview": {
-    "valueProposition": "Laman utama yang pantas, boleh dicapai dan sedia untuk carian bagi pengumpul e-sisa Malaysia, dibina daripada reka bentuk yang diluluskan klien dengan 3.7 kB JavaScript, dan sejak itu dibina semula dalam Next.js dan TypeScript.",
-    "role": "Pereka UI/UX Figma dan Pembangun Laman Web",
+    "valueProposition": "Mereka bentuk, melaksanakan, membina semula dan mengoptimumkan laman web platform kitar semula e-sisa Malaysia: reka bentuk saya berjalan di tapak live, binaan production menghantar 3.7 kB JavaScript, dan binaan semula Next.js serta TypeScript telah selesai.",
+    "role": "Pereka Laman Web & Jurutera Front-End",
     "roleScope": "Reka Bentuk UI/UX Figma, Pengekstrakan Aset, Pembangunan Web Statik, SEO Teknikal, Kebolehcapaian & Binaan Semula Next.js",
     "context": "Malaysia's No. 1 E-Waste Recycling Company, pengumpulan dan kitar semula e-sisa (Cyberjaya, Malaysia)",
     "highlights": [
-      "Menghasilkan reka bentuk UI/UX Figma dan membina laman utama production untuk servis pengumpulan dan kitar semula e-sisa berlesen di Malaysia",
+      "Menyampaikan reka bentuk UI/UX Figma dan membina laman utama production untuk perkhidmatan pengumpulan dan kitar semula e-sisa berlesen di Malaysia",
       "Mengulangi reka bentuk UI dan komponen dalam Figma (Malaysia's No. 1 E-Waste Recycling Company V2.3), menetapkan susun atur responsif, tipografi dan hierarki visual",
       "Membina semula reka bentuk yang diluluskan menjadi HTML semantik, CSS dan JS vanilla tulen, menghapuskan 250 kB runtime rangka kerja prototaip",
       "Mengoptimumkan muatan media lebih daripada 75%: mengurangkan aset imej 12.0 MB kepada 2.7 MB menggunakan WebP dan varian srcset responsif",
@@ -35,10 +35,19 @@ export const text: TextOverlay<Project> = {
       "TypeScript",
     ],
   },
-  "role": "Pereka UI/UX Figma dan Pembangun Laman Web",
+  "role": "Pereka Laman Web & Jurutera Front-End",
   "roleScope": "Reka Bentuk UI/UX Figma, Pengekstrakan Aset, Pembangunan Web Statik, SEO Teknikal, Kebolehcapaian & Binaan Semula Next.js",
-  "period": "September 2026 (laman utama di-deploy; binaan semula Next.js sedang dijalankan)",
-  "affiliation": "Malaysia's No. 1 E-Waste Recycling Company (klien)",
+  "period": "2026 (reka bentuk live di erth.app; binaan laman utama di-deploy di Vercel; binaan semula Next.js selesai, belum di-deploy)",
+  "affiliation": "Malaysia's No. 1 E-Waste Recycling Company",
+  "home": {
+    "line": "Mereka bentuk, melaksanakan, membina semula dan mengoptimumkan laman web platform kitar semula e-sisa Malaysia.",
+    "points": [
+      "Mereka bentuk laman web; reka bentuk itu berjalan di tapak live platform tersebut",
+      "Membina laman utama production dengan 3.7 kB JavaScript, di-deploy di Vercel",
+      "Membina semulanya dalam Next.js 16 dan TypeScript (dibina, belum di-deploy)",
+      "SEO teknikal, data berstruktur, pengoptimuman imej dan prestasi",
+    ],
+  },
   "tech": [
     "HTML5",
     "CSS3",
@@ -69,7 +78,7 @@ export const text: TextOverlay<Project> = {
       ],
     },
     {
-      "label": "Binaan semula (sedang dijalankan)",
+      "label": "Binaan semula",
       "items": [
         "Next.js 16 (App Router)",
         "React 19",
@@ -222,6 +231,10 @@ export const text: TextOverlay<Project> = {
   ],
   "status": [
     {
+      "label": "Reka bentuk laman web di tapak live",
+      "detail": "Reka bentuk saya berjalan di erth.app, dilaksanakan sebagai tema WordPress dengan sumbangan daripada saya. Kod tema itu tiada dalam repositori saya; fail reka bentuknya ada.",
+    },
+    {
       "label": "Binaan laman utama production",
       "detail": "Selesai dan di-deploy di Vercel. HTML statik, CSS dan JavaScript vanilla yang di-bundle oleh Vite 7; kod sumbernya awam di GitHub.",
     },
@@ -251,7 +264,7 @@ export const text: TextOverlay<Project> = {
     },
     {
       "label": "Binaan semula Next.js dan TypeScript",
-      "detail": "Seluruh halaman dibina semula dalam Next.js 16, React 19 dan TypeScript ketat, dengan kandungan bertaip dan data berstruktur. Selesai secara tempatan; belum di-deploy dan belum di-push.",
+      "detail": "Seluruh halaman dibina semula dalam Next.js 16, React 19 dan TypeScript ketat, dengan kandungan bertaip dan data berstruktur. Selesai dan berada dalam repositorinya sendiri sejak 29 Oktober 2026; belum di-deploy.",
     },
     {
       "label": "Perkataan kelayakan pengambilan percuma",
@@ -268,7 +281,7 @@ export const text: TextOverlay<Project> = {
     "Satu peraturan kelayakan dinyatakan dalam dua cara dalam salinan yang diluluskan dan kekal sebagai keputusan kandungan klien.",
   ],
   "image": {
-    "alt": "Logo platform e-sisa",
+    "alt": "Tanda platform e-sisa",
   },
   "links": [
     {

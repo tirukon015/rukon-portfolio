@@ -8,7 +8,7 @@ export const text: TextOverlay<Project> = {
   "seoDescription": "Platform operasi kemudahan baik pulih router: imbasan penerimaan, pembungkusan berbilang kotak, penjejakan penghantaran QR dan lejar pengeluaran append-only.",
   "fullName": "Sistem Pengurusan Operasi Pengeluaran Router",
   "tagline": "Platform operasi, berbentuk seperti WMS/ERP, yang menggerakkan barisan baik pulih router perusahaan yang sedang beroperasi.",
-  "summary": "Platform operasi yang menggantikan hamparan manual di barisan baik pulih router yang sedang beroperasi: laporan pengeluaran harian yang menolak stok semasa disimpan, penjejakan peringkat nombor siri daripada penerimaan ke dalam kotak bernombor dan keluar melalui penghantaran, dokumen penghantaran automatik yang dijana daripada templat Word pejabat, portal pengesahan QR pelanggan, bukti penghantaran elektronik (ePOD), pemantauan Control Center masa nyata, dan portal permintaan stok untuk Ecommerce. Direka, dibina, di-deploy dan diselenggara oleh saya seorang diri sebagai aplikasi Next.js, TypeScript dan PostgreSQL (Supabase): kira-kira 173,000 baris TypeScript, 62 halaman dan 157 pengendali laluan API, serta 3,666 ujian automatik yang lulus dalam CI.",
+  "summary": "Platform operasi yang menggantikan hamparan manual di barisan baik pulih router yang sedang beroperasi: laporan pengeluaran harian yang menolak stok semasa disimpan, penjejakan peringkat nombor siri daripada penerimaan ke dalam kotak bernombor dan keluar melalui penghantaran, dokumen penghantaran automatik yang dijana daripada templat Word pejabat, portal pengesahan QR pelanggan, bukti penghantaran elektronik (ePOD), pemantauan Control Center masa nyata, dan portal permintaan stok untuk Ecommerce. Direka, dibina, di-deploy dan diselenggara oleh saya seorang diri sebagai aplikasi Next.js, TypeScript dan PostgreSQL (Supabase): kira-kira 173,000 baris TypeScript, 62 halaman dan 157 pengendali laluan API, serta 3,692 ujian automatik yang lulus dalam CI.",
   "hrOverview": {
     "valueProposition": "Platform operasi full-stack untuk kemudahan baik pulih router perusahaan: imbasan penerimaan, pembersihan berpandukan audio masa nyata, pembungkusan berbilang kotak, penjejakan penghantaran QR dengan ePOD mudah alih, dan lejar pengeluaran append-only.",
     "role": "Ketua Sistem IT & Operasi",
@@ -23,7 +23,7 @@ export const text: TextOverlay<Project> = {
       "Menyepadukan isyarat maklum balas audio masa nyata merentas enam modul imbasan gudang, meningkatkan daya pemprosesan imbasan dan menghapuskan keperluan mendongak menyemak skrin",
       "Registry diuji beban pada 250,000 router di staging (halaman pertama berindeks di bawah 1 ms); dump sandaran penuh dan pemulihan dibuktikan pada salinan production",
       "Seni bina kerja semula perkakasan berbilang kitaran yang menjejak router melalui pembaikan kedua tanpa kehilangan identiti penerimaan asal",
-      "3,666 ujian automatik lulus merentas 286 fail ujian dalam CI (30 November 2026), termasuk SQL sebenar terhadap PostgreSQL dalam proses (PGlite)",
+      "3,692 ujian automatik lulus merentas 287 fail ujian dalam CI (15 Disember 2026), termasuk SQL sebenar terhadap PostgreSQL dalam proses (PGlite)",
     ],
     "technologies": [
       "Next.js 15",
@@ -129,7 +129,7 @@ export const text: TextOverlay<Project> = {
     "Penjanaan Delivery Order Word yang membenamkan kod QR pengesahan bait demi bait daripada templat dokumen sebenar pejabat",
     "Stok bahan guna habis ditolak secara deterministik daripada angka pengeluaran yang dimasukkan sekali, tidak pernah disunting secara manual",
     "Registry diuji beban pada 250,000 router; pemulihan sandaran production penuh disahkan",
-    "3,666 ujian automatik lulus merentas 286 fail ujian dalam CI (30 November 2026), termasuk suite keserentakan PostgreSQL sebenar",
+    "3,692 ujian automatik lulus merentas 287 fail ujian dalam CI (15 Disember 2026), termasuk suite keserentakan PostgreSQL sebenar",
   ],
   "workflow": [
     "Stok direkodkan masuk dan diimbas ke dalam registry",
@@ -149,7 +149,7 @@ export const text: TextOverlay<Project> = {
       "body": [
         "RPOMS ialah platform operasi untuk program baik pulih router yang dijalankan oleh sebuah syarikat teknologi Malaysia yang mantap bersama Syarikat Kitar Semula E-Sisa No. 1 Malaysia dan sebuah penyedia telekomunikasi terkemuka Malaysia. Ia merekodkan pengeluaran setiap hari, menjejak setiap router mengikut nombor siri daripada penerimaan ke dalam kotak bernombor dan keluar melalui penghantaran, menyimpan stok router, pengecas, kabel dan kotak, dan menghasilkan dokumen penghantaran yang sudah digunakan oleh pejabat. Portal untuk pelanggan membolehkan bukti penghantaran elektronik dengan tandatangan digital, manakala build kedua yang dikunci daripada kod yang sama memberikan pasukan Ecommerce portal untuk meminta stok.",
         "Perbandingan dengan sistem gudang atau perancangan sumber adalah tentang bentuk, bukan skala. Ia bukan suite ERP komersial dan tidak cuba menjadi satu: tiada modul kewangan, perolehan atau HR. Apa yang dikongsinya dengan kategori itu ialah strukturnya, iaitu satu model data operasi yang dibaca oleh inventori, pengeluaran, penghantaran, tenaga kerja, Control Center dan pelaporan, jadi angka pada papan pemuka boleh dijejak kembali kepada peristiwa yang menghasilkannya.",
-        "Ia satu aplikasi Next.js 15: kira-kira 173,000 baris TypeScript, 62 halaman dan 157 pengendali laluan API, serta 3,666 ujian automatik (angka setakat 30 November 2026). Setiap tangkapan skrin di halaman ini diambil daripada aplikasi itu yang berjalan secara tempatan pada data sintetik.",
+        "Ia satu aplikasi Next.js 15: kira-kira 173,000 baris TypeScript, 62 halaman dan 157 pengendali laluan API, serta 3,692 ujian automatik (angka setakat 15 Disember 2026). Setiap tangkapan skrin di halaman ini diambil daripada aplikasi itu yang berjalan secara tempatan pada data sintetik.",
       ],
       "figures": [
         {
@@ -354,8 +354,8 @@ export const text: TextOverlay<Project> = {
     {
       "heading": "Pengujian dan pengesahan",
       "body": [
-        "3,666 ujian automatik merentas 286 fail ujian, ditulis dengan Vitest (larian CI 30 November 2026; 131 lagi dilangkau di sana). Fail pangkalan data menjalankan SQL sebenar terhadap PGlite, iaitu PostgreSQL yang dikompil ke WebAssembly dan dilayan dalam proses, jadi transaksi, penguncian, keserentakan dan persediaan skema diuji dengan pemacu production tanpa pelayan pangkalan data. CI menjalankan typecheck, lint, ujian, build production dan audit kebergantungan pada setiap push.",
-        "Suite ujian berkembang merentas pencapaian keluaran: 958 ujian dalam garis asas 28 September, 1,637 ujian dalam keluaran 20 Oktober, 2,317 ujian dalam keluaran production Delivery Tracking & ePOD 4 November, 2,388 ujian dalam cabang Control Center 6 November, 3,323 ujian lulus dalam CI pada 26 November, dan 3,666 pada 30 November. Ujian keserentakan PostgreSQL 17 sebenar mengesahkan ribut pengimbas yang bersifat adversarial, memastikan tiada penulisan pendua dan integriti rollback yang lengkap di bawah deadlock simulasi.",
+        "3,692 ujian automatik merentas 287 fail ujian, ditulis dengan Vitest (larian CI 15 Disember 2026; 131 lagi dilangkau di sana). Fail pangkalan data menjalankan SQL sebenar terhadap PGlite, iaitu PostgreSQL yang dikompil ke WebAssembly dan dilayan dalam proses, jadi transaksi, penguncian, keserentakan dan persediaan skema diuji dengan pemacu production tanpa pelayan pangkalan data. CI menjalankan typecheck, lint, ujian, build production dan audit kebergantungan pada setiap push.",
+        "Suite ujian berkembang merentas pencapaian keluaran: 958 ujian dalam garis asas 28 September, 1,637 ujian dalam keluaran 20 Oktober, 2,317 ujian dalam keluaran production Delivery Tracking & ePOD 4 November, 2,388 ujian dalam cabang Control Center 6 November, 3,323 ujian lulus dalam CI pada 26 November, 3,666 pada 30 November, dan 3,692 dalam keluaran 15 Disember, yang juga menjadikan pecahan papan pemuka berfungsi pada skrin sentuh dan menghentikan build production daripada memigrasikan pangkalan data: ia kini hanya menyemak skema, secara baca sahaja, dan gagal jika pangkalan data ketinggalan. Ujian keserentakan PostgreSQL 17 sebenar mengesahkan ribut pengimbas yang bersifat adversarial, memastikan tiada penulisan pendua dan integriti rollback yang lengkap di bawah deadlock simulasi.",
       ],
       "note": "Belum ada suite end-to-end pelayar; ujian asap Playwright bagi setiap peranan berada dalam senarai tertunggak.",
     },
@@ -524,10 +524,19 @@ export const text: TextOverlay<Project> = {
     "Ujian asap Playwright untuk setiap peranan.",
     "Sahkan pautan Printing ke Print Engine di barisan dengan B1 Pro.",
   ],
+  "home": {
+    "line": "Platform operasi pengeluaran hujung ke hujung yang mengurus inventori, baik pulih router, operasi tenaga kerja, penjejakan nombor siri, pembungkusan, penghantaran dan pelaporan dalam persekitaran perniagaan yang langsung.",
+    "points": [
+      "Pembangun tunggal dan arkitek sistem: mereka bentuk, membina, deploy dan menyelenggara dalam production",
+      "Penjejakan peringkat nombor siri daripada penerimaan melalui pembungkusan, penghantaran dan bukti penghantaran elektronik",
+      "Pemantauan Control Center pada lejar pengeluaran append-only, dengan pelaporan operasi",
+      "Kira-kira 173,000 baris TypeScript dan 3,692 ujian automatik lulus dalam CI",
+    ],
+  },
   "facts": [
     {
       "label": "ujian automatik lulus dalam CI",
-      "value": "3,666",
+      "value": "3,692",
     },
     {
       "label": "halaman dan pengendali laluan API",

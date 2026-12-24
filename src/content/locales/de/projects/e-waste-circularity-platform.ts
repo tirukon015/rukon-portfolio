@@ -4,14 +4,14 @@ import type { TextOverlay } from "@/lib/i18n/overlay";
 import type { Project } from "@/content/projects";
 
 export const text: TextOverlay<Project> = {
-  "seoTitle": "National E-Waste Circularity Platform: Website-Umsetzung",
-  "seoDescription": "Eine schnelle, barrierearme, suchmaschinenfertige Startseite für einen malaysischen E-Waste-Sammler, nach freigegebenem Design gebaut, mit 3.7 kB JavaScript.",
-  "fullName": "National E-Waste Circularity Platform: technisches SEO und Web-Umsetzung",
-  "tagline": "Ein Prototyp aus einem Design-Tool, neu gebaut als Produktiv-Website, die 3.7 kB JavaScript ausliefert.",
-  "summary": "Eine produktive Startseite für Malaysia's No. 1 E-Waste Recycling Company, einen Sammel- und Recyclingdienst für Elektroschrott in Malaysia, der sich als landesweit führender autorisierter Sammler (#1) präsentiert, anerkannt von Jabatan Alam Sekitar (JAS). Ich habe sie aus der vom Kunden freigegebenen Designdatei, einem selbstentpackenden Design-Tool-Bundle, als statisches HTML, CSS und Vanilla JavaScript auf Vite gebaut: JavaScript von rund 250 kB auf 3.7 kB reduziert und Bilder von 12.0 MB auf 2.7 MB, mit technischem SEO, strukturierten Daten nach Schema.org und Barrierefreiheit, ausgerollt auf Vercel. Seitdem habe ich die Seite in Next.js 16 und strengem TypeScript neu gebaut; dieser Neubau ist noch nicht ausgerollt.",
+  "seoTitle": "ERTH E-Waste Recycling Platform: Website-Design & Umsetzung",
+  "seoDescription": "Website für eine malaysische E-Waste-Recycling-Plattform: entworfen, mit 3.7 kB JavaScript gebaut, in Next.js neu umgesetzt und für Suche und Geschwindigkeit optimiert.",
+  "fullName": "ERTH E-Waste Recycling Platform: Website-Design, Umsetzung, Neubau und Optimierung",
+  "tagline": "Eine Website, die ich entworfen, gebaut, neu umgesetzt und optimiert habe: von meiner eigenen Designdatei bis zu einer Produktivseite, die 3.7 kB JavaScript ausliefert.",
+  "summary": "Ich habe die Website von Malaysia's No. 1 E-Waste Recycling Company entworfen, einem Sammel- und Recyclingdienst für Elektroschrott in Malaysia, der sich als landesweit führender autorisierter Sammler (#1) präsentiert, anerkannt von Jabatan Alam Sekitar (JAS). Mein Design läuft auf der Live-Website unter erth.app und ist dort als WordPress-Theme umgesetzt, zu dem ich beigetragen habe. Ich habe die produktive Startseite aus diesem vom Kunden freigegebenen Design, das als selbstentpackendes Design-Tool-Bundle vorlag, als statisches HTML, CSS und Vanilla JavaScript auf Vite gebaut: JavaScript von rund 250 kB auf 3.7 kB reduziert und Bilder von 12.0 MB auf 2.7 MB, mit technischem SEO, strukturierten Daten nach Schema.org und Barrierefreiheit, ausgerollt auf Vercel. Seitdem habe ich die Seite in Next.js 16 und strengem TypeScript neu gebaut; dieser Neubau ist noch nicht ausgerollt.",
   "hrOverview": {
-    "valueProposition": "Eine schnelle, barrierearme, suchmaschinenfertige Startseite für einen malaysischen E-Waste-Sammler, nach dem vom Kunden freigegebenen Design mit 3.7 kB JavaScript gebaut und seitdem in Next.js und TypeScript neu umgesetzt.",
-    "role": "Figma-UI/UX-Designer und Website-Entwickler",
+    "valueProposition": "Die Website einer malaysischen E-Waste-Recycling-Plattform entworfen, umgesetzt, neu gebaut und optimiert: Mein Design läuft auf der Live-Website, der Produktiv-Build liefert 3.7 kB JavaScript aus, und der Neubau in Next.js und TypeScript ist abgeschlossen.",
+    "role": "Website-Designer & Frontend-Engineer",
     "roleScope": "UI/UX-Design in Figma, Asset-Extraktion, statische Webentwicklung, technisches SEO, Barrierefreiheit & Neubau in Next.js",
     "context": "Malaysia's No. 1 E-Waste Recycling Company, Sammlung und Recycling von Elektroschrott (Cyberjaya, Malaysia)",
     "highlights": [
@@ -35,10 +35,19 @@ export const text: TextOverlay<Project> = {
       "TypeScript",
     ],
   },
-  "role": "Figma-UI/UX-Designer und Website-Entwickler",
+  "role": "Website-Designer & Frontend-Engineer",
   "roleScope": "UI/UX-Design in Figma, Asset-Extraktion, statische Webentwicklung, technisches SEO, Barrierefreiheit & Neubau in Next.js",
-  "period": "September 2026 (Startseite ausgerollt; Neubau in Next.js in Arbeit)",
-  "affiliation": "Kunde: Malaysia's No. 1 E-Waste Recycling Company",
+  "period": "2026 (Design live auf erth.app; Startseiten-Build auf Vercel ausgerollt; Next.js-Neubau abgeschlossen, nicht ausgerollt)",
+  "affiliation": "Malaysia's No. 1 E-Waste Recycling Company",
+  "home": {
+    "line": "Die Website einer malaysischen E-Waste-Recycling-Plattform entworfen, umgesetzt, neu gebaut und optimiert.",
+    "points": [
+      "Die Website entworfen; das Design läuft auf der Live-Website der Plattform",
+      "Die produktive Startseite mit 3.7 kB JavaScript gebaut, ausgerollt auf Vercel",
+      "In Next.js 16 und TypeScript neu gebaut (gebaut, noch nicht ausgerollt)",
+      "Technisches SEO, strukturierte Daten, Bild- und Performance-Optimierung",
+    ],
+  },
   "tech": [
     "HTML5",
     "CSS3",
@@ -152,7 +161,7 @@ export const text: TextOverlay<Project> = {
     {
       "heading": "Meine Rolle",
       "body": [
-        "Ich war Figma-UI/UX-Designer und Website-Entwickler für die Startseite der E-Waste-Plattform. Der Auftrag umfasste sowohl das visuelle Design in Figma als auch die Frontend-Umsetzung: die Markenanforderungen des Kunden in responsive UI-Komponenten übersetzen und eine schnelle, barrierearme Produktiv-Website bauen, die rasch Vertrauen schafft und auf Mobilgeräten trägt.",
+        "Ich war Figma-UI/UX-Designer und Website-Entwickler für die Startseite der E-Waste-Plattform. Der Auftrag umfasste sowohl das visuelle Design in Figma als auch die Frontend-Umsetzung: die Markenanforderungen des Kunden in responsive UI-Komponenten übersetzen und eine schnelle, barrierearme Produktiv-Website bauen, die schnell Vertrauen schafft und auf Mobilgeräten trägt.",
         "Auf der Designseite habe ich die Oberfläche in Figma prototypisiert (Malaysia's No. 1 E-Waste Recycling Company V2.3) und dabei Typografie, Farbkontrast und Layout-Hierarchie der Komponenten verfeinert. Auf der Engineering-Seite habe ich Assets extrahiert, 250 kB überflüssige Prototyp-Framework-Runtime entfernt und sauberes, semantisches HTML, CSS und Vanilla JS mit vollständigem technischem SEO und strukturierten Daten nach Schema.org geschrieben. Danach habe ich einen typisierten Neubau mit Next.js 16 / React 19 in strengem TypeScript erstellt, mit 21 modularen Abschnittskomponenten, einem Buchungsdialog mit Fokusmanagement und barrierefreien Landmarks.",
       ],
       "note": "Entwickelt während meiner Anstellung bei einem etablierten malaysischen Technologieunternehmen, das Malaysia's No. 1 E-Waste Recycling Company betreibt. Der statische Vite-Build ist die live ausgerollte Produktiv-Website (erth-homepage.vercel.app); der typisierte Neubau mit Next.js und TypeScript ist ein lokales Engineering-Asset.",
@@ -222,6 +231,10 @@ export const text: TextOverlay<Project> = {
   ],
   "status": [
     {
+      "label": "Website-Design auf der Live-Website",
+      "detail": "Mein Design läuft auf erth.app, umgesetzt als WordPress-Theme mit Beiträgen von mir. Der Code dieses Themes ist nicht in meinen Repositories; die Designdatei schon.",
+    },
+    {
       "label": "Build der produktiven Startseite",
       "detail": "Abgeschlossen und auf Vercel ausgerollt. Statisches HTML, CSS und Vanilla JavaScript, gebündelt mit Vite 7; der Quellcode ist öffentlich auf GitHub.",
     },
@@ -251,7 +264,7 @@ export const text: TextOverlay<Project> = {
     },
     {
       "label": "Neubau in Next.js und TypeScript",
-      "detail": "Die gesamte Seite in Next.js 16, React 19 und strengem TypeScript neu gebaut, mit typisierten Inhalten und strukturierten Daten. Lokal abgeschlossen; nicht ausgerollt und noch nicht gepusht.",
+      "detail": "Die gesamte Seite in Next.js 16, React 19 und strengem TypeScript neu gebaut, mit typisierten Inhalten und strukturierten Daten. Abgeschlossen und seit dem 29. Oktober 2026 in einem eigenen Repository; nicht ausgerollt.",
     },
     {
       "label": "Formulierung zur Berechtigung für kostenlose Abholung",

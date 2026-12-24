@@ -27,7 +27,7 @@ export const text: TextOverlay<BlogPost> = {
       "heading": "Bagaimana ini kelihatan dalam kerja saya",
       "body": [
         "Kerja saya sendiri merangkumi penyelesaian masalah dan pemasangan perkakasan, penyelenggaraan laman web dan sistem, serta mereka bentuk dan membina RPOMS, sistem operasi yang menjadi sandaran sebuah barisan pengeluaran. Itu bukan kerja yang berasingan, tetapi satu peranan yang meliputi keseluruhan keperluan IT sesebuah perniagaan.",
-        "Selain RPOMS, peranan ini merangkumi Laptop QC & SMBIOS Tool, utiliti .NET Framework mudah alih untuk juruteknik baik pulih, dan integrasi pencetakan label untuk sistem inventori yang dibina oleh pembangun lain.",
+        "Selain RPOMS, peranan ini merangkumi BBTech Laptop Tool, utiliti .NET Framework mudah alih untuk juruteknik baik pulih, dan integrasi pencetakan label untuk sistem inventori yang dibina oleh pembangun lain.",
       ],
     },
     {

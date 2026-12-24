@@ -37,6 +37,14 @@ export const text: TextOverlay<Project> = {
   "roleScope": "শুরু থেকে শেষ পর্যন্ত পরিকল্পনা, দুই-service architecture, AI pipeline ও automated test",
   "period": "2026",
   "affiliation": "University of Cyberjaya, BIT4543 Artificial Intelligence কোর্স",
+  "home": {
+    "line": "একটি বিশ্ববিদ্যালয়ের AI রিসার্চ-পেপার সহকারী, নিজস্ব ডোমেইনে লাইভ, যা একটি পেপার কোনো উত্তর সমর্থন না করলে বানানোর বদলে তা দিতে অস্বীকার করে।",
+    "points": [
+      "শুরু থেকে শেষ পর্যন্ত তৈরি: Next.js, FastAPI ও Row Level Security-সহ PostgreSQL",
+      "প্রতি পেপারে সারসংক্ষেপ, প্রমাণসমর্থিত gap বিশ্লেষণ ও literature review",
+      "538টি স্বয়ংক্রিয় টেস্ট, কোনোটিই কোনো পেইড API ডাকে না",
+    ],
+  },
   "image": {
     "alt": "ResearchForge-এর লোগো",
   },

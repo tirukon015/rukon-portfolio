@@ -66,9 +66,9 @@ export const text: TextOverlay<BlogPost> = {
       ],
     },
     {
-      "heading": "Merekayasa jambatan: Laptop QC & SMBIOS Tool",
+      "heading": "Merekayasa jambatan: BBTech Laptop Tool",
       "body": [
-        "Untuk menyelesaikan ketidakpadanan identiti ini tanpa membina semula keseluruhan pangkalan data aplikasi web dari awal, kami membangunkan [Laptop QC & SMBIOS Tool](/work/laptop-qc-tool), utiliti desktop .NET Framework mudah alih yang direka untuk berjalan terus daripada pemacu USB juruteknik.",
+        "Untuk menyelesaikan ketidakpadanan identiti ini tanpa membina semula keseluruhan pangkalan data aplikasi web dari awal, kami membangunkan [BBTech Laptop Tool](/work/laptop-lifecycle-platform), utiliti desktop .NET Framework mudah alih yang direka untuk berjalan terus daripada pemacu USB juruteknik.",
         "Apabila dipasang pada laptop yang sedang diperiksa, alat ini membuat query pada firmware sistem melalui antara muka asli Win32 WMI dan SMBIOS, mengekstrak empat atribut perkakasan yang tidak berubah:",
         {
           "items": [

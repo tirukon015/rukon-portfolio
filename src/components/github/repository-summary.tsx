@@ -1,12 +1,10 @@
 import { ArrowRight, ArrowUpRight, Star } from "lucide-react";
 import { Link } from "@/components/ui/link";
 import { homepageRepositories } from "@/content/repositories";
-import { pendingUi } from "@/content/locales/en/ui-pending";
 import type { Locale } from "@/lib/i18n/locales";
+import { getUiDictionary } from "@/lib/i18n/dictionaries";
 import { formatNumber } from "@/lib/i18n/text";
 import type { PublicRepository, RepositoryOverview } from "@/lib/github/repositories";
-
-const t = pendingUi.github;
 
 /** Up to three public repositories for the homepage: the chosen ones first, then by stars and recency. */
 export function pickRepositories(overview: RepositoryOverview, count = 3): PublicRepository[] {
@@ -26,6 +24,7 @@ export function pickRepositories(overview: RepositoryOverview, count = 3): Publi
  * from the cached overview, so it adds no request per visitor.
  */
 export function RepositorySummary({ overview, locale }: { overview: RepositoryOverview; locale: Locale }) {
+  const t = getUiDictionary(locale).github;
   const fmt = (n: number) => formatNumber(n, locale);
   const figures = [
     // The total includes private repositories; without it the figure is left out.

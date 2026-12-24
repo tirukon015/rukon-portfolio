@@ -9,7 +9,6 @@ import type { UiDictionary } from "@/content/locales/en/ui";
 import { getI18n } from "@/lib/i18n/server";
 import { fill, plural } from "@/lib/i18n/text";
 import { Link } from "@/components/ui/link";
-import { pendingUi } from "@/content/locales/en/ui-pending";
 
 /**
  * The featured blocks below the flagship, in this order. Every project listed
@@ -73,7 +72,7 @@ export async function FeaturedWork() {
           )}
 
           {personal.length > 0 && (
-            <SecondaryList title={pendingUi.work.personalProjects} projects={personal} upcoming={[]} />
+            <SecondaryList title={ui.work.personalProjects} projects={personal} upcoming={[]} />
           )}
         </div>
       </Container>

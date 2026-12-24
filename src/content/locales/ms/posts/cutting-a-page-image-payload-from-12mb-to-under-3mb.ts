@@ -64,7 +64,7 @@ export const text: TextOverlay<BlogPost> = {
   ],
   "related": [
     {
-      "label": "Kajian kes National E-Waste Circularity Platform",
+      "label": "Kajian kes ERTH E-Waste Recycling Platform",
     },
   ],
 };

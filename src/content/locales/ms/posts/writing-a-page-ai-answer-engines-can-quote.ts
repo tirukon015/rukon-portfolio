@@ -109,7 +109,7 @@ export const text: TextOverlay<BlogPost> = {
       "heading": "Melakukannya dalam reka bentuk yang terkunci",
       "body": [
         "Setiap perubahan di atas perlu muat dalam reka bentuk yang tidak boleh diubah. Ini menolak jalan pintas biasa iaitu menambah bahagian \"Jawapan\" baharu. Audit merancang setiap perubahan pada tahap itu: salinan di dalam blok sedia ada, kata-kata tajuk, baris baharu dalam senarai FAQ sedia ada, baris petikan sumber di dalam kad anugerah sedia ada, dan anchor navigasi untuk bahagian yang didapati tidak boleh dicapai dari menu oleh semakan pautan dalaman. Bagaimana kunci reka bentuk membentuk keseluruhan build diterangkan dalam [Membina Semula Prototaip Alat Reka Bentuk sebagai Laman Web Produksi](/blog/rebuilding-a-design-prototype-as-a-production-website).",
-        "Pendekatan ini boleh digunakan secara umum: catat soalan yang ditanya oleh pelawat sebenar, semak setiap satu terhadap halaman, jadikan blok jawapan berdiri sendiri, lampirkan sumber pada setiap dakwaan, dan anggap percanggahan sebagai penemuan untuk pemilik dan bukannya masalah untuk ditutup. Build penuh, termasuk apa yang masih terbuka, ada dalam [kajian kes National E-Waste Circularity Platform](/work/e-waste-circularity-platform/case-study).",
+        "Pendekatan ini boleh digunakan secara umum: catat soalan yang ditanya oleh pelawat sebenar, semak setiap satu terhadap halaman, jadikan blok jawapan berdiri sendiri, lampirkan sumber pada setiap dakwaan, dan anggap percanggahan sebagai penemuan untuk pemilik dan bukannya masalah untuk ditutup. Build penuh, termasuk apa yang masih terbuka, ada dalam [kajian kes ERTH E-Waste Recycling Platform](/work/e-waste-circularity-platform/case-study).",
       ],
     },
   ],

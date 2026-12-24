@@ -38,7 +38,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Canonical bukan URL deployment",
       "body": [
-        "Halaman utama platform e-sisa menunjukkan sisi lain idea yang sama. Ia di-deploy di Vercel, tetapi URL canonical, `og:url`, `robots.txt` dan `sitemap.xml`-nya semuanya menghala ke domain klien sendiri, seperti yang ditetapkan oleh reka bentuk yang diluluskan dan keperluan. Nilai-nilai itu sengaja dibuat bebas daripada apa jua URL yang dimiliki deployment, jadi ia sudah betul apabila domain tersuai dipasang. Lebih lanjut tentang markup halaman itu terdapat dalam [kajian kes National E-Waste Circularity Platform](/work/e-waste-circularity-platform/case-study).",
+        "Halaman utama platform e-sisa menunjukkan sisi lain idea yang sama. Ia di-deploy di Vercel, tetapi URL canonical, `og:url`, `robots.txt` dan `sitemap.xml`-nya semuanya menghala ke domain klien sendiri, seperti yang ditetapkan oleh reka bentuk yang diluluskan dan keperluan. Nilai-nilai itu sengaja dibuat bebas daripada apa jua URL yang dimiliki deployment, jadi ia sudah betul apabila domain tersuai dipasang. Lebih lanjut tentang markup halaman itu terdapat dalam [kajian kes ERTH E-Waste Recycling Platform](/work/e-waste-circularity-platform/case-study).",
         "Dalam kedua-dua kes, peraturannya sama: canonical menamakan URL yang anda mahu diindeks dan yang menjawab 200 di sana, bukan URL tempat build itu kebetulan berjalan.",
       ],
     },

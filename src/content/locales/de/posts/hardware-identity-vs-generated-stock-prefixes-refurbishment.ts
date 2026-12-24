@@ -66,9 +66,9 @@ export const text: TextOverlay<BlogPost> = {
       ],
     },
     {
-      "heading": "Die Brücke bauen: Laptop QC & SMBIOS Tool",
+      "heading": "Die Brücke bauen: BBTech Laptop Tool",
       "body": [
-        "Um diese Identitätsabweichung zu beheben, ohne die gesamte Datenbank der Webanwendung neu aufzubauen, haben wir das [Laptop QC & SMBIOS Tool](/work/laptop-qc-tool) entwickelt, ein portables Desktop-Tool auf Basis des .NET Framework, das direkt vom USB-Stick eines Technikers läuft.",
+        "Um diese Identitätsabweichung zu beheben, ohne die gesamte Datenbank der Webanwendung neu aufzubauen, haben wir das [BBTech Laptop Tool](/work/laptop-lifecycle-platform) entwickelt, ein portables Desktop-Tool auf Basis des .NET Framework, das direkt vom USB-Stick eines Technikers läuft.",
         "An einen zu prüfenden Laptop angeschlossen, fragt das Tool die Firmware des Systems über native Win32-WMI- und SMBIOS-Schnittstellen ab und liest vier unveränderliche Hardwaremerkmale aus:",
         {
           "items": [
