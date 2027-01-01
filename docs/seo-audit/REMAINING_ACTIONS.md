@@ -6,6 +6,7 @@ or other people. In order of value.
 | # | Action | Who | Time |
 | --- | --- | --- | --- |
 | 1 | Search Console: resubmit the sitemap, read Pages and Performance ([steps](GOOGLE_SEARCH_CONSOLE_AUDIT.md)) | owner | 15 min |
+| 1a | Run Seobility again on `https://www.rukon.dev/de` (it was 75%) | owner | 2 min |
 | 2 | Ask search engines to refresh an outdated result (below) | owner | 10 min |
 | 3 | LinkedIn profile: name, headline, website link, Featured ([list](PROFESSIONAL_BRAND_OPTIMIZATION.md)) | owner | 20 min |
 | 4 | Analytics: 14-month retention, link Search Console, exclude own visits | owner | 10 min |
