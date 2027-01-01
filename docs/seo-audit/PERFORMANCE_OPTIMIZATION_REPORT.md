@@ -13,9 +13,21 @@ the free PageSpeed API answered "quota exceeded".
 | Background page data, decoded | 434 KB | 203 KB | 369 KB | 133 KB |
 | Total transferred | 679 KB | 657 KB | 576 KB | 539 KB |
 
-**Reading it:** `/en/work` improved: no "after" blocking time is as high as any
-"before". `/en` did not change measurably. LCP did not change on either. Three
-runs each is a small sample.
+The "after" columns are release #30. Measured again after the image release
+(#32), mobile:
+
+| | Runs | Score | LCP | Blocking time | Transferred |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/en` | 5 | 82 (76-85) | 2.66 s | 578 ms (451-902) | 615 KB |
+| `/en/work` | 3 | 81 (76-82) | 2.53 s | 655 ms (585-1014) | 522 KB |
+
+Just before those five, a first attempt at `/en` gave two usable runs (74 and
+83, blocking 1,030 and 507 ms) and one that crashed.
+
+**Reading it:** `/en/work` improved: median blocking time 972 ms before, about
+630 ms over all six runs since. Single runs still reach 1,014 ms, so judge by
+medians. `/en` did not change measurably in score; it downloads 64 KB less.
+LCP did not change on either page.
 
 ## Other pages and desktop, after release #30
 
