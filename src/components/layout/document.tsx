@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
  * without a preload the text was drawn twice, the second time when the font
  * had been found through the stylesheet.
  */
-const BENGALI_FONT = "/fonts/noto-sans-bengali-bengali.woff2";
+const BENGALI_FONT = "/fonts/noto-sans-bengali-bengali-400-700.woff2";
 
 /**
  * The document shell, and nothing that depends on the request. It reads no

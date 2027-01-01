@@ -12,8 +12,9 @@ No change to the design; only the new articles and their links are visible.
   every page's HTML: nine links fewer per page. Both menus work as before.
 - "Key highlights" on the `/work` cards is a label, not a heading.
 - Bangla pages preload their font. It used to be found through the stylesheet,
-  after the text had been drawn once in another font. Same files and values,
-  now in `public/fonts`.
+  after the text had been drawn once in another font. Now in `public/fonts`,
+  reduced to weights 400 to 700: 75 KB, not 108. First text about 0.3 s earlier
+  on a simulated slow phone, largest text about 0.1 s later (five runs each).
 
 ### Added
 - Articles: how the operations center decides that a server is down; how one
