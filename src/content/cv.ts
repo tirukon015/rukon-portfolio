@@ -31,7 +31,7 @@ export const cv = {
   title: "IT Systems & Operations Lead · Web Developer · Software Specialist",
   /** Public links only. These are already published elsewhere on the site. */
   links: [
-    { label: "LinkedIn", value: "linkedin.com/in/tirukon015", href: "https://linkedin.com/in/tirukon015" },
+    { label: "LinkedIn", value: "linkedin.com/in/tirukon015", href: "https://www.linkedin.com/in/tirukon015" },
     { label: "Portfolio", value: "rukon.dev", href: "https://www.rukon.dev" },
     { label: "GitHub", value: "github.com/tirukon015", href: "https://github.com/tirukon015" },
   ],

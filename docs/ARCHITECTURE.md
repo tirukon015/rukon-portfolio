@@ -30,6 +30,7 @@ src/
         work/ blog/ cv/ access/   the pages; [...rest] gives the language's own 404
       private/            the SESSION tree: the same pages, session verified per request
       blog/[slug]/opengraph-image.tsx   outside the groups on purpose (a group adds a hash to the URL)
+      work/[slug]/opengraph-image.tsx   the same, for projects without artwork of their own
     admin/                access requests and language settings; English, authenticates itself
     access/verify/        the token route; no language in its address
     api/                  contact, cv/*, access/*, admin/*, media

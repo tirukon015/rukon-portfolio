@@ -14,6 +14,23 @@ export function absoluteUrl(path = "/"): string {
   return `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** Share image of a project: its own artwork, or the generated card. */
+export function projectShareImage(
+  locale: Locale,
+  project: { slug: string; name: string; tagline: string; shareImage?: { src: string; width: number; height: number; alt: string } },
+) {
+  if (project.shareImage) {
+    const { src, width, height, alt } = project.shareImage;
+    return { url: src, width, height, alt };
+  }
+  return {
+    url: localePath(locale, `/work/${project.slug}/opengraph-image`),
+    width: 1200,
+    height: 630,
+    alt: `${project.name}: ${project.tagline}`,
+  };
+}
+
 /** Absolute URL of a page in one language. `path` is written without the language. */
 export function pageUrl(locale: Locale, path: string): string {
   return absoluteUrl(localePath(locale, path));
@@ -153,6 +170,8 @@ export function websiteSchema(content: SiteContent, locale: Locale) {
     "@id": WEBSITE_ID,
     url: BASE_URL,
     name: site.name,
+    // Fallbacks for the site name a search result shows, in order.
+    alternateName: [site.shortName, site.domain],
     description: content.statement,
     inLanguage: LOCALE_META[locale].bcp47,
     publisher: { "@id": PERSON_ID },
@@ -219,7 +238,9 @@ export type OgInput = {
 /** Open Graph block with the site-wide defaults already applied. */
 export function openGraphFor(input: OgInput): Metadata["openGraph"] {
   return {
-    title: `${input.title} | ${site.name}`,
+    // An article or project is shared under its own title: a feed (LinkedIn)
+    // shows about one line, and `siteName` already says whose page it is.
+    title: input.type === "article" ? input.title : `${input.title} | ${site.name}`,
     description: input.description,
     ...(input.url ? { url: input.url } : {}),
     siteName: site.name,

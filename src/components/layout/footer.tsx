@@ -115,6 +115,12 @@ export async function Footer() {
                     </Link>
                   </li>
                 ))}
+                {/* Not in the header's list, so this is the page's one site-wide link. */}
+                <li>
+                  <Link href="/github" className={columnLink}>
+                    {ui.githubPage.title}
+                  </Link>
+                </li>
               </ul>
             </nav>
 

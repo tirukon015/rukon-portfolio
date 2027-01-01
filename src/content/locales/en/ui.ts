@@ -430,10 +430,10 @@ export const enUi = {
       "This page is not yet translated into this language and is displayed in English.",
   },
   seo: {
-    workTitle: "Work",
+    workTitle: "Software Projects & Case Studies",
     workDescription:
       "Case studies of real systems: a Next.js and PostgreSQL operations platform, a Web Bluetooth label engine, AI inspection, a live AI research tool and iOS apps.",
-    blogTitle: "Blog",
+    blogTitle: "Software Engineering Blog",
     blogDescription:
       "Notes on operations systems, full-stack development, AI applications and web development, written from real project work in Cyberjaya, not from tutorials.",
     blogPageTitle: "Blog, page {page} of {total}",
@@ -446,7 +446,7 @@ export const enUi = {
     caseStudyLeadShort: "{project} case study. {tagline}",
     caseStudyTail: "Architecture, stack, status and limitations.",
     caseStudySchemaName: "{project}: Technical Case Study",
-    cvTitle: "CV",
+    cvTitle: "Resume & CV",
     cvDescription:
       "Request access to my full CV. The document is available on request rather than published, because it carries contact details that aren't public on this site.",
     accessTitle: "Request Portfolio Access",

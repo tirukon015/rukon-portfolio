@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
+import { AuthorCard } from "@/components/ui/author-card";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PostBody } from "@/components/blog/post-body";
@@ -277,6 +278,8 @@ export async function BlogArticleView({ slug, isAuthorized }: { slug: string; is
             </ul>
           </Reveal>
         ) : null}
+
+        <AuthorCard path={path} className="mt-6" />
       </Container>
 
       {related.length > 0 ? (

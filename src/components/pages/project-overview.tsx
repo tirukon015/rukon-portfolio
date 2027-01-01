@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
+import { AuthorCard } from "@/components/ui/author-card";
 import { Tag } from "@/components/ui/tag";
 import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -27,7 +28,7 @@ import { LOCALE_META } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 import { getI18n } from "@/lib/i18n/server";
 import { isPageTranslated } from "@/lib/i18n/translation-status";
-import { absoluteUrl, brandedTitle, breadcrumbSchema, graph, pageUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
+import { absoluteUrl, brandedTitle, breadcrumbSchema, graph, pageUrl, PERSON_ID, projectShareImage, WEBSITE_ID } from "@/lib/seo";
 import { Link } from "@/components/ui/link";
 
 
@@ -43,16 +44,18 @@ export async function projectOverviewMetadata(slug: string): Promise<Metadata> {
 
   // What the project is, not the page type: "RPOMS: Project Overview" told a
   // searcher nothing. Absolute, so the short brand is used where it fits.
-  const title = brandedTitle(project.seoTitle ?? project.fullName);
+  const shareTitle = project.seoTitle ?? project.fullName;
+  const title = brandedTitle(shareTitle);
   // The summary is a paragraph; search and share snippets want one sentence.
   const description = project.seoDescription ?? (project.hrOverview?.valueProposition || project.tagline);
   return pageMetadata({
     locale,
     path: `/work/${project.slug}`,
     title: { absolute: title },
+    shareTitle,
     description,
     type: "article",
-    image: project.shareImage && { ...project.shareImage, url: project.shareImage.src },
+    image: projectShareImage(locale, project),
   });
 }
 
@@ -98,7 +101,7 @@ export async function ProjectOverviewView({ slug, isAuthorized }: { slug: string
       keywords: project.tech.join(", "),
       isPartOf: { "@id": WEBSITE_ID },
       mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl(locale, `/work/${project.slug}`) },
-      image: [absoluteUrl(project.shareImage?.src ?? "/opengraph-image")],
+      image: [absoluteUrl(projectShareImage(locale, project).url)],
       ...(project.links?.length
         ? { sameAs: project.links.filter((l) => l.external).map((l) => l.href) }
         : {}),
@@ -387,6 +390,10 @@ export async function ProjectOverviewView({ slug, isAuthorized }: { slug: string
           </Container>
         </section>
       ) : null}
+
+      <Container className="pb-14">
+        <AuthorCard path={path} />
+      </Container>
 
       {/* Navigation Footer */}
       <footer className="border-t border-border py-14">

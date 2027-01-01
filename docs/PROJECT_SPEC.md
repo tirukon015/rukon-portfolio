@@ -34,6 +34,7 @@ is `/en`. Languages: ARCHITECTURE §3a.
 | `/work/[slug]/case-study` | SSG | Level 2: full technical case study |
 | `/blog` | static | Article index with category filter |
 | `/blog/[slug]` | SSG | Article; per-article OG image at `/blog/[slug]/opengraph-image` |
+| `/work/[slug]/opengraph-image` | SSG | Share image of a project without `shareImage` |
 | `/blog/category/[slug]` | SSG | Category page (6 categories) |
 | `/cv` | static | CV request-access gate and viewer |
 | `/feed.xml` | static | RSS feed of articles |

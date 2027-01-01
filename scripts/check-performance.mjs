@@ -67,7 +67,7 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 for (const f of walk(path.join(process.cwd(), "public"))) {
   if (!/\.(png|jpe?g|webp|avif|gif)$/i.test(f)) continue;
   const size = fs.statSync(f).size;
-  const rel = path.relative(process.cwd(), f);
+  const rel = path.relative(process.cwd(), f).split(path.sep).join("/");
   const allowed = (budget.imageExceptionsKB[rel] ?? budget.imageKB) * 1024;
   if (size > allowed) fail(`${rel}: ${kb(size)}, over the ${kb(allowed)} image budget. Compress it, or record an exception in performance-budget.json`);
 }

@@ -61,7 +61,7 @@ export const site = {
   githubLogin: "tirukon015",
   links: {
     github: "https://github.com/tirukon015",
-    linkedin: "https://linkedin.com/in/tirukon015",
+    linkedin: "https://www.linkedin.com/in/tirukon015",
     twitter: "https://x.com/myself_rukon",
     /** The QR link hub (the rukon-link project), on its own subdomain. */
     linkHub: "https://link.rukon.dev",

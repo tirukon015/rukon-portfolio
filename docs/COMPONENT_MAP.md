@@ -78,6 +78,7 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | `Button`, `ButtonLink` | `variant: primary\|secondary\|ghost`, `external`, `download` | all buttons |
 | `Tag` | children | technology chips |
 | `Breadcrumbs` | `items: Crumb[]` | inner pages (pair with `breadcrumbSchema`) |
+| `AuthorCard` | `path`, `className?` | end of every article, project overview and case study: bio, contact, LinkedIn, GitHub and (English) share link |
 | `ProjectMark` | `project`, size, classes | project logo with dark/light variants and text fallback |
 
 ## Other shared components
@@ -108,6 +109,8 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | `github/repositories.ts` | public repositories and totals (GraphQL `privacy: PUBLIC`, REST fallback, revalidate 6 h); company repositories mapped through `content/repositories.ts` |
 | `github/stats.ts` | last year's commits and language mix (GraphQL, revalidate 24 h); active days and streak from the calendar |
 | `ask-ai.ts` | the footer's AI prompt and provider URLs |
+| `campaign.ts` | UTM convention for links placed on other sites; the LinkedIn share link |
+| `share-card.tsx` | draws the share image of an article or project (text only; cannot shape Bengali) |
 | `site-markdown.ts` | builders for `/llms-full.txt` and `/index.md` (server-only) |
 | `use-active-section.ts`, `use-media-query.ts`, `use-mounted.ts` | client hooks |
 | `reading-time.ts`, `utils.ts` (`cn`) | helpers |
