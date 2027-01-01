@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { AuthorCard } from "@/components/ui/author-card";
@@ -14,7 +14,6 @@ import {
   articleTitleFor,
   metaDescriptionFor,
   headingId,
-  postExcerpt,
   publishedPosts,
   postWordCount,
   publishedAt,
@@ -27,6 +26,7 @@ import { fill, formatDate } from "@/lib/i18n/text";
 import { isPageTranslated } from "@/lib/i18n/translation-status";
 import { readingMinutes } from "@/lib/reading-time";
 import { absoluteUrl, breadcrumbSchema, graph, pageUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
+import { PostLinks } from "@/components/blog/post-links";
 import { Link } from "@/components/ui/link";
 
 
@@ -285,24 +285,7 @@ export async function BlogArticleView({ slug, isAuthorized }: { slug: string; is
       {related.length > 0 ? (
         <Container className="mt-20 max-w-3xl border-t border-border pt-14">
           <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-text-faint">{t.keepReading}</h2>
-          <div className="mt-6 flex flex-col gap-6">
-            {related.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/blog/${p.slug}`}
-                className="group flex items-center justify-between gap-4 border-b border-border pb-6 last:border-b-0 last:pb-0"
-              >
-                <div>
-                  <h3 className="text-base font-medium text-text">{p.title}</h3>
-                  <p className="mt-1 text-sm text-text-muted">{postExcerpt(p)}</p>
-                </div>
-                <ArrowRight
-                  size={16}
-                  className="shrink-0 text-text-faint transition-transform duration-200 group-hover:translate-x-1"
-                />
-              </Link>
-            ))}
-          </div>
+          <PostLinks posts={related} />
         </Container>
       ) : null}
     </article>

@@ -23,7 +23,7 @@ export async function Experience() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading eyebrow={t.eyebrow} title={t.title} />
           <Link
-            href={`${site.cvHref}?from=about`}
+            href={`${site.cvHref}#from-about`}
             className="inline-flex items-center gap-1.5 text-sm text-text-muted transition-colors hover:text-text"
           >
             {t.fullResume} <ArrowRight size={14} />

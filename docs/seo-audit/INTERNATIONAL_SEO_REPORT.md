@@ -19,8 +19,8 @@ with real text. 235 pages in each, 940 in the sitemap. Nothing was activated.
 - Problem: shared project links in every language showed the same generic card.
   Solution: LINKEDIN_SOCIAL_SHARING_AUDIT §2.
 - Translated text was not edited (`CLAUDE_LANGUAGE_POLICY.md`). The new English
-  text has row T-0021 in the handover; the share link appears on English pages
-  only until it is translated.
+  text has row T-0021 in the handover; the words a screen reader adds to share links are English
+  until translated.
 
 ## 3. Open risk: 705 unreviewed translated pages
 

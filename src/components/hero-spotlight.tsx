@@ -60,8 +60,10 @@ const RESTING_STRENGTH = 0.2;
  * portrait toggles a full reveal, and it starts at rest like everywhere
  * else. Reduced motion keeps the same two states but switches them instantly
  * when the pointer enters or leaves the portrait, with no animation loop.
+ *
+ * `alt` describes the portrait; only the current theme's image is announced.
  */
-export function HeroSpotlight() {
+export function HeroSpotlight({ alt }: { alt: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
@@ -288,7 +290,7 @@ export function HeroSpotlight() {
         </p>
       </div>
 
-      <div ref={layerRef} aria-hidden="true" className="hero-portrait absolute inset-0">
+      <div ref={layerRef} className="hero-portrait absolute inset-0">
         {/*
           One portrait per theme, same pixel dimensions, both absolutely
           filling this layer, so the swap is a `display` change in CSS
@@ -306,7 +308,7 @@ export function HeroSpotlight() {
         */}
         <Image
           src="/images/hero-developer.png"
-          alt=""
+          alt={alt}
           fill
           loading="lazy"
           fetchPriority="high"
@@ -315,7 +317,7 @@ export function HeroSpotlight() {
         />
         <Image
           src="/images/hero-developer-light.webp"
-          alt=""
+          alt={alt}
           fill
           loading="lazy"
           fetchPriority="high"

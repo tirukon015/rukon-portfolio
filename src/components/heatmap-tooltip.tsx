@@ -2,17 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocaleContext } from "@/components/locale-provider";
-import { formatDate, plural, type PluralForms } from "@/lib/i18n/text";
+import { HeatmapGrid, type HeatmapDays } from "@/components/heatmap-grid";
+import { fill, formatDate, plural, type PluralForms } from "@/lib/i18n/text";
+
+const DAY_MS = 86_400_000;
 
 type Tip = { x: number; y: number; below: boolean; date: string; count: number };
 
 /**
- * The one piece of the contribution calendar that needs JavaScript.
+ * The contribution calendar's grid and what a visitor can do with it.
  *
- * The grid itself is server-rendered with the real date and count on every
- * cell. This wrapper does three things:
+ * The cells carry no data of their own: a cell's position is its day, counted
+ * from `days.start`. This wrapper does three things:
  *
- * - Pointer: listens for the pointer over any cell carrying `data-date` and
+ * - Pointer: listens for the pointer over any cell and
  *   positions a single two-line tooltip (date, then count) near it. One
  *   element, event delegation, no per-cell handlers, nothing rendered until
  *   a cell is actually hovered.
@@ -28,11 +31,23 @@ type Tip = { x: number; y: number; below: boolean; date: string; count: number }
  *   below the cell when there is no room above, so it never clips at an edge.
  */
 export function HeatmapTooltip({
-  children,
+  days,
+  summary,
+  weekdays,
+  months,
   labels,
 }: {
-  children: React.ReactNode;
-  labels: { calendarAria: string; none: string; contributions: PluralForms };
+  days: HeatmapDays;
+  summary: string;
+  weekdays: string[];
+  months: Record<number, string>;
+  labels: {
+    calendarAria: string;
+    none: string;
+    contributions: PluralForms;
+    noneOn: string;
+    contributionsOn: PluralForms;
+  };
 }) {
   const { locale } = useLocaleContext();
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -47,8 +62,16 @@ export function HeatmapTooltip({
   }, []);
 
   const cells = useCallback(
-    () => Array.from(wrapperRef.current?.querySelectorAll<HTMLElement>("[data-date]") ?? []),
+    () => Array.from(wrapperRef.current?.querySelectorAll<HTMLElement>(".heat") ?? []),
     []
+  );
+
+  const dayAt = useCallback(
+    (index: number) => ({
+      date: new Date(Date.parse(days.start) + index * DAY_MS).toISOString().slice(0, 10),
+      count: days.counts[index] ?? 0,
+    }),
+    [days]
   );
 
   const showFor = useCallback((cell: HTMLElement) => {
@@ -66,22 +89,21 @@ export function HeatmapTooltip({
       x: clampedX,
       y: below ? rect.bottom - wrapperRect.top + 8 : rect.top - wrapperRect.top - 8,
       below,
-      date: cell.dataset.date ?? "",
-      count: Number(cell.dataset.count ?? 0),
+      ...dayAt(cells().indexOf(cell)),
     });
-  }, []);
+  }, [cells, dayAt]);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
 
     const over = (e: Event) => {
-      const cell = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-date]");
+      const cell = (e.target as HTMLElement | null)?.closest<HTMLElement>(".heat");
       if (cell) showFor(cell);
     };
     const out = (e: Event) => {
       const next = (e as PointerEvent).relatedTarget as HTMLElement | null;
-      if (next?.closest("[data-date]")) return;
+      if (next?.closest(".heat")) return;
       if (document.activeElement === scrollerRef.current && focusIndex.current >= 0) return;
       setTip(null);
     };
@@ -106,9 +128,11 @@ export function HeatmapTooltip({
       cell.setAttribute("data-focused", "");
       cell.scrollIntoView({ block: "nearest", inline: "nearest" });
       showFor(cell);
-      setAnnounce(cell.dataset.label ?? "");
+      const { date: iso, count } = dayAt(clamped);
+      const date = formatDate(iso, locale, "long");
+      setAnnounce(count === 0 ? fill(labels.noneOn, { date }) : plural(locale, count, labels.contributionsOn, { date }));
     },
-    [cells, showFor]
+    [cells, showFor, dayAt, locale, labels]
   );
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -122,9 +146,7 @@ export function HeatmapTooltip({
       return;
     }
 
-    // Movement is by calendar date rather than by array index, because the
-    // first and last weeks of the year can be partial and the cells are laid
-    // out row by row. Left and right move a week, up and down move a day.
+    // Cells are in date order. Left and right move a week, up and down a day.
     const deltaDays: Record<string, number> = {
       ArrowLeft: -7,
       ArrowRight: 7,
@@ -135,12 +157,8 @@ export function HeatmapTooltip({
     if (delta === undefined) return;
     e.preventDefault();
 
-    const date = all[current]?.dataset.date;
-    if (!date) return;
-    const [y, m, d] = date.split("-").map(Number);
-    const target = new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
-    const index = all.findIndex((cell) => cell.dataset.date === target);
-    if (index >= 0) moveFocus(index);
+    const index = current + delta;
+    if (index >= 0 && index < all.length) moveFocus(index);
   };
 
   const onFocus = () => {
@@ -167,7 +185,7 @@ export function HeatmapTooltip({
         onBlur={onBlur}
         className="heat-scroller overflow-x-auto pb-1 outline-none [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-accent"
       >
-        {children}
+        <HeatmapGrid days={days} summary={summary} weekdays={weekdays} months={months} />
       </div>
 
       <p aria-live="polite" className="sr-only">

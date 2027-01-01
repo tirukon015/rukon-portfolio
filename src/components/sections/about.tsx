@@ -60,7 +60,7 @@ export async function About() {
 
             <p className="mt-8">
               <Link
-                href={`${site.cvHref}?from=about`}
+                href={`${site.cvHref}#from-about`}
                 className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
               >
                 {t.about.fullResume} <ArrowRight size={15} />

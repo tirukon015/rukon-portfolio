@@ -80,9 +80,9 @@ export async function Footer() {
           </div>
 
           <nav aria-labelledby="footer-projects" className="lg:col-span-4">
-            <h3 id="footer-projects" className={columnTitle}>
+            <p id="footer-projects" className={columnTitle}>
               {t.projectsHeading}
-            </h3>
+            </p>
             <ul className="mt-5 flex flex-col gap-3">
               {footerProjects.map((project) => (
                 <li key={project.slug}>
@@ -104,9 +104,9 @@ export async function Footer() {
 
           <div className="flex flex-col gap-10 lg:col-span-3">
             <nav aria-labelledby="footer-pages">
-              <h3 id="footer-pages" className={columnTitle}>
+              <p id="footer-pages" className={columnTitle}>
                 {t.pagesHeading}
-              </h3>
+              </p>
               <ul className="mt-5 flex flex-col gap-3">
                 {nav.map((item) => (
                   <li key={item.href}>
@@ -125,9 +125,9 @@ export async function Footer() {
             </nav>
 
             <nav aria-labelledby="footer-ai">
-              <h3 id="footer-ai" className={columnTitle}>
+              <p id="footer-ai" className={columnTitle}>
                 {t.aiToolsHeading}
-              </h3>
+              </p>
               <ul className="mt-5 flex flex-col gap-3">
                 {footer.aiLinks.map((item) => (
                   <li key={item.href}>

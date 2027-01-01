@@ -31,9 +31,11 @@ search `lnkd`: that is LinkedIn's link shortener, for links without tags.
 Good signs: engagement rate above about half, and visitors who open a second
 page. Compare month with month.
 
-## The "Share on LinkedIn" link
-At the end of each English article and project. Its visits appear under
-`share_button`.
+## The share links
+At the end of every article, project and the homepage: LinkedIn, Facebook, X
+and WhatsApp (and "…" on phones, which opens the phone's own share menu). Their
+visits appear in Analytics as campaign `share_button`, with the network as the
+source.
 
 ## Habits that help
 - One post, one page. Say what the problem was and what you found.

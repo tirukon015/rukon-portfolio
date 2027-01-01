@@ -24,10 +24,33 @@ The "after" columns are release #30. Measured again after the image release
 Just before those five, a first attempt at `/en` gave two usable runs (74 and
 83, blocking 1,030 and 507 ms) and one that crashed.
 
-**Reading it:** `/en/work` improved: median blocking time 972 ms before, about
-630 ms over all six runs since. Single runs still reach 1,014 ms, so judge by
-medians. `/en` did not change measurably in score; it downloads 64 KB less.
-LCP did not change on either page.
+**These figures do not show a faster page.** They come from different times of
+day, and single runs of the same page ranged from 451 to 1,098 ms. The
+controlled test below settles it.
+
+## Controlled comparison: old and new code by turns
+
+The code before this work (`cae9ff2`) and after it (`c64a9f0`), both built on the
+same PC and measured alternately (old, new, new, old, …) with nothing else running.
+Lighthouse 12, medians, ranges in brackets. Without Google Analytics, so only
+the site's own code is compared. 60 runs planned, 58 usable.
+
+| | Runs (old / new) | Score | LCP, ms | Blocking time, ms | Transferred |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/en` mobile | 7 / 7 | 89 / 89 | 3215 / 3170 | 233 (120-366) / 232 (212-312) | 504 / 443 KB |
+| `/en/work` mobile | 6 / 7 | 87 / 86 | 3318 / 3327 | 273 (207-305) / 279 (197-338) | 417 / 368 KB |
+| `/en/work/rpoms` mobile | 5 / 5 | 92 / 93 | 2835 / 3041 | 218 (188-249) / 203 (112-499) | 389 / 346 KB |
+| An article, mobile | 4 / 5 | 94 / 94 | 2743 / 2762 | 172 (154-180) / 172 (101-180) | 343 / 312 KB |
+| `/en` desktop | 3 / 3 | 100 / 100 | 709 / 702 | 3 / 3 | 565 / 540 KB |
+| `/en/work` desktop | 3 / 2 | 100 / 100 | 732 / 733 | 5 / 3 | 466 / 420 KB |
+
+**Result:** each page downloads 25 to 61 KB less. Scores, LCP and blocking time
+are the same within the noise. An earlier version of this report said
+`/en/work` blocking time had improved from 972 to about 630 ms; the controlled
+test does not support that, and the claim is withdrawn.
+
+**Why runs differ:** the same start-up work of React is split into tasks at
+different points each time, and only the part of a task above 50 ms counts.
 
 ## Other pages and desktop, after release #30
 

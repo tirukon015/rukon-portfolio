@@ -6,10 +6,11 @@
  * interface parts therefore starts here and is listed in
  * docs/translation/TRANSLATION_HANDOVER.md (row T-0021). A translator moves it
  * into `en/ui.ts` and the three translated dictionaries together. Until then
- * the parts that use it are shown on English pages only.
+ * it is used on every page, marked `lang="en"`, and only for screen readers.
  */
 export const pendingUi = {
   share: {
-    linkedin: "Share on LinkedIn",
+    on: "Share on",
+    more: "More ways to share",
   },
 } as const;

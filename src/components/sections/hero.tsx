@@ -4,6 +4,7 @@ import { HeroSpotlight } from "@/components/hero-spotlight";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { getI18n } from "@/lib/i18n/server";
+import { fill } from "@/lib/i18n/text";
 import { Link } from "@/components/ui/link";
 
 /**
@@ -58,7 +59,7 @@ export async function Hero() {
                 {t.hero.seeWork} <ArrowRight size={15} />
               </ButtonLink>
               <Link
-                href={`${site.cvHref}?from=hero`}
+                href={`${site.cvHref}#from-hero`}
                 className="text-sm text-text-muted underline decoration-border-strong underline-offset-[6px] transition-colors hover:text-text hover:decoration-accent"
               >
                 {t.hero.resume}
@@ -92,7 +93,7 @@ export async function Hero() {
             keeping the interaction (tap to reveal) rather than dropping it.
           */}
           <div className="relative h-64 sm:h-88 lg:h-[28rem]">
-            <HeroSpotlight />
+            <HeroSpotlight alt={fill(t.about.portraitAlt, { name: site.name })} />
           </div>
         </div>
       </Container>

@@ -112,7 +112,7 @@ export function Contact({ t }: { t: UiDictionary["contact"] }) {
               </li>
               <li>
                 <Link
-                  href={`${site.cvHref}?from=contact`}
+                  href={`${site.cvHref}#from-contact`}
                   className="inline-flex items-center gap-1.5 text-sm text-text-muted transition-colors hover:text-text"
                 >
                   {t.resume}
