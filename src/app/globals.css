@@ -350,14 +350,14 @@ button,
   );
 }
 
-/* Labels are <b>, days are <i>: see heatmap-grid.tsx. */
-.heat-grid b {
+/* Labels are <span>, days are <i>: see heatmap-grid.tsx. */
+.heat-grid > span {
   position: relative;
   align-self: center;
   font: 400 10px/1 var(--font-mono);
   color: var(--color-text-faint);
 }
-.heat-grid b span {
+.heat-grid > span > span {
   position: absolute;
   left: 0;
   top: 50%;

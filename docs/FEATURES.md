@@ -109,6 +109,9 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | JSON-LD: Person, WebSite, ProfilePage, CreativeWork, TechArticle, BreadcrumbList, articles | Live | `components/seo/json-ld.tsx` |
 | Sitemap (lastmod only where a real date exists), robots, site OG image, icon | Live | `app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.svg`, `apple-icon.png`, `favicon.ico` |
 | Functional check of redirects, error statuses, headers and API refusals (`npm run check:functions`), in CI | Built | `scripts/check-functions.mjs` |
+| Structure and baseline checks of every page: bold, headings, ambiguous links, orphans, click depth, one identity, page counts (`npm run check:site`), in CI | Built | `scripts/check-site.mjs`, `docs/engineering/BASELINE_METRICS.json` |
+| Picture comparison of a build with the live site (`npm run check:design`), by hand before a pull request | Built | `scripts/check-design.mjs` |
+| Live site checked after each release, page views counted once, IndexNow | Built | `.github/workflows/verify-production.yml`, `scripts/check-analytics.mjs` |
 | Titles with the short brand where the whole fits in 60 characters; meta descriptions cut only at sentence or word boundaries | Built | `lib/seo.ts` (`brandedTitle`), `content/posts/index.ts` (`articleTitleFor`, `metaDescriptionFor`) |
 | Security headers including a Content-Security-Policy (sources restricted; inline allowed, see SECURITY §5) | Live | `next.config.ts` |
 | Contact form: client and server validation, trap field, rate limit, duplicate suppression | Built; delivery needs `RESEND_API_KEY` | `components/sections/contact.tsx`, `api/contact` |

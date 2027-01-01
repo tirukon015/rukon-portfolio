@@ -60,8 +60,8 @@ Do once. Until it is done, access requests and the CV download answer 503.
    migrations first. A failed migration or build leaves the previous
    deployment live.
 5. Confirm the deployment is Ready and that `www.rukon.dev` serves the new
-   commit, then run `npm run check:site -- --base https://www.rukon.dev` and
-   `npm run check:functions -- --base https://www.rukon.dev`.
+   commit, and that GitHub Actions "Verify production" is green. It runs
+   `check:site`, `check:functions` and `check:analytics` against the live site.
 
 ## 5. Rollback
 

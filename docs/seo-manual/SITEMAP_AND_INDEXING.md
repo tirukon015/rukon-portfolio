@@ -19,9 +19,10 @@ Steps 2 and 3 go faster when other pages link to the new one. So link each new
 article from an older one.
 
 ## Bing and others
-In the project folder, after publishing:
+Happens by itself after each release (GitHub > Actions > Verify production).
+By hand, in the project folder:
 ```
-node scripts/submit-indexnow.mjs
+node scripts/submit-indexnow.mjs --since 3
 ```
 "200" or "202" means received. Microsoft Copilot answers from
 Bing's index, so this is worth doing. Google does not take part.

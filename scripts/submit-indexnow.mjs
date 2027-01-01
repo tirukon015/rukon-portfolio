@@ -4,7 +4,10 @@
  * Google) about every address in the live sitemap. The key is public by
  * design: it is the file public/<key>.txt, which proves the site is ours.
  *
- *   node scripts/submit-indexnow.mjs [--base https://www.rukon.dev] [--dry-run]
+ *   node scripts/submit-indexnow.mjs [--base https://www.rukon.dev] [--since 3] [--dry-run]
+ *
+ * --since N sends only pages whose <lastmod> is at most N days old: what the
+ * workflow after each release uses, so unchanged pages are not sent again.
  *
  * A 200 or 202 answer means the list was accepted, not that anything is
  * indexed. Check Bing Webmaster Tools for that.
@@ -26,9 +29,14 @@ const served = await fetch(keyLocation);
 if (!served.ok || (await served.text()).trim() !== key) throw new Error(`${keyLocation} does not serve the key; deploy it first`);
 
 const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
-const urls = [...new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))];
+const since = Number(opt("--since") ?? 0);
+const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => ({
+  url: m[1].match(/<loc>([^<]+)</)[1],
+  lastmod: m[1].match(/<lastmod>([^<]+)</)?.[1],
+}));
+const urls = [...new Set(entries.filter((e) => !since || (e.lastmod && Date.parse(e.lastmod) >= Date.now() - since * 86_400_000)).map((e) => e.url))];
 console.log(`indexnow: ${urls.length} addresses from ${BASE}/sitemap.xml`);
-if (DRY) process.exit(0);
+if (DRY || urls.length === 0) process.exit(0);
 
 // The protocol takes up to 10,000 addresses per request.
 for (let i = 0; i < urls.length; i += 10000) {

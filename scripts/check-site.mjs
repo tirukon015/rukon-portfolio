@@ -22,6 +22,10 @@
  *   - no confidential original term (read from the registry at runtime) and no
  *     visible "undefined" / "[object Object]" in any page, feed, sitemap or
  *     browser JS chunk
+ *   - no empty or excessive bold, no skipped heading level, no link text that
+ *     leads to two pages, one identical Person per language
+ *   - every page is reachable by links, and no language lost pages against
+ *     docs/engineering/BASELINE_METRICS.json
  *   - with --external, every external link is fetched (HEAD, then GET)
  */
 import { SNIPPET_MAX_PX, snippetWidth } from "../src/lib/snippet.ts";
@@ -40,6 +44,7 @@ const ORIGIN = process.env.SITE_ORIGIN || "https://www.rukon.dev";
 const EXTERNAL = args.includes("--external");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/engineering/BASELINE_METRICS.json"), "utf8"));
 const failures = [];
 const warnings = [];
 const fail = (m) => failures.push(m);
@@ -58,6 +63,9 @@ const OG_LOCALE = { en: "en_US", de: "de_DE", ms: "ms_MY", bn: "bn_BD" };
  * German "Betriebssystem" is an operating system such as Windows; it was used
  * for RPOMS until 2027-01-01.
  */
+const MAX_BOLD = 60;
+/** The Person node first seen in each language. */
+const identity = {};
 const MISLEADING = { de: [/Betriebssystem/] };
 
 /** What search engines read besides the title, for one page. */
@@ -83,6 +91,13 @@ function checkIndexing(where, p, html, { disallowed, lastmod, sitemapAlternates,
       return []; // reported where the page's images are read
     }
   });
+  // One person, described the same way on every page of a language.
+  for (const person of nodes.filter((n) => n["@type"] === "Person")) {
+    for (const k of ["@id", "name", "url", "jobTitle", "description", "image", "knowsAbout", "sameAs"]) if (!person[k]?.length) fail(`Person without ${k} on ${where}`);
+    const said = JSON.stringify(person);
+    if ((identity[lang] ??= said) !== said) fail(`the Person on ${where} differs from the other ${lang} pages`);
+    for (const n of nodes) if (n !== person && [n.sameAs ?? []].flat().some((u) => person.sameAs.includes(u))) fail(`${n["@type"]} on ${where} claims to be the same as the author's profile`);
+  }
   const ofType = (t) => nodes.filter((n) => [n["@type"]].flat().includes(t));
   for (const t of ["Person", "WebSite"]) if (ofType(t).length !== 1) fail(`${ofType(t).length} ${t} entities on ${where}`);
   if (barePath(p.url) !== "/" && !ofType("BreadcrumbList").some((b) => b.itemListElement?.length >= 2)) fail(`no breadcrumbs in the structured data of ${where}`);
@@ -94,6 +109,37 @@ function checkIndexing(where, p, html, { disallowed, lastmod, sitemapAlternates,
       if (lastmod && (a.dateModified ?? a.datePublished).slice(0, 10) !== lastmod.slice(0, 10)) fail(`dateModified ${a.dateModified} but lastmod ${lastmod} on ${where}`);
     }
   }
+}
+
+const plain = (html) => decodeEntities(html.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+
+/** What the markup says about the text: emphasis, outline, and where links lead. */
+function checkStructure(where, html) {
+  const body = html.replace(/<(script|style|template)[\s\S]*?<\/\1>/gi, "");
+  const bold = [...body.matchAll(/<(strong|b)(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => plain(m[2]));
+  if (bold.includes("")) fail(`${bold.filter((t) => !t).length} empty <b>/<strong> on ${where}`);
+  if (bold.length > MAX_BOLD) fail(`${bold.length} <b>/<strong> on ${where} (> ${MAX_BOLD}): is one used for styling?`);
+
+  const headings = [...body.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => [Number(m[1]), plain(m[2])]);
+  let previous = 0;
+  for (const [level, text] of headings) {
+    if (!text) fail(`empty <h${level}> on ${where}`);
+    if (previous && level > previous + 1) fail(`<h${level}> "${text}" follows an <h${previous}> on ${where}`);
+    previous = level;
+  }
+
+  // The same words must not lead to different pages. Sections of the homepage
+  // (/en#work beside /en/work) are the navigation's own, and a link inside a
+  // paragraph is explained by its sentence.
+  const targets = new Map();
+  for (const m of body.replace(/<p[\s>][\s\S]*?<\/p>/g, "").matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+    const href = attr(m[1], "href");
+    if (!href?.startsWith("/") || /^\/[a-z]{2}#/.test(href)) continue;
+    const text = decodeEntities(attr(m[1], "aria-label") || "") || plain(m[2]) || decodeEntities(attr(m[2], "alt") || "");
+    if (!text) fail(`link without text to ${href} on ${where}`);
+    targets.set(text, (targets.get(text) ?? new Set()).add(href.split("#")[0]));
+  }
+  for (const [text, to] of targets) if (to.size > 1) fail(`"${text}" leads to ${[...to].join(" and ")} on ${where}`);
 }
 
 /** hreflang: complete, reciprocal, the same page in each language, x-default in English. */
@@ -220,6 +266,8 @@ async function main() {
   const titles = new Map();
   const descs = new Map();
   const links = new Set();
+  /** Page -> internal pages it links to. */
+  const outgoing = new Map();
   const images = new Set();
   const external = new Set();
   /** Share image URL -> { pages that name it, declared size }. */
@@ -275,6 +323,7 @@ async function main() {
     if (lang !== localeOf(p.url)) fail(`<html lang="${lang}"> on ${where}`);
     const pageAlternates = Object.fromEntries((html.match(/<link rel="alternate"[^>]*hrefLang[^>]*>/gi) || []).map((t) => [attr(t, "hrefLang"), attr(t, "href")]));
     checkAlternates(where, p.url, pageAlternates, urls);
+    checkStructure(where, html);
     checkIndexing(where, p, html, { disallowed, lastmod: lastmods.get(p.url), sitemapAlternates: alternates.get(p.url), pageAlternates, title, desc });
     const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
     if (!canonical) fail(`no canonical on ${where}`);
@@ -306,6 +355,7 @@ async function main() {
       if (h === "#" || h === "" || /(^|[/=])(undefined|null)([/&?#]|$)/.test(h)) fail(`bad href "${h}" on ${where}`);
       else if (h.startsWith("/")) {
         links.add(h.split("#")[0]);
+        outgoing.set(where, (outgoing.get(where) ?? new Set()).add(h.split("#")[0]));
         // A query makes a second address for the same page.
         if (h.includes("?")) fail(`internal link with a query "${h}" on ${where}`);
       }
@@ -320,6 +370,23 @@ async function main() {
   }
   for (const [t, ps] of titles) if (ps.length > 1) fail(`duplicate title "${t.slice(t.indexOf(" ") + 1)}" on ${ps.join(", ")}`);
   for (const ps of descs.values()) if (ps.length > 1) fail(`duplicate description on ${ps.join(", ")}`);
+
+  // --- every page can be reached by links, not only through the sitemap
+  for (const l of languages) {
+    const depth = new Map([[`/${l}`, 0]]);
+    for (const page of depth.keys()) {
+      for (const to of outgoing.get(page) ?? []) if (to.startsWith(`/${l}`) && !depth.has(to)) depth.set(to, depth.get(page) + 1);
+    }
+    const own = urls.filter((u) => localeOf(u) === l).map(toPath);
+    for (const u of own) if (!depth.has(u)) fail(`orphan page: no link path from /${l} to ${u}`);
+    const deepest = Math.max(...own.map((u) => depth.get(u) ?? 0));
+    if (deepest > baseline.maxClickDepth) fail(`/${l} has a page ${deepest} clicks from its homepage (baseline ${baseline.maxClickDepth})`);
+    console.log(`/${l}: ${own.length} pages, deepest ${deepest} clicks from the homepage`);
+    // Pages do not disappear by accident.
+    if (own.length < baseline.minPages[l]) fail(`/${l} has ${own.length} indexable pages, the baseline is ${baseline.minPages[l]}. Intended? Update docs/engineering/BASELINE_METRICS.json and say why in docs/CHANGELOG.md`);
+  }
+  for (const l of Object.keys(baseline.minPages)) if (!languages.has(l)) fail(`/${l} is missing from the sitemap`);
+  for (const r of baseline.requiredRoutes) if (!urls.includes(ORIGIN + r)) fail(`${r} is no longer an indexable page`);
 
   // --- internal links and images
   const linkResults = await pool([...links], 8, async (l) => ({ l, r: await resolve(BASE + l) }));

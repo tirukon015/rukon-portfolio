@@ -326,6 +326,7 @@ export async function ProjectCaseStudyView({ slug, isAuthorized }: { slug: strin
                           className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-accent-strong"
                         >
                           {system.slug ? t.readCaseStudy : t.readMore}
+                          <span className="sr-only">: {system.name}</span>
                           <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                         </Link>
                       ) : null}

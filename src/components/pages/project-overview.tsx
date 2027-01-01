@@ -23,6 +23,7 @@ import { ProjectMark } from "@/components/ui/project-mark";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TranslationNotice } from "@/components/ui/translation-notice";
 import { projects } from "@/content/projects";
+import { site } from "@/content/site";
 import { LOCALE_META } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 import { getI18n } from "@/lib/i18n/server";
@@ -86,6 +87,10 @@ export async function ProjectOverviewView({ slug, isAuthorized }: { slug: string
     { name: project.name, href: `/work/${project.slug}` },
   ];
 
+  // Pages that are this project. A link to the author's GitHub profile is not
+  // one: it would say that the project and the person are the same thing.
+  const sameAs = (project.links ?? []).filter((l) => l.external && l.href !== site.links.github).map((l) => l.href);
+
   const schema = graph(
     {
       "@type": "CreativeWork",
@@ -102,9 +107,7 @@ export async function ProjectOverviewView({ slug, isAuthorized }: { slug: string
       isPartOf: { "@id": WEBSITE_ID },
       mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl(locale, `/work/${project.slug}`) },
       image: [absoluteUrl(projectShareImage(locale, project).url)],
-      ...(project.links?.length
-        ? { sameAs: project.links.filter((l) => l.external).map((l) => l.href) }
-        : {}),
+      ...(sameAs.length ? { sameAs } : {}),
     },
     breadcrumbSchema(crumbs, locale)
   );

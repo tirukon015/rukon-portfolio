@@ -2,6 +2,7 @@ import { projects } from "@/content/projects";
 import { categories, postExcerpt, sortedPosts } from "@/content/posts";
 import { getCategoryMeta } from "@/content/categories";
 import { about } from "@/content/about";
+import { capabilities, stack } from "@/content/skills";
 import { site } from "@/content/site";
 import { pageUrl } from "@/lib/seo";
 
@@ -39,6 +40,19 @@ export function GET() {
   lines.push(`- [Blog](${pageUrl("en", site.blogHref)}): ${posts.length} engineering articles drawn from these projects`);
   lines.push(`- [Résumé](${pageUrl("en", site.cvHref)}): the CV, available on request`);
   lines.push(`- [RSS feed](${pageUrl("en", "/feed.xml")})`);
+  lines.push("");
+
+  lines.push("## What Rukon builds", "");
+  for (const c of capabilities) lines.push(`- ${c.title}: ${oneLine(c.description)}`);
+  lines.push("");
+
+  lines.push("## Technologies, by how much they were used", "");
+  for (const s of stack) lines.push(`- ${s.category} (${oneLine(s.note)}): ${s.items.join(", ")}`);
+  lines.push("");
+
+  lines.push("## Contact", "");
+  lines.push(`- [Contact form](${pageUrl("en", "/")}): on the homepage`);
+  lines.push(`- LinkedIn: ${site.links.linkedin}`, `- GitHub: ${site.links.github}`);
   lines.push("");
 
   lines.push("## Projects", "");

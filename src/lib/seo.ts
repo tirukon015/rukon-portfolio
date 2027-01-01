@@ -120,6 +120,11 @@ export function personSchema(content: SiteContent) {
       addressRegion: "Selangor",
       addressCountry: "MY",
     },
+    // Education in progress (content/education.ts): a student there, so an
+    // affiliation and not alumniOf.
+    affiliation: { "@type": "CollegeOrUniversity", name: "University of Cyberjaya" },
+    // The form on the homepage. The address itself is left out, as above.
+    contactPoint: { "@type": "ContactPoint", contactType: "professional enquiries", url: `${BASE_URL}/en#contact` },
     knowsAbout: [
       "IT systems and operations",
       "IT support",
@@ -157,6 +162,11 @@ export function personSchema(content: SiteContent) {
       "Swift",
       "SwiftUI",
       "iOS development",
+      "C#",
+      "ASP.NET Core",
+      "Kotlin",
+      "Docker",
+      "Server monitoring",
       "Technical SEO",
       "Structured data",
       "Web accessibility",

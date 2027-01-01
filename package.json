@@ -20,7 +20,9 @@
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:import-json": "node scripts/db-import-json.mjs",
     "vercel-build": "node scripts/db-migrate.mjs --if-configured && next build",
-    "check:performance": "node scripts/check-performance.mjs"
+    "check:performance": "node scripts/check-performance.mjs",
+    "check:analytics": "node scripts/check-analytics.mjs",
+    "check:design": "node scripts/check-design.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.34.0",
