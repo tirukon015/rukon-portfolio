@@ -216,5 +216,8 @@ export const text: TextOverlay<Project> = {
     {
       "label": "নিবন্ধ: seek করা যায় এমন ভিডিও transcoding",
     },
+    {
+      "label": "Infrastructure Operations Center কেস স্টাডি",
+    },
   ],
 };

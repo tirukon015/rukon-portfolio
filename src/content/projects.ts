@@ -1112,6 +1112,7 @@ export const allProjects: Project[] = [
         label: "BBTech Laptop Tool case study",
         href: "/work/bbtech-laptop-tool",
       },
+      { label: "Inspection Hub case study", href: "/work/inspection-hub" },
     ],
   },
 
@@ -2270,6 +2271,7 @@ export const allProjects: Project[] = [
     links: [
       { label: "Live application", href: "https://researchforge.rukon.dev", external: true },
       { label: "Source on GitHub", href: "https://github.com/tirukon015/researchforge", external: true },
+      { label: "Startup Research Hub case study", href: "/work/startup-research-hub" },
     ],
   },
 
@@ -3061,6 +3063,7 @@ export const allProjects: Project[] = [
         href: "https://github.com/tirukon015",
         external: true,
       },
+      { label: "LinkNest case study", href: "/work/link-nest" },
     ],
   },
 
@@ -3384,6 +3387,9 @@ export const allProjects: Project[] = [
       "Turn on email and Telegram notifications and an off-site backup copy.",
       "Bring SNMP network devices and logs into use.",
     ],
+    links: [
+      { label: "Neks Cloud case study", href: "/work/neks-cloud" },
+    ],
   },
 
   {
@@ -3600,6 +3606,7 @@ export const allProjects: Project[] = [
         label: "ITMS Case Study",
         href: "/work/itms",
       },
+      { label: "Driver Inspection Tool case study", href: "/work/bbtech-laptop-inspection-tool" },
     ],
   },
 
@@ -4432,6 +4439,7 @@ export const allProjects: Project[] = [
     links: [
       { label: "Article: resumable uploads", href: "/blog/resumable-chunked-uploads-offset-check-compare-and-set" },
       { label: "Article: seekable video transcoding", href: "/blog/seekable-on-demand-video-transcoding-fixed-segment-grid" },
+      { label: "Infrastructure Operations Center case study", href: "/work/infrastructure-operations-center" },
     ],
   },
   {

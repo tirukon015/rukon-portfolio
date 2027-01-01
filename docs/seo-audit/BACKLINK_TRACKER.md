@@ -15,18 +15,21 @@ vercel.app 4, linkedin.com 3, all to `/en`.
 | https://github.com/tirukon015/SpenDrop (README) | SpenDrop case study | the project itself | own | 2027-01-01 |
 | https://github.com/tirukon015/researchforge (README) | ResearchForge case study | the project itself | own | 2027-01-01 |
 | https://www.linkedin.com/in/tirukon015 (contact info) | `/` | professional profile | own | 2027-01-01 |
+| https://github.com/emmabostian/developer-portfolios (README, section T; 28,000 stars) | `/` | list of developers' portfolios, entries invited | another person's list, on request; `rel="nofollow"` | 2027-01-01, merged the same day (pull request 4672) |
 
-All of these are the owner's own profiles. They tell search engines and AI
+All but the last are the owner's own profiles. They tell search engines and AI
 tools that the profiles and the site are one person. They are not
 recommendations by others, and GitHub and LinkedIn mark such links so that they
-pass little or no ranking weight. **No independent editorial link is known.**
+pass little or no ranking weight. The last was accepted by an independent maintainer,
+but anyone may ask to be listed there, and GitHub marks it `nofollow` too. It is
+not in Search Console yet. **No independent editorial link is known.**
 
 ## Submissions
 A submission is not a link. It moves to "In place" once the published link was opened.
 
 | Website | Submission | Relevance | Entry | Link on the site | Verified | In Search Console |
 | --- | --- | --- | --- | --- | --- | --- |
-| github.com/emmabostian/developer-portfolios (28,000 stars) | https://github.com/emmabostian/developer-portfolios/pull/4672, 2027-01-01 | list of developers' portfolios, entries invited | name, title, `https://www.rukon.dev` | after the merge: README, section T | no: waiting for the maintainer | no |
+| none open | | | | | | |
 
 ### Looked at and not submitted, 2027-01-01
 | Place | Why not |

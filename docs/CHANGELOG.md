@@ -3,6 +3,27 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Project links, translated articles, speed study)
+
+No change to the design. Only links and translated text are new.
+
+### Added
+- Links to projects that few pages led to, in all four languages. Each was
+  checked in the project's code or text: LinkNest from rukon-link and three
+  articles whose technique it uses (formula guard in exports, per-owner row
+  level security, contact details on request); Startup Research Hub from
+  ResearchForge; driver tool from the laptop platform; Inspection Hub from ITMS;
+  operations center and Neks Cloud from each other; the commerce prototype from
+  the article on stock that is derived and not stored.
+- German, Malay and Bangla versions of the two new articles (T-0023), and of the
+  page titles and share-link texts (T-0021). `en/ui-pending.ts` is gone; the texts
+  are in `ui.share`. 948 pages, 237 per language; `minPages` raised.
+- check-site: a project needs links from two pages besides the lists.
+
+### Looked at, not changed
+- Speed of the homepages on a phone: no change found that helps. What was
+  tested, with figures: `docs/FINAL_MASTER_REPORT.md`, section 22.
+
 ## 2027-01-01 (Check corrected, report updated)
 
 - check-site recognises Bangla pages on Vercel, where `<html>` has one more

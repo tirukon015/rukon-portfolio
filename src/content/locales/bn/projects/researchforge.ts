@@ -471,5 +471,8 @@ export const text: TextOverlay<Project> = {
     {
       "label": "GitHub-এ source code",
     },
+    {
+      "label": "Startup Research Hub কেস স্টাডি",
+    },
   ],
 };

@@ -188,4 +188,9 @@ export const text: TextOverlay<Project> = {
     "Hidupkan pemberitahuan e-mel dan Telegram serta salinan sandaran luar tapak.",
     "Gunakan peranti rangkaian SNMP dan log.",
   ],
+  "links": [
+    {
+      "label": "Kajian kes Neks Cloud",
+    },
+  ],
 };

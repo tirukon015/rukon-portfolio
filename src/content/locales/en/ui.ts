@@ -429,6 +429,11 @@ export const enUi = {
     untranslatedNotice:
       "This page is not yet translated into this language and is displayed in English.",
   },
+  share: {
+    /** Followed by the name of a network: "Share on LinkedIn". Screen readers only. */
+    on: "Share on",
+    more: "More ways to share",
+  },
   seo: {
     workTitle: "Software Projects & Case Studies",
     workDescription:

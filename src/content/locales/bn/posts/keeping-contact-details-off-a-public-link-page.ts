@@ -69,5 +69,8 @@ export const text: TextOverlay<BlogPost> = {
     {
       "label": "rukon-link",
     },
+    {
+      "label": "LinkNest কেস স্টাডি",
+    },
   ],
 };

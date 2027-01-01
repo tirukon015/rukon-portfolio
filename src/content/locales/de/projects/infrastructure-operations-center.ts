@@ -188,4 +188,9 @@ export const text: TextOverlay<Project> = {
     "E-Mail- und Telegram-Benachrichtigungen sowie eine Offsite-Backup-Kopie einschalten.",
     "SNMP-Netzwerkgeräte und Logs in Betrieb nehmen.",
   ],
+  "links": [
+    {
+      "label": "Fallstudie zu Neks Cloud",
+    },
+  ],
 };

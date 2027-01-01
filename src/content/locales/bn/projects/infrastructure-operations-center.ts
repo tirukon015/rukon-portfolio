@@ -188,4 +188,9 @@ export const text: TextOverlay<Project> = {
     "ইমেইল ও Telegram বিজ্ঞপ্তি এবং একটি off-site ব্যাকআপ কপি চালু করা।",
     "SNMP নেটওয়ার্ক ডিভাইস ও লগ ব্যবহারে আনা।",
   ],
+  "links": [
+    {
+      "label": "Neks Cloud কেস স্টাডি",
+    },
+  ],
 };

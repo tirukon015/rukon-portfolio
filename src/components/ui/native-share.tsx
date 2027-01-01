@@ -13,7 +13,6 @@ export function NativeShare({ url, label, className }: { url: string; label: str
     <li className="flex">
       <button
         type="button"
-        lang="en"
         aria-label={label}
         className={className}
         // Closing the sheet rejects the promise; that is not an error.

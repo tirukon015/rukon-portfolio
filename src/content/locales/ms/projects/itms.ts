@@ -270,5 +270,8 @@ export const text: TextOverlay<Project> = {
     {
       "label": "Kajian kes BBTech Laptop Tool",
     },
+    {
+      "label": "Kajian kes Inspection Hub",
+    },
   ],
 };

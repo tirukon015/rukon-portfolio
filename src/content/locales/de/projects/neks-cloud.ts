@@ -216,5 +216,8 @@ export const text: TextOverlay<Project> = {
     {
       "label": "Artikel: spulbares Video-Transcoding",
     },
+    {
+      "label": "Fallstudie zum Infrastructure Operations Center",
+    },
   ],
 };

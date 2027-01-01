@@ -110,5 +110,8 @@ if (stocked.length !== 1) continue; // two or more: do not guess`,
       ],
     },
   ],
-  related: [{ label: "RPOMS case study", href: "/work/rpoms" }],
+  related: [
+    { label: "RPOMS case study", href: "/work/rpoms" },
+    { label: "Commerce Operations Hub (prototype)", href: "/work/commerce-operations-hub" },
+  ],
 };
