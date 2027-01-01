@@ -13,6 +13,7 @@ export const post: BlogPost = {
   seoTitle: "Derived Configuration Health Checks for Shared Master Data",
   relatedProjects: ["rpoms"],
   relatedPosts: [
+    "monitoring-status-engine-no-data-is-not-healthy",
     "serial-number-model-detection-by-prefix-rules",
     "gapless-monthly-request-numbers-in-postgres",
     "derived-inventory-from-a-ledger-not-a-stored-balance",

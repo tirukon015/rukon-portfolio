@@ -25,15 +25,21 @@ function remember(locale: Locale) {
  * real links, so a crawler can follow them.
  * They are plain anchors, not router links: another language is another
  * document, with its own <html lang>.
+ *
+ * The header holds two of these, for wide and narrow screens. `linksWhenOpen`
+ * leaves the entries of the second one out until it is opened, so each page
+ * has one set of language links in its HTML and not two.
  */
 export function LanguageSwitcher({
   languages,
   t,
   className,
+  linksWhenOpen = false,
 }: {
   languages: readonly Locale[];
   t: UiDictionary["language"];
   className?: string;
+  linksWhenOpen?: boolean;
 }) {
   const { locale } = useLocaleContext();
   const pathname = usePathname();
@@ -94,35 +100,37 @@ export function LanguageSwitcher({
         aria-label={t.menuAria}
         className="absolute right-0 top-full z-50 mt-2 w-48 rounded-lg border border-border-strong bg-bg-elevated p-1 shadow-[var(--shadow-lift)]"
       >
-        <ul>
-          {languages.map((language) => {
-            const current = language === locale;
-            return (
-              <li key={language}>
-                <a
-                  // The same page. The query and anchor are added on click:
-                  // reading them during render would differ from the server's HTML.
-                  href={localePath(language, pathname)}
-                  hrefLang={LOCALE_META[language].bcp47}
-                  lang={LOCALE_META[language].bcp47}
-                  aria-current={current ? "true" : undefined}
-                  onClick={(event) => {
-                    remember(language);
-                    event.currentTarget.search = window.location.search;
-                    event.currentTarget.hash = window.location.hash;
-                  }}
-                  className={cn(
-                    "flex min-h-10 items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-bg-elevated-2 hover:text-text",
-                    current ? "text-text" : "text-text-muted"
-                  )}
-                >
-                  <span className="flex-1 whitespace-nowrap">{LOCALE_META[language].nativeName}</span>
-                  {current ? <Check size={14} aria-hidden="true" /> : null}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        {open || !linksWhenOpen ? (
+          <ul>
+            {languages.map((language) => {
+              const current = language === locale;
+              return (
+                <li key={language}>
+                  <a
+                    // The same page. The query and anchor are added on click:
+                    // reading them during render would differ from the server's HTML.
+                    href={localePath(language, pathname)}
+                    hrefLang={LOCALE_META[language].bcp47}
+                    lang={LOCALE_META[language].bcp47}
+                    aria-current={current ? "true" : undefined}
+                    onClick={(event) => {
+                      remember(language);
+                      event.currentTarget.search = window.location.search;
+                      event.currentTarget.hash = window.location.hash;
+                    }}
+                    className={cn(
+                      "flex min-h-10 items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-bg-elevated-2 hover:text-text",
+                      current ? "text-text" : "text-text-muted"
+                    )}
+                  >
+                    <span className="flex-1 whitespace-nowrap">{LOCALE_META[language].nativeName}</span>
+                    {current ? <Check size={14} aria-hidden="true" /> : null}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
       </nav>
     </div>
   );

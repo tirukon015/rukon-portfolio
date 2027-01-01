@@ -8,8 +8,8 @@ What a later release is compared with. Machine-readable limits:
 | --- | --- |
 | Address | https://www.rukon.dev (`rukon.dev` redirects to it) |
 | Languages | English, German, Malay, Bangla, all indexable |
-| Pages in the sitemap | 940: 235 in each language |
-| Projects, articles | 18, 184 in each language |
+| Pages in the sitemap | 942: English 237, German, Malay and Bangla 235 each |
+| Projects, articles | 18 in each language; 186 in English, 184 translated |
 | Internal links, images, share images checked | 996, 89, 795; none broken |
 | Deepest page | 3 clicks from its language's homepage |
 | `noindex` | only `/en/access` and, as plain text, `/llms.txt`, `/llms-full.txt` |

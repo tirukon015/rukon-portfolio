@@ -3,6 +3,25 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Repeated links, Bangla font, two articles)
+
+No change to the design; only the new articles and their links are visible.
+
+### Changed
+- The closed phone menu and the second language menu no longer put their links in
+  every page's HTML: nine links fewer per page. Both menus work as before.
+- "Key highlights" on the `/work` cards is a label, not a heading.
+- Bangla pages preload their font. It used to be found through the stylesheet,
+  after the text had been drawn once in another font. Now in `public/fonts`,
+  reduced to weights 400 to 700: 75 KB, not 108. First text about 0.3 s earlier
+  on a simulated slow phone, largest text about 0.1 s later (five runs each).
+
+### Added
+- Articles: how the operations center decides that a server is down; how one
+  late translation made three homepages `noindex`. English, T-0023.
+- check-site: the closed menu stays out of the HTML; the Bangla font is
+  preloaded on Bangla pages and nowhere else. `minPages.en` is 237.
+
 ## 2027-01-01 (Master report and manual)
 
 Documentation only: `docs/FINAL_MASTER_REPORT.md` and the owner's manual,

@@ -27,8 +27,8 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 
 | Component | File | Notes |
 | --- | --- | --- |
-| Header (client) | `components/layout/header.tsx` | nav from `content/site.ts` `nav`; active section via `lib/use-active-section.ts`; mobile menu below `md`; `LanguageSwitcher`; `ThemeToggle` |
-| LanguageSwitcher (client) | `components/layout/language-switcher.tsx` | links to this page in each published language and remembers the choice; nothing while only one is published |
+| Header (client) | `components/layout/header.tsx` | nav from `content/site.ts` `nav`; active section via `lib/use-active-section.ts`; mobile menu below `md`, its links rendered only while open; `LanguageSwitcher`; `ThemeToggle` |
+| LanguageSwitcher (client) | `components/layout/language-switcher.tsx` | links to this page in each published language and remembers the choice; the phone copy renders its links only when opened (`linksWhenOpen`); nothing while only one is published |
 | Footer | `components/layout/footer.tsx` | "Ask your AI" band (`lib/ask-ai.ts`, `CopyPromptButton`), Projects column from `footer.projectSlugs` resolved against public `projects`, Pages from `nav`, AI and social links from `footer` in `content/site.ts` |
 
 ## Homepage sections (`components/sections/`)

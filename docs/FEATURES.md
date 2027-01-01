@@ -15,7 +15,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Three themes (Light, Dark, Premium Black) chosen from a header menu, system default for new visitors, no flash | Live | `theme-provider.tsx`, `theme-toggle.tsx` |
 | Language in every address; old addresses redirect permanently | Live | `app/[locale]/`, `next.config.ts` |
 | First visit to `/` goes to the visitor's language | Live (Germany gets German by default; everyone else English) | `app/route.ts`, `lib/i18n/config.ts` |
-| German, Malay, Bangla | Live: all 18 projects and 184 articles translated (2026-12-24) | `content/locales/`, `lib/i18n/` |
+| German, Malay, Bangla | Live: all 18 projects and 184 of 186 articles translated | `content/locales/`, `lib/i18n/` |
 | Language menu in the header | Live (all four languages enabled) | `layout/language-switcher.tsx` |
 | Language settings for the owner | Built; saving needs `DATABASE_URL` | `/admin/language-settings` |
 | Breadcrumbs on inner pages (with BreadcrumbList schema) | Live | `ui/breadcrumbs.tsx` |

@@ -68,9 +68,10 @@ export async function UpcomingProjectCard({ project }: UpcomingProjectCardProps)
 
       {/* Highlights */}
       <div className="mt-5 flex-1">
-        <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-text-faint">
+        {/* A label of the card, like "Context" above and the tools below; not a heading. */}
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-text-faint">
           {t.plannedHighlights}
-        </h3>
+        </p>
         <ul className="mt-3 flex flex-col gap-2.5">
           {project.highlights.map((bullet, idx) => (
             <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-text-muted">
