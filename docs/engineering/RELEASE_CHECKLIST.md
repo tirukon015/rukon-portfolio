@@ -31,7 +31,7 @@ npm run check:performance
 
 ## 3. Release
 - [ ] Push, open a pull request, look at the Vercel preview on a phone.
-- [ ] "build" is green (6 to 7 minutes). GitHub refuses the merge before that.
+- [ ] "build" is green (about 8 minutes). GitHub refuses the merge before that.
 - [ ] Merge. Vercel publishes in 1 to 2 minutes.
 
 ## 4. After

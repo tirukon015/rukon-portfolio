@@ -36,7 +36,7 @@ Do once. Until it is done, access requests and the CV download answer 503.
 2. Redeploy Production (Deployments > latest > Redeploy). The build applies
    `db/migrations/` before `next build`.
 3. Open `/admin/access-requests`, sign in. The storage warning should be
-   gone. Use "Upload CV" to store the PDF.
+   gone. Use "Upload PDF" to store the PDF.
 4. Request the CV on `/cv` and download it; submit a test request on
    `/access` and approve it.
 
