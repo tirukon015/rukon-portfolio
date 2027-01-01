@@ -33,8 +33,13 @@ Speed: [PERFORMANCE_OPTIMIZATION_REPORT](PERFORMANCE_OPTIMIZATION_REPORT.md).
 
 ## Later releases the same day
 - `0e81f37` (#31): documentation only.
-- The pull request after it: image sizes, and these results. The checks
-  repeated after it are listed in that pull request.
+- `c64a9f0` ([#32](https://github.com/tirukon015/rukon-portfolio/pull/32)):
+  image sizes. Deployment `dpl_8qFLee91pZ6w1U2NCwbB3jXHuaZ6`, Ready. Repeated on
+  production after it: `check:site` OK (940 pages, 795 share images),
+  `check:functions` 314 of 314, browser suite OK, 220 of 220 LinkedIn previews,
+  page views counted once each, 18 routes by hand with the expected status, no
+  server errors.
+- The release after that: these corrections to the documentation only.
 
 ## Not verified
 - Anything inside Search Console or Analytics reports: no access.

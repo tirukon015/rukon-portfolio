@@ -4,7 +4,9 @@ Start: `cae9ff2` (tag `seo-mission-rollback-point`).
 Code: pull request [#30](https://github.com/tirukon015/rukon-portfolio/pull/30),
 commit `8330c10`, merged as `fc73a67`. Reports and manual:
 [#31](https://github.com/tirukon015/rukon-portfolio/pull/31), merged as
-`0e81f37`. Image sizes: the pull request after it.
+`0e81f37`. Image sizes:
+[#32](https://github.com/tirukon015/rukon-portfolio/pull/32), commit `3908e1f`,
+merged as `c64a9f0`.
 
 | Change | Files | Why |
 | --- | --- | --- |
