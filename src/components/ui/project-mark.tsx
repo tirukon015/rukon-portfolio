@@ -1,6 +1,27 @@
 import Image from "next/image";
 import type { Project } from "@/content/projects";
 
+/**
+ * Width divided by height of each raster mark. The marks are drawn at a fixed
+ * height, so this gives the width they really take; without it next/image
+ * fetched a 640 px file for a mark shown 56 px wide. Never more than the
+ * `width` given, which is also what a mark that is not listed uses.
+ */
+const ASPECT: Record<string, number> = {
+  "/images/rpoms-mark.png": 1254 / 1254,
+  "/images/rpoms-mark-dark.png": 1536 / 1024,
+  "/images/itms-mark.png": 900 / 495,
+  "/images/itms-mark-dark.png": 900 / 495,
+  "/images/rpoms-print-engine-mark.png": 800 / 210,
+  "/images/rpoms-print-engine-mark-dark.png": 800 / 210,
+  "/images/e-waste-platform-mark.png": 601 / 351,
+  "/images/researchforge-mark.png": 320 / 250,
+  "/images/drivekeep-mark.png": 611 / 640,
+  "/images/laptop-qc-tool-mark.png": 640 / 640,
+  "/images/driver-inspection-tool-mark.png": 759 / 240,
+  "/images/driver-inspection-tool-mark-dark.png": 759 / 240,
+};
+
 type Props = {
   project: Project;
   width: number;
@@ -37,10 +58,11 @@ export function ProjectMark({
   }
 
   const { src, srcDark, alt } = project.image;
+  const widthOf = (file: string) => (ASPECT[file] ? Math.min(width, Math.round(height * ASPECT[file])) : width);
 
   if (!srcDark) {
     return (
-      <Image src={src} alt={alt} width={width} height={height} className={className} />
+      <Image src={src} alt={alt} width={widthOf(src)} height={height} className={className} />
     );
   }
 
@@ -49,14 +71,14 @@ export function ProjectMark({
       <Image
         src={src}
         alt={alt}
-        width={width}
+        width={widthOf(src)}
         height={height}
         className={`theme-light-only ${className}`}
       />
       <Image
         src={srcDark}
         alt={alt}
-        width={width}
+        width={widthOf(srcDark)}
         height={height}
         className={`theme-dark-only ${className}`}
       />

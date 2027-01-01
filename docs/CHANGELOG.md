@@ -23,6 +23,8 @@ Audit and evidence: [docs/seo-audit/](seo-audit/).
 - Links to the homepage are prefetched on hover, focus or touch, not on sight
   (`ui/link.tsx`), and section links on the homepage are plain anchors. Every page
   fetched 36 KB (280 KB decoded) of homepage data during its own start-up.
+- Project marks and the homepage portrait are requested at the size they are
+  shown. A new mark needs its proportions in `ASPECT` (`ui/project-mark.tsx`).
 
 ## 2026-12-21 (Project titles from their logos)
 

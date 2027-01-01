@@ -321,7 +321,7 @@ async function Featured({ project }: { project: Project }) {
             <ProjectMark
               project={project}
               width={360}
-              height={210}
+              height={160}
               className="relative h-28 w-auto object-contain sm:h-40"
               fallbackClassName="relative font-mono text-3xl font-semibold tracking-tight text-text"
             />
