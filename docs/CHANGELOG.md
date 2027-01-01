@@ -3,6 +3,11 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Search Console report)
+
+Documentation only: indexing, sitemap, Bing and Analytics as read in the
+owner's accounts, in `docs/seo-audit/GOOGLE_SEARCH_CONSOLE_FINAL_REPORT.md`.
+
 ## 2027-01-01 (Search Console findings)
 
 Report: `docs/seo-audit/GOOGLE_SEARCH_CONSOLE_FINAL_REPORT.md`.
