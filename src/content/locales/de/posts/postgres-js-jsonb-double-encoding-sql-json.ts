@@ -18,7 +18,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Ein Lieferschein voller Klammern und einzelner Ziffern",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, speichert einige Listen als `jsonb`: die Seriennummern in jedem gelieferten Karton, die Adresszeilen eines Lieferorts und welche Lieferungen ein Lieferauftrag abdeckt. Ein frühes Symptom war ein Lieferschein mit einer Spalte aus Klammern und einzelnen Ziffern, wo Seriennummern hätten stehen sollen. Code, der über ein vermeintliches Array iterierte, iterierte über einen String, ein Zeichen pro Zeile.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, speichert einige Listen als `jsonb`: die Seriennummern in jedem gelieferten Karton, die Adresszeilen eines Lieferorts und welche Lieferungen ein Lieferauftrag abdeckt. Ein frühes Symptom war ein Lieferschein mit einer Spalte aus Klammern und einzelnen Ziffern, wo Seriennummern hätten stehen sollen. Code, der über ein vermeintliches Array iterierte, iterierte über einen String, ein Zeichen pro Zeile.",
         "Die Leseseite wurde schnell defensiv: Ein `jsonb`-Wert, der als Text zurückkommt, wird erneut geparst. Später fand ich einen Weg, auf dem solche Werte auf der Schreibseite entstehen, und es ist ein Verhalten von postgres.js, das man kennen sollte, wenn man `jsonb` aus Node schreibt.",
       ],
     },

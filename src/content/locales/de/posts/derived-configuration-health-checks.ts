@@ -18,7 +18,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Das Problem: ein Router-Modell, drei Definitionen",
       "body": [
-        "In RPOMS, dem Betriebssystem, das ich für eine Router-Refurbishment-Linie gebaut habe, wurde ein Router-Modell früher an drei Stellen beschrieben. Das Inventar hatte eine Bestandsvariante mit einem Namen. Das Seriennummernregister hatte Erkennungsregeln, die ein Modell als Text nannten. Das Ecommerce-Modul hatte einen Kurzcode, der auf jede Anfragenummer gedruckt wurde. Nichts verband die drei, also liefen sie auseinander.",
+        "In RPOMS, dem Betriebsmanagementsystem, das ich für eine Router-Refurbishment-Linie gebaut habe, wurde ein Router-Modell früher an drei Stellen beschrieben. Das Inventar hatte eine Bestandsvariante mit einem Namen. Das Seriennummernregister hatte Erkennungsregeln, die ein Modell als Text nannten. Das Ecommerce-Modul hatte einen Kurzcode, der auf jede Anfragenummer gedruckt wurde. Nichts verband die drei, also liefen sie auseinander.",
         "Das führte zu einem echten Fehler. Die Erkennungsregeln schrieben ein Modell `TPLink EX230V`, während das Inventar und jede daraus erstellte Anfrage dasselbe Modell `TP-Link EX230V` schrieben. Die Umbuchungsprüfung verglich Namen nur nach Groß-/Kleinschreibung und Leerzeichen, sodass ein Router, den die Regeln korrekt erkannt hatten, für eine Anfrage nach seinem eigenen Modell abgelehnt wurde. Dieser Artikel beschreibt, wie ich die Definitionen zusammengeführt habe und wie das System Konfigurationsprobleme jetzt meldet, bevor sie zu einem falschen Scan führen. Er richtet sich an alle, die Stammdaten pflegen, die mehrere Module lesen.",
       ],
     },

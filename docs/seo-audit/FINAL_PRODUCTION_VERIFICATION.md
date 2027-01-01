@@ -10,7 +10,9 @@ production build passed; the full pipeline passed on GitHub (Linux, with a
 PostgreSQL database), including the database tests that cannot run on the
 owner's PC. On that PC `check:functions` fails three checks on `/EN/work`; the
 same checks pass on GitHub and on production. Cause: Windows ignores
-letter case, so `EN/work.html` opens `en/work.html` there.
+letter case, so `EN/work.html` opens `en/work.html` there. The test also leaves its 404
+in the local cache under `/en/work`: on Windows run `check:functions` last, and
+build again before other checks.
 
 ## On the live site
 

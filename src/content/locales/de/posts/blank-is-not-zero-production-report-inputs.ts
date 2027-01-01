@@ -18,7 +18,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Das Problem: Formulare, die beim Eintragen Bedeutung verlieren",
       "body": [
-        "Der Daily Production Report in RPOMS, dem Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, wird an jedem Arbeitstag ausgefüllt. Er erfasst pro Person, wie viele Router sie angenommen, gereinigt und verpackt hat, und das Speichern bucht im selben Schritt den Bestand ab. Er ist in Produktion, und an den Personalzahlen wird die Leistung der Mitarbeiter gegenüber ihren Zielen gemessen.",
+        "Der Daily Production Report in RPOMS, dem Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, wird an jedem Arbeitstag ausgefüllt. Er erfasst pro Person, wie viele Router sie angenommen, gereinigt und verpackt hat, und das Speichern bucht im selben Schritt den Bestand ab. Er ist in Produktion, und an den Personalzahlen wird die Leistung der Mitarbeiter gegenüber ihren Zielen gemessen.",
         "Die meisten Bugs, die in diesem Formular wirklich zählten, waren keine Abstürze. Es waren Stellen, an denen das Formular annahm, was jemand meinte, und dann etwas leicht anderes speicherte. Dieser Artikel geht drei davon durch und die allgemeine Regel, die jeder davon gelehrt hat. Er richtet sich an alle, die Eingabebildschirme bauen, deren Zahlen später verwendet werden, um Menschen zu beurteilen oder Bestand zu bewegen.",
       ],
     },

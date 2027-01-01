@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Das Problem: Papierkram, der bereits ein Format hat",
       "body": [
-        "In RPOMS, dem Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, geht jede Lieferung mit einer Delivery Order hinaus. Das Büro hatte diesen Lieferschein bereits als Word-Dokument, mit eigenem Layout, Rahmen, Schriften und Logo, und der Kunde erwartete, dass er genau so aussieht. Meine erste Version zeichnete den Schein in HTML nach. Sie kam nah heran, passte aber nie ganz, und ein Lieferschein, der fast wie der echte aussieht, ist schlimmer als gar keine zweite Ausfertigung.",
+        "In RPOMS, dem Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, geht jede Lieferung mit einer Delivery Order hinaus. Das Büro hatte diesen Lieferschein bereits als Word-Dokument, mit eigenem Layout, Rahmen, Schriften und Logo, und der Kunde erwartete, dass er genau so aussieht. Meine erste Version zeichnete den Schein in HTML nach. Sie kam nah heran, passte aber nie ganz, und ein Lieferschein, der fast wie der echte aussieht, ist schlimmer als gar keine zweite Ausfertigung.",
         "Also habe ich aufgehört, ihn zu zeichnen. Der Generator öffnet jetzt die tatsächliche .docx des Büros, in der die Angaben einer echten Lieferung durch Platzhalter ersetzt wurden, befüllt diese Platzhalter und gibt die Datei zurück. Heraus kommt das Dokument, das das Büro ohnehin druckt. Dieser Artikel richtet sich an alle, die in Node.js ein Word-Dokument aus einer Vorlage erzeugen müssen, ohne schwere Templating-Bibliothek, und festgestellt haben, dass einfaches Suchen und Ersetzen die Hälfte der Platzhalter übersieht.",
       ],
     },

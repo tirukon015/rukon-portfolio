@@ -18,7 +18,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Das Problem: eine Vorschau, die lügt, und ein Undo, das rät",
       "body": [
-        "In RPOMS, dem Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, fordert das Ecommerce-Team Bestand an, und ein Admin überträgt ihn an das Team. Vor der Bestätigung sieht der Admin eine Vorschau: wie viele Router, Ladegeräte und kleine Kartons abgehen und welche Bestandszahlen sich bewegen. Später kann ein Transfer storniert werden, und der Bestand muss zurückkommen.",
+        "In RPOMS, dem Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, fordert das Ecommerce-Team Bestand an, und ein Admin überträgt ihn an das Team. Vor der Bestätigung sieht der Admin eine Vorschau: wie viele Router, Ladegeräte und kleine Kartons abgehen und welche Bestandszahlen sich bewegen. Später kann ein Transfer storniert werden, und der Bestand muss zurückkommen.",
         "Beide Schritte haben einen klassischen Fehler. Werden Vorschau und Commit von unterschiedlichem Code berechnet, verspricht der Screen früher oder später das eine, und die Datenbank tut das andere. Wird die Umkehrung aus den heutigen Regeln berechnet statt aus dem, was tatsächlich passiert ist, stellt eine Regeländerung zwischen Transfer und Storno die falschen Mengen wieder her. Dieser Artikel beschreibt die Struktur, die beide Probleme beseitigt, für alle, die eine Operation bauen, die eine Änderung vorab anzeigt und später rückgängig macht.",
       ],
     },

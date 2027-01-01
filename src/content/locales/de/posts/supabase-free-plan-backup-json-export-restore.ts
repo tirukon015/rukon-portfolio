@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Die einzige Kopie war die Live-Datenbank",
       "body": [
-        "Am 24. September 2026 begann das Backup-Dokument für RPOMS, das Betriebssystem, das ich für eine Linie zur Router-Aufbereitung gebaut habe, mit einem unbequemen Status: Es existierte kein Backup der Produktionsdatenbank. Das Supabase-Projekt lief im Free-Tarif, der keine Projekt-Backups enthält, nichts im Repository hatte je eines erstellt, und die einzige Kopie der Datensätze des Programms war die Live-Datenbank selbst.",
+        "Am 24. September 2026 begann das Backup-Dokument für RPOMS, das Betriebsmanagementsystem, das ich für eine Linie zur Router-Aufbereitung gebaut habe, mit einem unbequemen Status: Es existierte kein Backup der Produktionsdatenbank. Das Supabase-Projekt lief im Free-Tarif, der keine Projekt-Backups enthält, nichts im Repository hatte je eines erstellt, und die einzige Kopie der Datensätze des Programms war die Live-Datenbank selbst.",
         "Dieser Artikel beschreibt den Ablauf und die Skripte, die ich für diese Situation geschrieben habe. Es ist ein Konzept und ein Runbook, und ich werde genau angeben, was ausgeführt wurde und was nicht. Er richtet sich an alle, die ein echtes System in einem kostenlosen Datenbank-Tarif betreiben und eine Untergrenze brauchen, bevor ein bezahlter Tarif kommt.",
       ],
     },

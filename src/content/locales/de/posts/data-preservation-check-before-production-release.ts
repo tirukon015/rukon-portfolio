@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "„Es gingen keine Daten verloren“ sollte ein Beleg sein, kein Satz",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Router-Refurbishment-Linie gebaut habe, hält die einzige Kopie der Produktionsdaten des Programms. Als ich im September 2026 ein Code-Audit abarbeitete, lautete die Vorgabe, dass keine Geschäftsdaten gelöscht, verschoben, zurückgesetzt oder überschrieben werden durften. „Es gingen keine Daten verloren“ in einen Bericht zu schreiben ist leicht. Dieser Artikel handelt von den Prüfungen, mit denen ich das belegen konnte, vor und nach einem Release und in einem Test, der bei jedem Push läuft.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Router-Refurbishment-Linie gebaut habe, hält die einzige Kopie der Produktionsdaten des Programms. Als ich im September 2026 ein Code-Audit abarbeitete, lautete die Vorgabe, dass keine Geschäftsdaten gelöscht, verschoben, zurückgesetzt oder überschrieben werden durften. „Es gingen keine Daten verloren“ in einen Bericht zu schreiben ist leicht. Dieser Artikel handelt von den Prüfungen, mit denen ich das belegen konnte, vor und nach einem Release und in einem Test, der bei jedem Push läuft.",
         "Er richtet sich an alle, die Schemaänderungen an eine kleine Produktionsdatenbank ausliefern, ohne DBA, ohne Staging-Kopie und ohne verwaltete Backups als Rückfallebene.",
       ],
     },

@@ -5,7 +5,7 @@ import type { BlogPost } from "@/content/posts";
 
 export const text: TextOverlay<BlogPost> = {
   "title": "Ein Code-Audit mit 44 Befunden, sechs davon P0, abarbeiten, ohne Daten zu verlieren",
-  "description": "Wie ich ein forensisches Audit eines laufenden Betriebssystems abgearbeitet habe: vier Grundursachen hinter 44 Befunden, ein zweiter Durchlauf mit eigenen Regressionen und was ich bewusst ließ.",
+  "description": "Wie ich ein forensisches Audit eines laufenden Betriebsmanagementsystems abgearbeitet habe: vier Grundursachen hinter 44 Befunden, ein zweiter Durchlauf mit eigenen Regressionen und was ich bewusst ließ.",
   "tags": [
     "Code-Audit",
     "Behebung",
@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Ein Audit eines Systems, das im Einsatz war",
       "body": [
-        "Am 3. September 2026 hielt ein rein lesendes forensisches Audit von RPOMS, dem Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, 44 Befunde in 14 Bereichen fest: 6 mit P0 bewertet, 14 mit P1, 15 mit P2 und 9 mit P3. Sein erster Satz war fair: Das System war sorgfältig gebaut, und was fehlte, war nicht Sorgfalt, sondern Atomarität, ein Status für \"geliefert\" und ein Speichervorgang, der nicht dreißig Roundtrips kostete. Am 23. September folgte ein zweites Audit zur Launch-Bereitschaft.",
+        "Am 3. September 2026 hielt ein rein lesendes forensisches Audit von RPOMS, dem Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, 44 Befunde in 14 Bereichen fest: 6 mit P0 bewertet, 14 mit P1, 15 mit P2 und 9 mit P3. Sein erster Satz war fair: Das System war sorgfältig gebaut, und was fehlte, war nicht Sorgfalt, sondern Atomarität, ein Status für \"geliefert\" und ein Speichervorgang, der nicht dreißig Roundtrips kostete. Am 23. September folgte ein zweites Audit zur Launch-Bereitschaft.",
         "Das hier ist keine Liste von Fixes. Es geht darum, wie ich sie in einem System abgearbeitet habe, dessen Daily Production Report täglich genutzt wurde und in dem über allem eine Regel stand: Keine Geschäftsdaten dürfen verloren gehen. Wenn Sie gerade ein Audit erhalten haben und überlegen, wo Sie anfangen, ist das der Ansatz, der funktioniert hat.",
       ],
     },

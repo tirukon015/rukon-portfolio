@@ -18,7 +18,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Warum drei",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, musste im Laufe seines Lebens an drei recht unterschiedlichen Orten laufen. Auf einem Laptop ganz ohne Datenbank, damit am gesamten System offline gearbeitet und es offline vorgeführt werden konnte. Auf geteiltem cPanel-Hosting mit MySQL, wofür viele kleine malaysische Unternehmen bereits bezahlen. Und auf Vercel mit PostgreSQL auf Supabase, wo Production schließlich landete.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, musste im Laufe seines Lebens an drei recht unterschiedlichen Orten laufen. Auf einem Laptop ganz ohne Datenbank, damit am gesamten System offline gearbeitet und es offline vorgeführt werden konnte. Auf geteiltem cPanel-Hosting mit MySQL, wofür viele kleine malaysische Unternehmen bereits bezahlen. Und auf Vercel mit PostgreSQL auf Supabase, wo Production schließlich landete.",
         "Statt eines auszuwählen und die anderen mühsam zu machen, ist die Storage-Schicht ein Interface mit drei Implementierungen, und die Wahl fällt beim Start danach, welche Umgebungsvariablen vorhanden sind: Ein Postgres-Connection-String wählt Postgres, die Variablen für MySQL-Host, -Name und -User wählen MySQL, und nichts davon wählt den lokalen Dateispeicher. Am Interface, an den API-Routen und an der UI ändert sich zwischen ihnen nichts.",
         {
           "head": [

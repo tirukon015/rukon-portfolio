@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Ein Cookie, das für jede Session gleich war",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, hat vier Rollen: Viewer, Ecommerce, Admin und Super Admin. Jede Rolle meldet sich mit eigenen Zugangsdaten an, und eine Rolle, deren Passwort nicht konfiguriert ist, wird komplett abgeschaltet, statt auf einen Standardwert zurückzufallen. Bis September 2026 sah das Session-Cookie so aus: `<role>.<hmac(\"rpoms-<role>-v1\")>`.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, hat vier Rollen: Viewer, Ecommerce, Admin und Super Admin. Jede Rolle meldet sich mit eigenen Zugangsdaten an, und eine Rolle, deren Passwort nicht konfiguriert ist, wird komplett abgeschaltet, statt auf einen Standardwert zurückzufallen. Bis September 2026 sah das Session-Cookie so aus: `<role>.<hmac(\"rpoms-<role>-v1\")>`.",
         "Der HMAC deckte eine Konstante ab. Jede Admin-Session, die es je gegeben hatte, trug dieselben Bytes, mit drei Folgen. Ein Cookie, das man einmal über jemandes Schulter gelesen hatte, war ein Admin-Credential, solange das Secret gleich blieb. `Max-Age` war der einzige Ablauf, und den beachtet der Browser, ein aus dem Cookie-Speicher kopierter Wert lief also nie ab. Und keine einzelne Session ließ sich beenden. Ein Code-Audit stufte das als Sicherheitsbefund ein, SEC-01. Dieser Artikel richtet sich an alle, die ihre eigenen Session-Cookies in Node signieren, mit oder ohne Bibliothek.",
       ],
     },

@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Warum Cold Starts die Site hängen ließen",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, legt seine PostgreSQL-Tabellen bei der ersten Nutzung an statt über einen separaten Migrationsschritt. Die Abwägungen dieser Entscheidung stehen in [Ein Storage-Interface, drei Backends](/blog/one-storage-interface-three-backends). In diesem Artikel geht es um eine Folge, die jede Serverless-App trifft, die dasselbe tut.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, legt seine PostgreSQL-Tabellen bei der ersten Nutzung an statt über einen separaten Migrationsschritt. Die Abwägungen dieser Entscheidung stehen in [Ein Storage-Interface, drei Backends](/blog/one-storage-interface-three-backends). In diesem Artikel geht es um eine Folge, die jede Serverless-App trifft, die dasselbe tut.",
         "Ursprünglich führte jeder Cold Start das gesamte Setup erneut aus: rund fünfundvierzig Anweisungen, jede ein Roundtrip, mehrere davon `ALTER TABLE`, das eine exklusive Sperre nimmt. Zwei Besucher, die auf eine untätige Site treffen, starten zwei Instanzen, beide führen dieselben sperrenden Anweisungen aus, und sie warten aufeinander. Eine Seite in zwei Tabs zu öffnen war langsamer als in einem. Wenn Sie beim Start auf Vercel oder einer anderen Plattform, die Instanzen skaliert, `CREATE TABLE IF NOT EXISTS` und Verwandtes ausführen, ist das für Sie.",
       ],
     },

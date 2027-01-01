@@ -51,6 +51,51 @@ const toPath = (u) => (u.startsWith(ORIGIN) ? u.slice(ORIGIN.length) || "/" : u)
 const localeOf = (u) => toPath(u).match(/^\/(en|de|ms|bn)(?=\/|$)/)?.[1];
 const barePath = (u) => toPath(u).replace(/^\/(en|de|ms|bn)(?=\/|$)/, "") || "/";
 
+const OG_LOCALE = { en: "en_US", de: "de_DE", ms: "ms_MY", bn: "bn_BD" };
+
+/**
+ * Words that were once in a title or description and said something wrong.
+ * German "Betriebssystem" is an operating system such as Windows; it was used
+ * for RPOMS until 2027-01-01.
+ */
+const MISLEADING = { de: [/Betriebssystem/] };
+
+/** What search engines read besides the title, for one page. */
+function checkIndexing(where, p, html, { disallowed, lastmod, sitemapAlternates, pageAlternates, title, desc }) {
+  const lang = localeOf(p.url);
+  if (/noindex/i.test(p.headers.get("x-robots-tag") || "")) fail(`sitemap page has a noindex header: ${where}`);
+  if (/noindex/i.test(meta(html, "googlebot") || "")) fail(`sitemap page is noindex for Google: ${where}`);
+  for (const d of disallowed) if (where.startsWith(d)) fail(`robots.txt blocks the sitemap page ${where} (${d})`);
+  const canonicals = html.match(/<link rel="canonical"/g) || [];
+  if (canonicals.length > 1) fail(`${canonicals.length} canonicals on ${where}`);
+  if (meta(html, "og:url") !== p.url) fail(`og:url is ${meta(html, "og:url")} on ${where}`);
+  if (meta(html, "og:locale") !== OG_LOCALE[lang]) fail(`og:locale is ${meta(html, "og:locale")} on ${where}`);
+  const sorted = (o) => JSON.stringify(Object.entries(o ?? {}).sort());
+  if (sorted(sitemapAlternates) !== sorted(pageAlternates)) fail(`the sitemap and ${where} list different languages`);
+  for (const re of MISLEADING[lang] ?? []) if (re.test(`${title} ${desc}`)) fail(`misleading term ${re} in the title or description of ${where}`);
+
+  if (lastmod && !(Date.parse(lastmod) >= Date.parse("2026-08-01") && Date.parse(lastmod) <= Date.now() + 86_400_000)) fail(`implausible lastmod ${lastmod} for ${where}`);
+
+  const nodes = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => {
+    try {
+      return JSON.parse(m[1])["@graph"] ?? [];
+    } catch {
+      return []; // reported where the page's images are read
+    }
+  });
+  const ofType = (t) => nodes.filter((n) => [n["@type"]].flat().includes(t));
+  for (const t of ["Person", "WebSite"]) if (ofType(t).length !== 1) fail(`${ofType(t).length} ${t} entities on ${where}`);
+  if (barePath(p.url) !== "/" && !ofType("BreadcrumbList").some((b) => b.itemListElement?.length >= 2)) fail(`no breadcrumbs in the structured data of ${where}`);
+  if (/^\/blog\/(?!page\/|category\/)[^/]+$/.test(barePath(p.url))) {
+    const [a] = ofType("BlogPosting");
+    if (!a) fail(`no BlogPosting on ${where}`);
+    else {
+      for (const k of ["headline", "description", "datePublished", "author", "image", "inLanguage"]) if (!a[k]) fail(`BlogPosting without ${k} on ${where}`);
+      if (lastmod && (a.dateModified ?? a.datePublished).slice(0, 10) !== lastmod.slice(0, 10)) fail(`dateModified ${a.dateModified} but lastmod ${lastmod} on ${where}`);
+    }
+  }
+}
+
 /** hreflang: complete, reciprocal, the same page in each language, x-default in English. */
 function checkAlternates(where, url, alts, urls) {
   const siblings = urls.filter((u) => barePath(u) === barePath(url));
@@ -147,6 +192,8 @@ async function main() {
       Object.fromEntries([...m[1].matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((a) => [a[1], a[2]])),
     ]),
   );
+  const lastmods = new Map([...sm.body.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => [m[1].match(/<loc>([^<]+)</)[1], m[1].match(/<lastmod>([^<]+)</)?.[1]]));
+  const disallowed = [...robots.body.matchAll(/^Disallow:\s*(\/[^\s*$]*)/gim)].map((m) => m[1]);
   const languages = new Set(urls.map((u) => localeOf(u)));
   if (languages.has(undefined)) fail(`sitemap URL without a language: ${urls.find((u) => !localeOf(u))}`);
   if (!languages.has("en")) fail("the sitemap has no English page");
@@ -214,12 +261,9 @@ async function main() {
     if (kb > MAX_HTML_KB) fail(`${where} is ${kb} KB of HTML (> ${MAX_HTML_KB})`);
     const lang = (html.match(/<html[^>]* lang="([^"]+)"/) || [])[1];
     if (lang !== localeOf(p.url)) fail(`<html lang="${lang}"> on ${where}`);
-    checkAlternates(
-      where,
-      p.url,
-      Object.fromEntries((html.match(/<link rel="alternate"[^>]*hrefLang[^>]*>/gi) || []).map((t) => [attr(t, "hrefLang"), attr(t, "href")])),
-      urls,
-    );
+    const pageAlternates = Object.fromEntries((html.match(/<link rel="alternate"[^>]*hrefLang[^>]*>/gi) || []).map((t) => [attr(t, "hrefLang"), attr(t, "href")]));
+    checkAlternates(where, p.url, pageAlternates, urls);
+    checkIndexing(where, p, html, { disallowed, lastmod: lastmods.get(p.url), sitemapAlternates: alternates.get(p.url), pageAlternates, title, desc });
     const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
     if (!canonical) fail(`no canonical on ${where}`);
     else if (canonical !== p.url) fail(`canonical mismatch on ${where}: ${canonical}`);
@@ -263,7 +307,7 @@ async function main() {
     }
   }
   for (const [t, ps] of titles) if (ps.length > 1) fail(`duplicate title "${t.slice(t.indexOf(" ") + 1)}" on ${ps.join(", ")}`);
-  for (const ps of descs.values()) if (ps.length > 1) warn(`duplicate description on ${ps.join(", ")}`);
+  for (const ps of descs.values()) if (ps.length > 1) fail(`duplicate description on ${ps.join(", ")}`);
 
   // --- internal links and images
   const linkResults = await pool([...links], 8, async (l) => ({ l, r: await resolve(BASE + l) }));
@@ -271,7 +315,7 @@ async function main() {
     if (r.loop) fail(`redirect loop: ${l}`);
     else if (r.chain) fail(`redirect chain too long: ${l}`);
     else if (r.status !== 200) fail(`internal link ${l} -> ${r.status}`);
-    else if (r.hops.length > 1) warn(`internal link ${l} takes ${r.hops.length} redirects`);
+    else if (r.hops.length > 1) fail(`internal link ${l} takes ${r.hops.length} redirects`);
     else if (r.hops.length === 1) warn(`internal link ${l} redirects to ${toPath(r.hops[0])}`);
     for (const h of r.hops || []) scanConfidential(`redirect target of ${l}`, h, terms);
   }

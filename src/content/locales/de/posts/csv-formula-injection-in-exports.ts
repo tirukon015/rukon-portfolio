@@ -18,7 +18,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Ein Export ist eine Datei, die jemand doppelklickt",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Router-Refurbishment-Linie gebaut habe, exportiert das Router-Register als CSV: Seriennummern, Modelle, die Namen der Personen, die jeden Router angenommen haben, Datumsangaben und Kartons. Diese Werte werden in der Halle von Hand eingegeben oder aus den Tabellen anderer Leute importiert, wie in [Gestufter CSV-Import](/blog/staged-csv-import-for-operational-data) beschrieben. Und der Export wird in Excel geöffnet.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Router-Refurbishment-Linie gebaut habe, exportiert das Router-Register als CSV: Seriennummern, Modelle, die Namen der Personen, die jeden Router angenommen haben, Datumsangaben und Kartons. Diese Werte werden in der Halle von Hand eingegeben oder aus den Tabellen anderer Leute importiert, wie in [Gestufter CSV-Import](/blog/staged-csv-import-for-operational-data) beschrieben. Und der Export wird in Excel geöffnet.",
         "Eine Tabellenkalkulation behandelt eine Zelle, die mit `=`, `+`, `-` oder `@` beginnt, als Formel. Ein als `=HYPERLINK(...)` eingegebener Personenname oder eine irgendwoher eingefügte Seriennummer mit führendem `=` wird also ausgeführt, sobald jemand den Export öffnet. Das ist CSV- oder Formelinjektion, und ein Audit zur Launch-Bereitschaft im September 2026 hat sie bei diesen Exporten gemeldet (F-27). Die in der Datenbank gespeicherten Daten sind in Ordnung; die Gefahr liegt ausschließlich darin, wie sie ausgeschrieben werden.",
       ],
     },

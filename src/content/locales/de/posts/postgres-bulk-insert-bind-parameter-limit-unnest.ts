@@ -18,7 +18,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Ein als unbegrenzt dokumentierter Import mit fester Obergrenze",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, importiert das Router-Register des Büros aus einer als CSV gespeicherten Tabelle. Wie Zeilen validiert und bereitgestellt werden, bevor irgendetwas geschrieben wird, steht in [Gestufter CSV-Import](/blog/staged-csv-import-for-operational-data). In dieser Notiz geht es um das Datenbankende: das Statement, das die Zeilen schreibt.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, importiert das Router-Register des Büros aus einer als CSV gespeicherten Tabelle. Wie Zeilen validiert und bereitgestellt werden, bevor irgendetwas geschrieben wird, steht in [Gestufter CSV-Import](/blog/staged-csv-import-for-operational-data). In dieser Notiz geht es um das Datenbankende: das Statement, das die Zeilen schreibt.",
         "Es baute eine einzige mehrzeilige `VALUES`-Liste mit sechs Platzhaltern pro Zeile: Seriennummernschlüssel, Seriennummer, Modell, Person, Datum und Status. Das Wire-Protokoll von PostgreSQL erlaubt höchstens 65,535 Bind-Parameter in einem Statement. Geteilt durch sechs hatte der Import eine feste Obergrenze bei 10,922 Zeilen. Darüber importierte ein großer Import nicht langsam; er scheiterte sofort mit einem Protokollfehler, mit dem ein Operator nichts anfangen konnte. Das Register enthält Zehntausende Seriennummern, und der Import war als unbegrenzt dokumentiert, die Obergrenze war also erreichbar. Ein Code-Audit im September 2026 führte es als DB-04.",
       ],
     },
