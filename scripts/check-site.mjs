@@ -202,6 +202,18 @@ async function main() {
     if (!u.startsWith(ORIGIN)) fail(`sitemap URL outside origin: ${u}`);
     if (/\/(admin|api|access)(\/|$)/.test(u)) fail(`private route in sitemap: ${u}`);
   }
+  // A page whose translation is out of date is served in English with noindex.
+  // On 2026-12-22 Google read /de in that state and dropped it. An article may
+  // wait for its translation; a language's homepage may not.
+  for (const l of languages) {
+    if (!urls.includes(`${ORIGIN}/${l}`)) fail(`the homepage /${l} is not indexable: its translation is missing or out of date (src/content/locales)`);
+    for (const page of ["/work", "/blog", "/cv"]) if (!urls.includes(`${ORIGIN}/${l}${page}`)) warn(`/${l}${page} is not indexable until its translation is complete`);
+  }
+  // Text copies of the site for AI tools; in search results they competed with
+  // the real pages.
+  for (const f of ["/llms.txt", "/llms-full.txt"]) {
+    if (!/noindex/.test((await get(`${BASE}${f}`)).headers?.get("x-robots-tag") || "")) fail(`${f} can appear in search results: no noindex header`);
+  }
   scanConfidential("sitemap.xml", sm.body, terms);
 
   const pages = await pool(urls, 8, async (u) => ({ url: u, ...(await get(toLocal(u))) }));
@@ -376,7 +388,7 @@ async function main() {
   }
 
   // --- convenience aliases (next.config.ts aliasRedirects) land on a 200
-  for (const [from, to] of [["/about", "/en"], ["/contact", "/en"], ["/resume", "/en/cv"], ["/projects", "/en/work"], ["/en/about", "/en"], ["/rss.xml", "/feed.xml"]]) {
+  for (const [from, to] of [["/index.html", "/en"], ["/about", "/en"], ["/contact", "/en"], ["/resume", "/en/cv"], ["/projects", "/en/work"], ["/en/about", "/en"], ["/rss.xml", "/feed.xml"]]) {
     const r = await resolve(BASE + from);
     const final = r.final ? new URL(r.final).pathname : "";
     if (r.status !== 200 || final !== to) fail(`alias ${from} -> ${final || "?"} (${r.status}), expected ${to}`);

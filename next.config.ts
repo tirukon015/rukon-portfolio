@@ -117,6 +117,7 @@ const permanentRedirects = [
  * browser or crawler will have cached the redirect.
  */
 const aliasRedirects = [
+  { from: "/index.html", to: "/en" },
   { from: "/about", to: "/en#about" },
   { from: "/contact", to: "/en#contact" },
   { from: "/resume", to: "/en/cv" },
@@ -164,6 +165,10 @@ const noIndexSources = [
   // out of the index, which is what its own robots meta tag says too.
   { source: `/${LOCALES}/access`, value: "noindex" },
   { source: "/access/:path+", value: "noindex, nofollow" },
+  // Copies of the site as plain text, for AI tools. Google listed the long one
+  // next to the pages it repeats (97 impressions, no clicks, December 2026).
+  { source: "/llms.txt", value: "noindex" },
+  { source: "/llms-full.txt", value: "noindex" },
   { source: "/admin/:path*", value: "noindex, nofollow" },
   { source: "/api/:path*", value: "noindex, nofollow" },
   // The session route tree (src/proxy.ts answers 404 to a direct request).

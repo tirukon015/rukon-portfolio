@@ -40,7 +40,8 @@ is `/en`. Languages: ARCHITECTURE §3a.
 | `/feed.xml` | static | RSS feed of articles |
 | `/sitemap.xml`, `/robots.txt` | static | Generated from content |
 | `/llms.txt` | static (hourly) | Plain-text site map for language models, from public data only |
-| `/llms-full.txt` | static (hourly) | Long form of `/llms.txt`: projects in full, all articles listed |
+| `/llms-full.txt` | static (hourly) | Long form of `/llms.txt`: projects in full, all articles listed. Both send `noindex` |
+| `/BingSiteAuth.xml` | static | Bing ownership file from `BING_SITE_AUTH`; 404 without it |
 | `/index.md` | static (hourly) | The homepage as Markdown (canonical header points at `/`) |
 | `/opengraph-image`, `/icon` | static | Generated site images |
 | `/api/contact` | POST | Contact form → Resend email |
