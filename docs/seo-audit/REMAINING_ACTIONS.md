@@ -5,25 +5,21 @@ or other people. In order of value.
 
 | # | Action | Who | Time |
 | --- | --- | --- | --- |
-| 1 | Search Console: resubmit the sitemap, read Pages and Performance ([steps](GOOGLE_SEARCH_CONSOLE_AUDIT.md)) | owner | 15 min |
+| 1 | Look again at Search Console Pages in two weeks ([report](GOOGLE_SEARCH_CONSOLE_FINAL_REPORT.md)) | owner | 5 min |
 | 1a | Run Seobility again on `https://www.rukon.dev/de` (it was 75%) | owner | 2 min |
-| 2 | Ask search engines to refresh an outdated result (below) | owner | 10 min |
+| 2 | Outdated results: 11 refresh requests are pending with Google (below) | Google | waiting |
 | 3 | LinkedIn profile: name, headline, website link, Featured ([list](PROFESSIONAL_BRAND_OPTIMIZATION.md)) | owner | 20 min |
-| 4 | Analytics: 14-month retention, link Search Console, exclude own visits | owner | 10 min |
+| 4 | Analytics: 14-month retention, exclude own visits (Search Console is linked) | owner | 10 min |
 | 5 | Decide on consent for European visitors (below) | owner | decision |
 | 6 | Have a German speaker review the main German pages | owner | outside help |
 | 7 | Allow or refuse Latin text on Bangla article share images | owner | decision |
 | 8 | Earn references (below) | owner | ongoing |
 | 9 | Translate the new English strings, row T-0021 | external translator | small |
 
-## 2. Outdated search result
-A search index still shows an old extract of a page with a name that the site
-has since removed. The live page is clean. The name is not repeated here because this
-repository is public.
-1. Search for your full name plus that name, on Google and on Bing.
-2. Google: <https://search.google.com/search-console/remove-outdated-content>,
-   paste the result's address, and enter a word that is gone from the live page.
-3. Bing: <https://www.bing.com/webmasters/tools/contentremoval>.
+## 2. Outdated search results
+Google showed a removed name in 11 results on 2027-01-01, all of them old
+addresses. Refresh requests were sent the same day. Status:
+<https://search.google.com/search-console/remove-outdated-content>.
 
 ## 5. Consent
 Analytics loads for everyone, including visitors from Germany. European rules

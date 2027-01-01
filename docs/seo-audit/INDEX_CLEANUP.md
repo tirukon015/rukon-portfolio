@@ -1,5 +1,8 @@
 # Search results: what is outdated, and how to refresh it (2027-01-01)
 
+> Superseded the same day by GOOGLE_SEARCH_CONSOLE_FINAL_REPORT.md: outdated
+> Google results are now confirmed, and the owner steps at the end are done.
+
 Four different things, never to be confused:
 
 | State | Meaning | Today |
