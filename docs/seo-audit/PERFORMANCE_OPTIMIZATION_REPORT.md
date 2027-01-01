@@ -17,6 +17,25 @@ the free PageSpeed API answered "quota exceeded".
 "before". `/en` did not change measurably. LCP did not change on either. Three
 runs each is a small sample.
 
+## Other pages and desktop, after release #30
+
+Median of three, range in brackets. No usable "before" exists for these: the
+RPOMS page has a single earlier run (90, blocking 352 ms), too few to compare.
+
+| | Score | LCP | Blocking time | CLS |
+| --- | ---: | ---: | ---: | ---: |
+| `/en/work/rpoms`, mobile | 84 (84-89) | 2.41 s | 522 ms | 0 |
+| An article, mobile | 86 (84-87) | 2.30 s | 481 ms | 0 |
+| `/en`, desktop | 100 (100) | 0.58 s | 35 ms | 0 |
+| `/en/work`, desktop | 100 (100) | 0.54 s | 20 ms | 0 |
+
+SEO, accessibility and best practices: 100 on all of them.
+
+**Mobile LCP of 2.3 to 2.7 s against 0.3 to 0.65 s below:** Lighthouse
+simulates a slow phone on a slow network. A real browser on this PC's own fast
+connection, in the browser suite on production, showed 0.27 to 0.65 s. Neither
+is a measurement of your visitors.
+
 ## Fixed: every page downloaded the homepage in the background
 - Evidence: 3 to 4 requests for `/en` data on each page, about 36 KB (280 KB
   decoded).
@@ -27,11 +46,25 @@ runs each is a small sample.
 - Verified: 0 such requests on load, 2 after hovering; clicks and the back
   button work.
 
+## Fixed: images larger than shown
+- Evidence: the RPOMS mark was fetched 640 px wide and shown at 56 px
+  (29 KB, 28.8 KB of it wasted); the ITMS mark 256 px wide for 44 px; the
+  homepage portrait 750 px wide for 364 px on a phone.
+- Cause: each mark was requested at the width of its layout box, not its own
+  proportions; the portrait's size hint ignored the page margin.
+- Solution: `components/ui/project-mark.tsx` works out the width from each
+  file's proportions; the hint in `hero-spotlight.tsx` subtracts the margin.
+- Result, images loaded on a phone (412 px, light), before and after: the first
+  part of `/en` 61 to 34 KB, `/en/work` 114 to 93 KB, `/en/work/rpoms` 46 to
+  38 KB. Every image keeps its place and size, within 1 px of rounding.
+
 ## Left, with reasons
 | Finding | Why |
 | --- | --- |
 | LCP 2.5 to 2.7 s, at the edge of "good" (2.5 s) | it is the hero paragraph, waiting for the web font on a simulated slow phone. A fix changes how the first screen looks or loads; the design was restored at the owner's request |
-| Google Analytics, 182 KB, the largest script | it is wanted, and already loads last |
+| Google Analytics, 182 KB, the largest script; about 300 ms of blocking time in the simulation | it is wanted, and already loads last. Delaying it until a visitor clicks or scrolls would lose visits that only read |
+| "Unused JavaScript" 65 to 74 KB, "legacy JavaScript" 7 KB | mostly Analytics and the React and Next.js runtime, not site code |
+| Large page (about 1,500 elements) | the homepage and project list show that much |
 | INP | needs real visitors; see Search Console > Core Web Vitals |
 
-Not measured: desktop, and "after" figures for project and article pages.
+Not measured: real visitors.

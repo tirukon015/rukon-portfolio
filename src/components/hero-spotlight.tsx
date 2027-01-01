@@ -310,7 +310,7 @@ export function HeroSpotlight() {
           fill
           loading="lazy"
           fetchPriority="high"
-          sizes="(min-width: 1024px) 50vw, 100vw"
+          sizes="(min-width: 1024px) 50vw, calc(100vw - 3rem)"
           className="theme-dark-only object-contain object-center"
         />
         <Image
@@ -319,7 +319,7 @@ export function HeroSpotlight() {
           fill
           loading="lazy"
           fetchPriority="high"
-          sizes="(min-width: 1024px) 50vw, 100vw"
+          sizes="(min-width: 1024px) 50vw, calc(100vw - 3rem)"
           className="theme-light-only object-contain object-center"
         />
       </div>

@@ -26,11 +26,15 @@ letter case in file names.
 | Analytics: page views on load and on navigation | one each; test hits were intercepted, not sent |
 | Server errors in Vercel logs, last hour | 0 |
 | IndexNow: 940 addresses | accepted (200) |
-
-Browser suite (13 routes, 11 widths, light and dark, accessibility): passed on
-the same code locally before the release, not repeated on production.
+| Browser suite on production: 13 routes, 11 widths, light and dark, every menu and card link, language switcher, accessibility | OK |
+| Ownership: Google verification record in DNS | present |
 
 Speed: [PERFORMANCE_OPTIMIZATION_REPORT](PERFORMANCE_OPTIMIZATION_REPORT.md).
+
+## Later releases the same day
+- `0e81f37` (#31): documentation only.
+- The pull request after it: image sizes, and these results. The checks
+  repeated after it are listed in that pull request.
 
 ## Not verified
 - Anything inside Search Console or Analytics reports: no access.

@@ -2,8 +2,9 @@
 
 Start: `cae9ff2` (tag `seo-mission-rollback-point`).
 Code: pull request [#30](https://github.com/tirukon015/rukon-portfolio/pull/30),
-commit `8330c10`, merged as `fc73a67`. Reports and manual: the pull request
-after it.
+commit `8330c10`, merged as `fc73a67`. Reports and manual:
+[#31](https://github.com/tirukon015/rukon-portfolio/pull/31), merged as
+`0e81f37`. Image sizes: the pull request after it.
 
 | Change | Files | Why |
 | --- | --- | --- |
@@ -16,6 +17,7 @@ after it.
 | `/github` in the footer | `components/layout/footer.tsx` | almost no links to it |
 | Canonical LinkedIn address | `content/site.ts`, `content/cv.ts` | one identity |
 | Homepage prefetch on intent | `components/ui/link.tsx` | background download on every page |
+| Logos and portrait fetched at the size shown | `components/ui/project-mark.tsx`, `components/hero-spotlight.tsx` | 640 px file for a 56 px logo |
 | Guard against the default card | `scripts/check-site.mjs` | keep it fixed |
 | Windows path fix | `scripts/check-performance.mjs` | false failure on the owner's PC |
 
