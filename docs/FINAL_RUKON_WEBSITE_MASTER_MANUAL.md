@@ -542,8 +542,8 @@ Real-visitor values (Core Web Vitals) are not available: Google needs more visit
 | --- | --- |
 | "build" on GitHub, all 948 pages | passed for this release |
 | `main` accepts only changes with a green "build"; no force-push, no deletion | active |
-| "Verify production" on the live site | all three checks passed when repeated by hand, after one faulty new rule was corrected: 942 pages, 314 of 314 functions, one page view for each page |
-| Design comparison with the live site, 9 pages, phone and computer | differences only where the new articles are listed |
+| "Verify production" on the live site | runs by itself after every release: all pages, 314 functions, one page view for each page. GitHub sends an email if it fails |
+| Design comparison with the live site, 9 pages, phone and computer | differences only where new links or translated articles appear |
 | Rules for AI assistants in `CLAUDE.md` | active |
 | Instant Rollback in Vercel | available; not needed, so not tried today |
 
