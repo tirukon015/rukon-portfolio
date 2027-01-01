@@ -64,7 +64,7 @@ const UNPREFIXED = [
   /^\/(api|_next|images)\//,
   /^\/admin(\/|$)/,
   /^\/access\/verify$/,
-  /^\/(opengraph-image|feed\.xml|llms\.txt|llms-full\.txt|index\.md|sitemap\.xml|robots\.txt|favicon\.ico|icon\.svg|apple-icon\.png)$/,
+  /^\/(opengraph-image|feed\.xml|llms\.txt|llms-full\.txt|index\.md|sitemap\.xml|BingSiteAuth\.xml|robots\.txt|favicon\.ico|icon\.svg|apple-icon\.png)$/,
 ];
 
 /**

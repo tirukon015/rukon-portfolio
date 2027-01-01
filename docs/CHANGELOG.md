@@ -3,6 +3,17 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Search Console findings)
+
+Report: `docs/seo-audit/GOOGLE_SEARCH_CONSOLE_FINAL_REPORT.md`.
+
+- `/llms.txt` and `/llms-full.txt` send `noindex`: Google listed the long one
+  beside the pages it repeats. AI tools can still read both.
+- `/index.html` redirects to `/en`.
+- `/BingSiteAuth.xml`, from `BING_SITE_AUTH`, verifies the site with Bing.
+- check-site fails if a language's homepage is not indexable. Google read `/de`
+  on 2026-12-22 while its translation was out of date, and dropped it.
+
 ## 2027-01-01 (Search results: German term, indexing checks)
 
 [docs/seo-audit/INDEX_CLEANUP.md](seo-audit/INDEX_CLEANUP.md).
