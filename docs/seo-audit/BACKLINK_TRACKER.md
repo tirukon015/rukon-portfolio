@@ -10,7 +10,7 @@ vercel.app 4, linkedin.com 3, all to `/en`.
 | Source | Links to | Relevance | Kind | Seen |
 | --- | --- | --- | --- | --- |
 | https://github.com/tirukon015 (website field) | `/` | profile of the author | own | 2027-01-01 |
-| https://github.com/tirukon015/tirukon015 (profile page) | `/` | profile of the author | own | 2027-01-01 |
+| https://github.com/tirukon015/tirukon015 (profile page) | `/`, four projects, two articles, blog | profile of the author | own | 2027-01-01 |
 | https://github.com/tirukon015/rukon-portfolio (website field, README) | `/`, nine projects | this site's code | own | 2027-01-01 |
 | https://github.com/tirukon015/SpenDrop (README) | SpenDrop case study | the project itself | own | 2027-01-01 |
 | https://github.com/tirukon015/researchforge (README) | ResearchForge case study | the project itself | own | 2027-01-01 |
@@ -21,9 +21,26 @@ tools that the profiles and the site are one person. They are not
 recommendations by others, and GitHub and LinkedIn mark such links so that they
 pass little or no ranking weight. **No independent editorial link is known.**
 
+## Submissions
+A submission is not a link. It moves to "In place" once the published link was opened.
+
+| Website | Submission | Relevance | Entry | Link on the site | Verified | In Search Console |
+| --- | --- | --- | --- | --- | --- | --- |
+| github.com/emmabostian/developer-portfolios (28,000 stars) | https://github.com/emmabostian/developer-portfolios/pull/4672, 2027-01-01 | list of developers' portfolios, entries invited | name, title, `https://www.rukon.dev` | after the merge: README, section T | no: waiting for the maintainer | no |
+
+### Looked at and not submitted, 2027-01-01
+| Place | Why not |
+| --- | --- |
+| BlogScroll, blogroll.org, Minifeed | accept only text written by people without AI. The articles here are written with AI help, so a submission would be untrue. blogroll.org is closed anyway |
+| markodenic/awesome-tech-blogs | no new submissions |
+| jkup/awesome-personal-blogs, kilimchoi/engineering-blogs | not maintained since 2024 |
+| Comments in open-source issues with a link to an article | advertising in someone else's discussion |
+
 ## Free places that fit, waiting for the owner
 Each needs an account in the owner's name. None was created: signing up accepts
-terms and proves identity, which only the owner can do.
+terms and proves identity, which only the owner can do. Checked in the owner's
+browser on 2027-01-01: of the places below only GitHub is signed in (Hashnode
+could not be opened by the tool).
 
 | Place | Why | What to enter |
 | --- | --- | --- |
@@ -33,7 +50,8 @@ terms and proves identity, which only the owner can do.
 | Product Hunt | for a product, not a portfolio | ResearchForge or SpenDrop, once |
 | Stack Overflow | questions the articles answer | answer fully first; link only where it helps |
 
-First articles to offer, since test searches found no complete answer elsewhere:
+dev.to asks authors to say when AI helped; the prepared texts do. First
+articles to offer, since test searches found no complete answer elsewhere:
 - `/en/blog/postgres-js-pipelining-supabase-transaction-pooler-hang`
 - `/en/blog/niimbot-b1-pro-ble-protocol-print-sequence`
 - `/en/blog/app-group-swiftdata-store-was-never-the-one-in-use`

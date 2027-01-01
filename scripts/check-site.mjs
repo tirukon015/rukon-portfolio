@@ -344,7 +344,7 @@ async function main() {
     if (/id="mobile-nav"[^>]*>\s*<nav/.test(html)) fail(`the closed mobile menu is in the HTML of ${where}`);
     // Bangla text waits for this font; other languages must not download it.
     const bangla = /<link rel="preload" href="\/fonts\/noto-sans-bengali/.test(html);
-    if (bangla !== /<html lang="bn"/.test(html)) fail(`Bangla font ${bangla ? "preloaded" : "not preloaded"} on ${where}`);
+    if (bangla !== /<html[^>]* lang="bn"/.test(html)) fail(`Bangla font ${bangla ? "preloaded" : "not preloaded"} on ${where}`);
 
     for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
       try {

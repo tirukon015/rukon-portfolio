@@ -195,3 +195,63 @@ Run: <https://github.com/tirukon015/rukon-portfolio/actions/runs/53125657081>.
 | Consent question for European visitors before Analytics loads | owner's decision |
 | Analytics: keep data 14 months instead of 2, exclude own visits | owner |
 | Row T-0021: a few interface texts; review by native speakers | translator |
+
+## 21. Second release of 1 January: authority, structure, Bangla font
+Pull request [#41](https://github.com/tirukon015/rukon-portfolio/pull/41), merge
+commit [`9bf30b8`](https://github.com/tirukon015/rukon-portfolio/commit/9bf30b83eebb05dfe519cf57780c7518d0ca0cb0),
+deployment https://rukon-portfolio-66uffajl9-rpoms.vercel.app. Version before, for
+a rollback: `f36eb02`. The tables above describe the release before this one.
+
+### The 87%, checked again
+| Finding | Cause | Result |
+| --- | --- | --- |
+| Link texts used more than once | The closed phone menu and a second language menu put nine links into every page again | repaired: `/en` 145 → 136 links |
+| | Menu, footer, project lists | kept, useful |
+| 38 headings on `/en` | 18 projects, 5 kinds of work, 3 roles, 3 articles, 9 sections | kept: all real titles |
+| | On `/work`, "Key highlights" was a heading on every card | repaired |
+| 1 link from 1 website | no independent links | one submission waiting, see [BACKLINK_TRACKER](seo-audit/BACKLINK_TRACKER.md) |
+
+**New Seobility score: not measured.** The three free checks of 1 January were
+used. The last measured value stays 87%.
+
+### Also changed
+- Two articles from real work, 186 in English. The operations center had one
+  page linking to it and now has an article.
+- The Bangla font is preloaded and 75 KB instead of 108.
+- GitHub profile: links to four projects and two articles. Topics on three
+  repositories.
+
+### Speed on production, simulated phone
+| Page | Before: score, LCP, blocking | After: score, LCP, blocking |
+| --- | --- | --- |
+| English homepage | 82 (81-83), 2.57 s, 571 ms | 84 (75-87), 2.57 s, 541 ms |
+| German homepage | 79 (78-82), 2.57 s, 742 ms | 78 (76-82), 2.49 s, 824 ms |
+| Malay homepage | 85 (85-88), 2.54 s, 484 ms | 80 (78-85), 2.54 s, 783 ms |
+| Bangla homepage | 72 (71-72), 3.13 s, 931 ms | 72 (71-72), 3.01 s, 1,035 ms |
+| `/en/work` | 76 and 83 | 84 (84-84), 2.51 s, 538 ms |
+| `/en/work/rpoms` | 83 (81-86), 2.36 s, 575 ms | 83 (82-84), 2.41 s, 591 ms |
+| An article | 85 (85-86), 2.28 s, 501 ms | 85 (82-88), 2.18 s, 520 ms |
+| Computer: English; Bangla (one run) | 100; not measured | 100; 99 |
+
+Middle values; after: three runs, `/en` and `/ms` eight. **No overall gain
+is claimed.** First text on the Bangla page appears earlier: 1.12 s
+instead of 1.69. Blocking time swings by up to
+500 ms between runs of one page, because the browser lays the long page out in
+two to five passes, depending on how its HTML arrives. No script forces it
+(Lighthouse: no forced reflow). Less would need shorter pages, which is a
+design decision.
+
+### Google, read 2027-01-01
+`/en`, `/de`, `/ms` and `/bn` are all indexed, crawled on 1 January. `/de` had been
+lost on 22 December; `/ms` and `/bn` were never indexed before. Overall figures
+are still those of 28 December: 767 indexed, 459 not. Indexing of the two new articles was
+requested; that is not yet indexing.
+Bing: sitemap read on 1 January; page counts not shown yet.
+
+### Production check
+The automatic check after the release stopped with 235 failures, all from one
+new rule of this release. Vercel adds an attribute to the `<html>` tag which
+local builds do not have, so the rule did not recognise Bangla pages. The
+pages were right. The rule is corrected in the next release, and all three live
+checks were repeated by hand: 942 pages without
+a fault, 314 of 314 functions, one page view per page.
