@@ -14,7 +14,7 @@ Lower case, underscores, no spaces. Add to every rukon.dev link you post:
 | `technical_article` | posts that share an article |
 | `career_update` | role, study and milestone posts |
 | `profile_link` | the website field and Featured section of the profile |
-| `share_button` | set by the site's own "Share on LinkedIn" link; do not use by hand |
+| `share_button` | set by the site's own share links (source `linkedin`, `facebook`, `x` or `whatsapp`); do not use by hand |
 
 Optional: `&utm_content=2027_01_07` (the post's date) to tell posts apart.
 

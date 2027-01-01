@@ -12,7 +12,7 @@ import { ProjectMark } from "@/components/ui/project-mark";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TranslationNotice } from "@/components/ui/translation-notice";
 import { projects, type CapabilityState } from "@/content/projects";
-import { postExcerpt, publishedAt } from "@/content/posts";
+import { publishedAt } from "@/content/posts";
 import { LOCALE_META } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 import { getI18n } from "@/lib/i18n/server";
@@ -22,7 +22,6 @@ import {
   absoluteUrl,
   brandedTitle,
   breadcrumbSchema,
-  DESCRIPTION_MAX,
   fitDescription,
   graph,
   pageUrl,
@@ -31,6 +30,7 @@ import {
   TITLE_MAX,
   WEBSITE_ID,
 } from "@/lib/seo";
+import { PostLinks } from "@/components/blog/post-links";
 import { Link } from "@/components/ui/link";
 
 
@@ -60,9 +60,9 @@ export async function projectCaseStudyMetadata(slug: string): Promise<Metadata> 
   const lead = fill(t.caseStudyLead, { project: project.name, tagline: project.tagline });
   const full = `${lead} ${t.caseStudyTail}`;
   const description =
-    full.length <= DESCRIPTION_MAX
+    fitDescription(full) === full
       ? full
-      : lead.length <= DESCRIPTION_MAX
+      : fitDescription(lead) === lead
         ? lead
         : fitDescription(fill(t.caseStudyLeadShort, { project: project.name, tagline: project.tagline }));
   return pageMetadata({
@@ -548,24 +548,7 @@ export async function ProjectCaseStudyView({ slug, isAuthorized }: { slug: strin
             <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-text-faint">
               {ui.projectOverview.writingFromWork}
             </h2>
-            <div className="mt-6 flex flex-col gap-6">
-              {relatedPosts.map((post) => (
-                <Link
-                  key={post.slug}
-                  href={`/blog/${post.slug}`}
-                  className="group flex items-center justify-between gap-4 border-b border-border pb-6 last:border-b-0 last:pb-0"
-                >
-                  <div>
-                    <h3 className="text-base font-medium text-text">{post.title}</h3>
-                    <p className="mt-1 text-sm text-text-muted">{postExcerpt(post)}</p>
-                  </div>
-                  <ArrowRight
-                    size={16}
-                    className="shrink-0 text-text-faint transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </Link>
-              ))}
-            </div>
+            <PostLinks posts={relatedPosts} />
           </Container>
         </section>
       ) : null}

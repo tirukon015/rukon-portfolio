@@ -8,6 +8,8 @@ import { About } from "@/components/sections/about";
 import { LatestWriting } from "@/components/sections/latest-writing";
 import { Contact } from "@/components/sections/contact";
 import { JsonLd } from "@/components/seo/json-ld";
+import { Container } from "@/components/ui/container";
+import { ShareLinks } from "@/components/ui/share-links";
 import { TranslationNotice } from "@/components/ui/translation-notice";
 import { LOCALE_META } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
@@ -69,6 +71,9 @@ export default async function Home() {
       <About />
       <LatestWriting />
       <Contact t={t.contact} />
+      <Container className="py-6">
+        <ShareLinks locale={locale} path="/" />
+      </Container>
     </>
   );
 }

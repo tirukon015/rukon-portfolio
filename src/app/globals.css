@@ -333,6 +333,11 @@ button,
 }
 
 .heat-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template: 1.1rem repeat(7, var(--cell)) / 2rem;
+  grid-auto-columns: var(--cell);
+  gap: var(--gap);
   --gap: 3px;
   /*
    * One label column (2rem), 52 gaps and 1.5rem of room for the final month
@@ -343,6 +348,32 @@ button,
     calc((100cqw - 2rem - 1.5rem - (var(--weeks) - 1) * var(--gap)) / var(--weeks)),
     15px
   );
+}
+
+/* Labels are <b>, days are <i>: see heatmap-grid.tsx. */
+.heat-grid b {
+  position: relative;
+  align-self: center;
+  font: 400 10px/1 var(--font-mono);
+  color: var(--color-text-faint);
+}
+.heat-grid b span {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  white-space: nowrap;
+}
+.heat-grid i {
+  border-radius: 2px;
+  transition: scale 150ms;
+}
+.heat-grid i:hover {
+  scale: 1.25;
+}
+.heat-grid i[data-focused] {
+  outline: 2px solid var(--heat-4);
+  outline-offset: 1px;
 }
 
 .heat {

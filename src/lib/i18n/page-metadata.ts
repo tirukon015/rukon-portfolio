@@ -1,6 +1,6 @@
 import "server-only";
 import type { Metadata } from "next";
-import { openGraphFor, twitterFor, type OgInput } from "@/lib/seo";
+import { fitDescription, openGraphFor, twitterFor, type OgInput } from "@/lib/seo";
 import type { Locale } from "./locales";
 import { pageAddress } from "./page-config";
 
@@ -22,7 +22,8 @@ type Input = {
  * page. Every page builds its metadata here, so none can be missing a piece
  * or disagree with the sitemap about which languages it exists in.
  */
-export async function pageMetadata({ locale, path, title, description, shareTitle, rss, noindex, ...og }: Input): Promise<Metadata> {
+export async function pageMetadata({ locale, path, title, description: text, shareTitle, rss, noindex, ...og }: Input): Promise<Metadata> {
+  const description = fitDescription(text);
   const address = await pageAddress(locale, path);
   const share = shareTitle ?? (typeof title === "string" ? title : title.absolute);
   const robots = noindex ? { index: false, follow: true } : address.robots;

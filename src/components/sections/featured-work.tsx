@@ -82,6 +82,20 @@ export async function FeaturedWork() {
 
 /* -------------------------------------------------------------------------- */
 
+/** Completes a link's text for search engines and screen readers: "Overview: RPOMS". */
+function About({ name }: { name: string }) {
+  return <span className="sr-only">: {name}</span>;
+}
+
+/**
+ * A project's own external links. A private repository's entry points at the
+ * GitHub profile; here that repeated one address on every second row, so it is
+ * left to the project's page (the profile is linked from the footer).
+ */
+function projectLinks(project: Project) {
+  return project.links?.filter((l) => l.external && l.href !== site.links.github) ?? [];
+}
+
 /** "University project" / "Personal project", or null for professional work. */
 function kindLabel(project: Project, t: UiDictionary["featuredWork"]): string | null {
   if (project.kind === "university-project") return t.universityProject;
@@ -185,13 +199,15 @@ async function Flagship({ project }: { project: Project }) {
               href={href}
               className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
             >
-              {t.viewOverview} <ArrowRight size={15} />
+              {t.viewOverview}
+              <About name={project.name} /> <ArrowRight size={15} />
             </Link>
             <Link
               href={`${href}/case-study`}
               className="inline-flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text"
             >
-              {t.fullCaseStudy} <ArrowRight size={15} />
+              {t.fullCaseStudy}
+              <About name={project.name} /> <ArrowRight size={15} />
             </Link>
             {writing.length > 0 ? (
               <span className="text-sm text-text-faint">
@@ -301,7 +317,7 @@ async function FlagshipVisual({ project }: { project: Project }) {
 async function Featured({ project }: { project: Project }) {
   const t = (await getI18n()).t.featuredWork;
   const href = `/work/${project.slug}`;
-  const live = project.links?.find((l) => l.external);
+  const live = projectLinks(project)[0];
 
   return (
     <Reveal>
@@ -361,7 +377,8 @@ async function Featured({ project }: { project: Project }) {
               href={href}
               className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-accent-strong"
             >
-              {t.viewOverview} <ArrowRight size={15} />
+              {t.viewOverview}
+              <About name={project.name} /> <ArrowRight size={15} />
             </Link>
             {live ? (
               <a
@@ -408,7 +425,7 @@ async function SecondaryList({
         <ul className="mt-2 divide-y divide-border">
           {projects.map((project) => {
             const href = `/work/${project.slug}`;
-            const external = project.links?.filter((l) => l.external) ?? [];
+            const external = projectLinks(project);
             return (
               <li key={project.slug} className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:gap-6">
                 <div className="sm:col-span-3">
@@ -429,7 +446,8 @@ async function SecondaryList({
                     href={href}
                     className="inline-flex items-center gap-1.5 text-sm text-text transition-colors hover:text-accent-strong"
                   >
-                    {t.overview} <ArrowRight size={13} />
+                    {t.overview}
+                    <About name={project.name} /> <ArrowRight size={13} />
                   </Link>
                   {external.map((link) => (
                     <a

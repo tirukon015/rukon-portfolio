@@ -20,17 +20,17 @@ type State = "locked" | "form" | "submitting" | "granted";
 
 const SESSION_KEY = "cv-access-granted";
 
-/** Where a visitor came from, as the `?from=` links on the homepage label it. */
+/** Where a visitor came from, as the `#from-` links on the homepage label it. A fragment, not a query: `/cv?from=hero` was a second address for the same page. */
 const SOURCES = new Set(["hero", "about", "contact"]);
 
 /**
  * Read in the browser when the form is submitted, not on the server: reading
- * `searchParams` in the page made /cv render on every request for the sake of
+ * it in the page made /cv render on every request for the sake of
  * one optional label.
  */
 function requestSource(): string {
-  const from = new URLSearchParams(window.location.search).get("from");
-  return from && SOURCES.has(from) ? from : "direct";
+  const from = window.location.hash.replace("#from-", "");
+  return SOURCES.has(from) ? from : "direct";
 }
 
 /** `cv` and `t` are the CV and its labels in the page's language. */

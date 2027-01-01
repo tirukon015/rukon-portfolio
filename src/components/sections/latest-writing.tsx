@@ -36,9 +36,9 @@ export async function LatestWriting() {
         <ol className="mt-12 divide-y divide-border border-t border-border">
           {posts.map((post, i) => (
             <Reveal key={post.slug} as="li" delayMs={i * 70}>
-              <Link
-                href={`/blog/${post.slug}`}
-                className="group grid grid-cols-1 gap-2 py-7 md:grid-cols-12 md:gap-8"
+              {/* Only the title is the link; its `after` layer makes the row clickable. */}
+              <div
+                className="group relative grid grid-cols-1 gap-2 py-7 md:grid-cols-12 md:gap-8"
               >
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-text-faint md:col-span-3 md:pt-1">
                   <time dateTime={post.date}>{formatDate(post.date, locale)}</time>
@@ -47,7 +47,9 @@ export async function LatestWriting() {
                 </p>
                 <div className="md:col-span-8">
                   <h3 className="text-xl font-semibold tracking-tight text-text transition-colors group-hover:text-accent-strong">
-                    {post.title}
+                    <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
+                      {post.title}
+                    </Link>
                   </h3>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-muted">{post.description}</p>
                   <p className="mt-3 text-xs text-text-faint">{fill(t.minRead, { count: readingMinutes(post.sections) })}</p>
@@ -58,7 +60,7 @@ export async function LatestWriting() {
                     className="text-text-faint transition-all duration-200 group-hover:translate-x-1 group-hover:text-accent-strong"
                   />
                 </span>
-              </Link>
+              </div>
             </Reveal>
           ))}
         </ol>

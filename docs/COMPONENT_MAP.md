@@ -78,7 +78,9 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | `Button`, `ButtonLink` | `variant: primary\|secondary\|ghost`, `external`, `download` | all buttons |
 | `Tag` | children | technology chips |
 | `Breadcrumbs` | `items: Crumb[]` | inner pages (pair with `breadcrumbSchema`) |
-| `AuthorCard` | `path`, `className?` | end of every article, project overview and case study: bio, contact, LinkedIn, GitHub and (English) share link |
+| `AuthorCard` | `path`, `className?` | end of every article, project overview and case study: bio, contact, LinkedIn, GitHub, `ShareLinks` |
+| `ShareLinks` | `locale`, `path` | author card and the end of the homepage: LinkedIn, Facebook, X and WhatsApp share dialogs as plain links; `NativeShare` (client) adds the device's share sheet where there is one |
+| `PostLinks` (`components/blog/`) | `posts` | related reading and a project's writing: title-only link, whole row clickable |
 | `ProjectMark` | `project`, size, classes | project logo with dark/light variants and text fallback |
 
 ## Other shared components
@@ -88,7 +90,8 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | `HeroSpotlight` (client) | `components/hero-spotlight.tsx` | portrait reveal, one image per theme; tunables at top (`PROXIMITY_RANGE`, `REST_RADIUS`, `SPOT_RADIUS`, `TAP_RADIUS`, `RESTING_STRENGTH`, opacity) |
 | `CopyPromptButton` (client) | `components/copy-prompt-button.tsx` | copies the footer's AI prompt; the footer's only client piece |
 | `CursorGrid` (client) | `components/cursor-grid.tsx` | hero background grid glow |
-| `HeatmapTooltip` (client) | `components/heatmap-tooltip.tsx` | contribution tooltip |
+| `HeatmapTooltip` (client) | `components/heatmap-tooltip.tsx` | contribution calendar: tooltip, keyboard movement |
+| `HeatmapGrid` (client) | `components/heatmap-grid.tsx` | the cells, drawn from one compact string; why it is a client component is explained in the file |
 | `ThemeProvider`, `ThemeToggle` (client) | `components/theme-*.tsx` | `next-themes`, `attribute="data-theme"`, default system, three themes (`light`, `dark`, `black`). `ThemeToggle` is an icon button opening a three-item menu |
 | `JsonLd` | `components/seo/json-ld.tsx` | structured data script |
 | `GoogleAnalytics` (client) | `components/analytics/google-analytics.tsx` | wraps the `@next/third-parties` Google tag; renders nothing under `/admin`. `SiteChrome` decides whether to render it at all: ID set, public tree only. The same file exports `AnalyticsOptOut`, rendered by the session tree |
@@ -109,7 +112,8 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | `github/repositories.ts` | public repositories and totals (GraphQL `privacy: PUBLIC`, REST fallback, revalidate 6 h); company repositories mapped through `content/repositories.ts` |
 | `github/stats.ts` | last year's commits and language mix (GraphQL, revalidate 24 h); active days and streak from the calendar |
 | `ask-ai.ts` | the footer's AI prompt and provider URLs |
-| `campaign.ts` | UTM convention for links placed on other sites; the LinkedIn share link |
+| `campaign.ts` | UTM convention for links placed on other sites; the share dialogs |
+| `snippet.ts` | pixel width of a meta description; every description is fitted to 985 px |
 | `share-card.tsx` | draws the share image of an article or project (text only; cannot shape Bengali) |
 | `site-markdown.ts` | builders for `/llms-full.txt` and `/index.md` (server-only) |
 | `use-active-section.ts`, `use-media-query.ts`, `use-mounted.ts` | client hooks |

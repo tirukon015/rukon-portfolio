@@ -76,12 +76,11 @@ export async function HRProjectCard({ project, articleCount, eagerImage = false 
         <Link
           href={href}
           tabIndex={-1}
-          aria-hidden="true"
           className="mt-5 block overflow-hidden rounded-xl border border-border bg-bg"
         >
           <Image
             src={project.previewFigure.src}
-            alt=""
+            alt={project.previewFigure.alt}
             width={project.previewFigure.width}
             height={project.previewFigure.height}
             sizes="(min-width: 1024px) 560px, 100vw"
@@ -176,7 +175,10 @@ export async function HRProjectCard({ project, articleCount, eagerImage = false 
           href={href}
           className="inline-flex items-center gap-1.5 rounded-lg bg-text px-4 py-2 text-xs font-semibold text-bg transition-all hover:bg-accent-strong hover:text-white black:hover:text-black"
         >
-          <span>{t.viewCaseStudy}</span>
+          <span>
+            {t.viewCaseStudy}
+            <span className="sr-only">: {project.name}</span>
+          </span>
           <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>

@@ -3,6 +3,32 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Page weight, descriptions, links)
+
+Audit: [docs/seo-audit/SEOBILITY_RECOVERY.md](seo-audit/SEOBILITY_RECOVERY.md).
+
+### Changed
+- The contribution calendar is drawn from one compact string
+  (`heatmap-grid.tsx`) instead of 365 server-rendered elements that were each
+  sent twice. Looks and works as before.
+- Every meta description is fitted to 985 px as well as 160 characters
+  (`lib/snippet.ts`), in all languages.
+- The German homepage description is shorter, and no longer calls the systems
+  "Betriebssysteme" (operating systems). Authorised by the owner for that text.
+- The hero portrait has alternative text; thumbnails on `/work` too.
+- "Overview" and "case study" links carry the project's name for search engines
+  and screen readers; article rows link by title only, the row stays clickable.
+- Homepage links to the CV use `#from-hero` instead of `?from=hero`, which was a
+  second address for one page.
+- Homepage project rows no longer repeat a link to the GitHub profile.
+- Footer column titles are labels, not headings.
+
+### Added
+- Share links (LinkedIn, Facebook, X, WhatsApp, the device's share sheet) at
+  the end of articles, projects and the homepage. No third-party script.
+- check-site fails on a description wider than 985 px, an image without
+  alternative text, an internal link with a query, or a page over 650 KB.
+
 ## 2027-01-01 (Search, sharing and the path from LinkedIn)
 
 Audit and evidence: [docs/seo-audit/](seo-audit/).

@@ -3,7 +3,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { GithubIcon } from "@/components/icons";
 import { HeatmapTooltip } from "@/components/heatmap-tooltip";
 import { site } from "@/content/site";
-import { getContributionCalendar, type ContributionDay } from "@/lib/github/contributions";
+import { getContributionCalendar } from "@/lib/github/contributions";
 import { getGithubStats, type GithubStats } from "@/lib/github/stats";
 import type { UiDictionary } from "@/content/locales/en/ui";
 import { RichText } from "@/components/ui/rich-text";
@@ -13,12 +13,6 @@ import { fill, formatDate, formatNumber, plural, shortMonth, shortWeekday } from
 import { cn } from "@/lib/utils";
 
 type GithubText = UiDictionary["github"];
-
-/** The accessible name of one day: what a screen reader and the tooltip both say. */
-function label(day: ContributionDay, locale: Locale, t: GithubText) {
-  const date = formatDate(day.date, locale, "long");
-  return day.count === 0 ? fill(t.noContributionsOn, { date }) : plural(locale, day.count, t.contributionsOn, { date });
-}
 
 /**
  * The GitHub contribution calendar, and nothing else from GitHub.
@@ -32,7 +26,8 @@ function label(day: ContributionDay, locale: Locale, t: GithubText) {
  * anything invented.
  *
  * Layout follows GitHub's own calendar: a header with the account, month
- * labels over a 53-by-7 grid, and a footer with the total and the legend.
+ * labels over a 53-by-7 grid (heatmap-grid.tsx), and a footer with the total
+ * and the legend.
  * Cell size is derived from the panel width with container-query units, so
  * the whole year fits on a desktop and scrolls inside the panel on a phone.
  *
@@ -231,7 +226,7 @@ function Calendar({
   // new month, computed from the real dates so labels line up with columns.
   // A label is skipped only when it would sit within two columns of the
   // previous one, which happens at the very start of the range.
-  const monthLabels: { week: number; name: string }[] = [];
+  const months: Record<number, string> = {};
   let lastMonth = -1;
   let lastLabelWeek = -10;
   weeks.forEach((week, i) => {
@@ -240,12 +235,17 @@ function Calendar({
     const month = Number(first.date.slice(5, 7)) - 1;
     if (month !== lastMonth) {
       if (i - lastLabelWeek >= 2) {
-        monthLabels.push({ week: i, name: shortMonth(month, locale) });
+        months[i] = shortMonth(month, locale);
         lastLabelWeek = i;
       }
       lastMonth = month;
     }
   });
+
+  const all = weeks.flat();
+  const days = { start: all[0]?.date ?? calendar.from, levels: all.map((d) => d.level).join(""), counts: all.map((d) => d.count) };
+  // Monday, Wednesday and Friday are named, as on GitHub.
+  const weekdays = Array.from({ length: 7 }, (_, d) => ([1, 3, 5].includes(d) ? shortWeekday(d, locale) : ""));
 
   const summary = fill(t.summaryAria, {
     count: formatNumber(calendar.total, locale),
@@ -256,47 +256,19 @@ function Calendar({
   return (
     <>
       <div className="px-5 pt-5 sm:px-6 sm:pt-6">
-        <HeatmapTooltip labels={{ calendarAria: t.calendarAria, none: t.noContributions, contributions: t.contributions }}>
-          {/*
-            The grid sizes itself from the scroller's width: one weekday label
-            column, then one column per week. `--cell` is clamped so a desktop
-            fits the whole year and a phone gets readable cells that scroll.
-          */}
-          <div
-            role="img"
-            aria-label={summary}
-            className="heat-grid grid"
-            style={
-              {
-                "--weeks": weeks.length,
-                gridTemplateColumns: `2rem repeat(${weeks.length}, var(--cell))`,
-                gridTemplateRows: "1.1rem repeat(7, var(--cell))",
-                columnGap: "var(--gap)",
-                rowGap: "var(--gap)",
-              } as React.CSSProperties
-            }
-          >
-            {/* Month labels along the top. */}
-            <span aria-hidden="true" />
-            {weeks.map((_, i) => {
-              const m = monthLabels.find((l) => l.week === i);
-              return (
-                <span key={`m-${i}`} aria-hidden="true" className="relative">
-                  {m ? (
-                    <span className="absolute left-0 top-0 whitespace-nowrap font-mono text-[10px] leading-[1.1rem] text-text-faint">
-                      {m.name}
-                    </span>
-                  ) : null}
-                </span>
-              );
-            })}
-
-            {/* Seven rows: weekday label, then one cell per week. */}
-            {Array.from({ length: 7 }, (_, weekday) => (
-              <WeekRow key={weekday} weekday={weekday} weeks={weeks} locale={locale} t={t} />
-            ))}
-          </div>
-        </HeatmapTooltip>
+        <HeatmapTooltip
+          days={days}
+          summary={summary}
+          weekdays={weekdays}
+          months={months}
+          labels={{
+            calendarAria: t.calendarAria,
+            none: t.noContributions,
+            contributions: t.contributions,
+            noneOn: t.noContributionsOn,
+            contributionsOn: t.contributionsOn,
+          }}
+        />
       </div>
 
       {/* Footer: total left, legend right. */}
@@ -312,51 +284,6 @@ function Calendar({
           <span>{t.more}</span>
         </p>
       </div>
-    </>
-  );
-}
-
-/** Monday, Wednesday and Friday are named, as on GitHub. */
-const LABELLED_WEEKDAYS = [1, 3, 5];
-
-function WeekRow({
-  weekday,
-  weeks,
-  locale,
-  t,
-}: {
-  weekday: number;
-  weeks: ContributionDay[][];
-  locale: Locale;
-  t: GithubText;
-}) {
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="self-center font-mono text-[10px] leading-none text-text-faint"
-      >
-        {LABELLED_WEEKDAYS.includes(weekday) ? shortWeekday(weekday, locale) : ""}
-      </span>
-      {weeks.map((week, i) => {
-        // Weeks run Sunday to Saturday. The first and last weeks of the year can
-        // be partial, so a missing day is an empty slot rather than a zero.
-        const day = week.find((d) => d.weekday === weekday);
-        if (!day) return <span key={`${i}-${weekday}`} aria-hidden="true" className="block" />;
-        return (
-          <span
-            key={day.date}
-            data-date={day.date}
-            data-count={day.count}
-            data-label={label(day, locale, t)}
-            className={cn(
-              "heat block rounded-[2px] transition-transform duration-150 hover:scale-125",
-              "data-[focused]:outline data-[focused]:outline-2 data-[focused]:outline-offset-1 data-[focused]:[outline-color:var(--heat-4)]",
-              day.level > 0 && `heat-${day.level}`
-            )}
-          />
-        );
-      })}
     </>
   );
 }

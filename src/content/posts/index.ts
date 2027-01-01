@@ -3,6 +3,7 @@ import type { Block, BlogPost, PostCategory, PostSection } from "./types";
 import { projectBlogPost } from "@/lib/confidentiality/projector";
 import { getOriginalSlug, getPublicSlug } from "@/lib/confidentiality/registry";
 import { brandedTitle, TITLE_MAX } from "@/lib/seo";
+import { snippetLength } from "@/lib/snippet";
 
 export type {
   Block,
@@ -584,7 +585,7 @@ export function splitSentences(text: string): string[] {
 /**
  * The meta description: the article's own words, cut to fit a search result.
  * `seoDescription` wins; otherwise whole sentences of `description` up to 160
- * characters, falling back to a word boundary when whole sentences would
+ * characters and the pixel width a result shows (lib/snippet.ts), falling back to a word boundary when whole sentences would
  * leave most of the snippet unused. The result is always a prefix of the
  * source text (plus an ellipsis when cut mid-sentence): nothing is dropped
  * from the middle. The full description stays on the page and in the
@@ -592,14 +593,15 @@ export function splitSentences(text: string): string[] {
  */
 export function metaDescriptionFor(post: BlogPost, max = META_DESCRIPTION_MAX): string {
   const text = plain(post.seoDescription ?? post.description).trim();
-  if (text.length <= max) return text;
+  const end = snippetLength(text, max);
+  if (end === text.length) return text;
   let out = "";
   for (const s of splitSentences(text)) {
-    if ((out + s).trim().length > max) break;
+    if ((out + s).trim().length > end) break;
     out += s;
   }
   if (out.trim().length >= META_DESCRIPTION_MIN) return out.trim();
-  const cut = text.slice(0, max - 1);
+  const cut = text.slice(0, end - 2);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
 

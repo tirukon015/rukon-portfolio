@@ -66,7 +66,7 @@ Status: **Live** = in production code; **Partial** = works with a stated limitat
 | Reading time | Live | `lib/reading-time.ts` |
 | Per-article OG image | Live | `app/[locale]/blog/[slug]/opengraph-image.tsx` (outside the route group, so its URL has no hash) |
 | Per-project OG image (projects without artwork of their own) | Live | `app/[locale]/work/[slug]/opengraph-image.tsx`, `lib/share-card.tsx` |
-| Author card with contact, LinkedIn, GitHub; "Share on LinkedIn" (English) | Live | `ui/author-card.tsx`, `lib/campaign.ts` |
+| Author card with contact, LinkedIn, GitHub; share links (LinkedIn, Facebook, X, WhatsApp, device share sheet), also on the homepage | Live | `ui/author-card.tsx`, `ui/share-links.tsx`, `lib/campaign.ts` |
 | Related projects ↔ articles | Live | `relatedProjects` in posts |
 | RSS feed | Live | `app/feed.xml/route.ts` |
 | `/llms.txt`: plain-text site map for language models and answer engines (profile, every public project with role, period and stack, topics, all articles), built from the same public projections as the sitemap and checked by `check:site` | Live | `app/llms.txt/route.ts` |

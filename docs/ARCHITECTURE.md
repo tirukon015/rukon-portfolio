@@ -69,7 +69,7 @@ docs/                     this documentation
 - **Static generation:** every public page is prerendered. `/work/[slug]`, the
   case studies, articles and categories use `generateStaticParams` from the
   content modules; pages that list articles revalidate hourly (the editorial
-  schedule). `/cv` is static (the `?from=` label is read in the browser).
+  schedule). `/cv` is static (the `#from-` label is read in the browser).
   `/feed.xml` is `force-static`.
 - **Two route trees, one set of URLs.** Confidential names are shown only to a
   visitor with an approved session, and a page that reads a cookie cannot be

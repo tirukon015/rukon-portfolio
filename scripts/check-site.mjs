@@ -24,10 +24,15 @@
  *     browser JS chunk
  *   - with --external, every external link is fetched (HEAD, then GET)
  */
+import { SNIPPET_MAX_PX, snippetWidth } from "../src/lib/snippet.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { confidentialIn, confidentialTerms } from "./lib-confidential.mjs";
+
+/** Uncompressed. The largest page is the Bangla RPOMS case study, 623 KB on 2027-01-01. */
+const MAX_HTML_KB = 650;
+const decodeEntities = (s) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 const args = process.argv.slice(2);
 const BASE = (args.includes("--base") ? args[args.indexOf("--base") + 1] : process.env.CHECK_BASE) || "http://localhost:3100";
@@ -200,7 +205,13 @@ async function main() {
     }
     const desc = meta(html, "description");
     if (!desc) fail(`no meta description on ${where}`);
-    else descs.set(desc, [...(descs.get(desc) || []), where]);
+    else {
+      descs.set(desc, [...(descs.get(desc) || []), where]);
+      const text = decodeEntities(desc);
+      if (snippetWidth(text) > SNIPPET_MAX_PX) fail(`meta description ${snippetWidth(text)} px wide (> ${SNIPPET_MAX_PX}) on ${where}`);
+    }
+    const kb = Math.round(Buffer.byteLength(html) / 1000);
+    if (kb > MAX_HTML_KB) fail(`${where} is ${kb} KB of HTML (> ${MAX_HTML_KB})`);
     const lang = (html.match(/<html[^>]* lang="([^"]+)"/) || [])[1];
     if (lang !== localeOf(p.url)) fail(`<html lang="${lang}"> on ${where}`);
     checkAlternates(
@@ -237,14 +248,18 @@ async function main() {
     for (const m of html.matchAll(/<a [^>]*href="([^"]*)"/g)) {
       const h = m[1].replace(/&amp;/g, "&");
       if (h === "#" || h === "" || /(^|[/=])(undefined|null)([/&?#]|$)/.test(h)) fail(`bad href "${h}" on ${where}`);
-      else if (h.startsWith("/")) links.add(h.split("#")[0]);
+      else if (h.startsWith("/")) {
+        links.add(h.split("#")[0]);
+        // A query makes a second address for the same page.
+        if (h.includes("?")) fail(`internal link with a query "${h}" on ${where}`);
+      }
       else if (/^https?:/.test(h)) external.add(h);
     }
     for (const m of html.matchAll(/<img [^>]*>/g)) {
       const src = attr(m[0], "src");
       if (!src) fail(`<img> without src on ${where}`);
       else if (src.startsWith("/")) images.add(src);
-      if (attr(m[0], "alt") === undefined) fail(`<img> without alt on ${where}: ${src}`);
+      if (!attr(m[0], "alt")) fail(`<img> without alt on ${where}: ${src}`);
     }
   }
   for (const [t, ps] of titles) if (ps.length > 1) fail(`duplicate title "${t.slice(t.indexOf(" ") + 1)}" on ${ps.join(", ")}`);

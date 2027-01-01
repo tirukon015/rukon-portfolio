@@ -8,7 +8,7 @@ export const site: NonNullable<LocaleContent["site"]> = {
   "jobTitle": "Leiter IT-Systeme & Betrieb",
   "location": "Cyberjaya, Selangor (Malaysia)",
   "statement": "Ich arbeite an der Schnittstelle von IT-Systemen, Betrieb, Web und Software: ein betriebliches Problem verstehen, das passende System entwerfen, es bauen und ausrollen und es dann betreuen und verbessern, sobald Menschen täglich darauf angewiesen sind. Das Router Production Operations Management System (RPOMS), das Betriebssystem einer laufenden Router-Aufbereitungslinie, ist das deutlichste Beispiel; daneben stehen eine produktiv eingesetzte Label-Engine vom Browser zum Drucker, ein KI-System zur Fotoinspektion, ein live betriebener KI-Rechercheassistent und native iOS-Apps.",
-  "metaDescription": "Full-Stack-Entwickler in Cyberjaya, Malaysia: Betriebssysteme, Web-Apps mit Next.js und TypeScript, PostgreSQL- und Supabase-Backends, KI-Tools und iOS-Apps.",
+  "metaDescription": "Full-Stack-Entwickler in Cyberjaya, Malaysia: betriebliche Systeme, Web-Apps mit Next.js und TypeScript, PostgreSQL-Backends, KI-Tools und iOS-Apps.",
   "seoTitle": "Touhidul Islam Rukon | Full-Stack-Entwickler, Cyberjaya",
   "headline": "Ich baue die Systeme, auf denen ein Unternehmen läuft.",
   "now": [

@@ -2,6 +2,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { LOCALE_META, localePath, type Locale } from "@/lib/i18n/locales";
+import { snippetLength } from "@/lib/snippet";
 
 /** The English `site`, or a translation of it. */
 type SiteContent = { readonly seoTitle: string; readonly metaDescription: string; readonly statement: string; readonly jobTitle: string };
@@ -62,7 +63,8 @@ export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 160;
 
 /**
- * Fits a description to DESCRIPTION_MAX without cutting a clause in half.
+ * Fits a description to DESCRIPTION_MAX characters and to the pixel width a
+ * search result shows (snippet.ts), without cutting a clause in half.
  *
  * Text that fits is returned unchanged. Otherwise it is cut at the last
  * comma, semicolon, colon or full stop that fits, and closed with a full
@@ -71,11 +73,12 @@ export const DESCRIPTION_MAX = 160;
  */
 export function fitDescription(text: string, max = DESCRIPTION_MAX): string {
   const clean = text.trim();
-  if (clean.length <= max) return clean;
-  const head = clean.slice(0, max);
+  const end = snippetLength(clean, max);
+  if (end === clean.length) return clean;
+  const head = clean.slice(0, end);
   const at = Math.max(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(": "), head.lastIndexOf(". "));
-  if (at >= max * 0.6) return `${head.slice(0, at).replace(/[,;:.]+$/, "")}.`;
-  const word = head.slice(0, max - 1);
+  if (at >= end * 0.6) return `${head.slice(0, at).replace(/[,;:.]+$/, "")}.`;
+  const word = head.slice(0, -2);
   return `${word.slice(0, word.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
 export const TITLE_BRAND_SUFFIX = ` | ${site.shortName}`;

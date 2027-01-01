@@ -1,10 +1,7 @@
-import { ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { Link } from "@/components/ui/link";
-import { pendingUi } from "@/content/locales/en/ui-pending";
-import { linkedInShareHref } from "@/lib/campaign";
+import { ShareLinks } from "@/components/ui/share-links";
 import { getI18n } from "@/lib/i18n/server";
-import { pageUrl } from "@/lib/seo";
 
 const link = "inline-flex items-center gap-1.5 text-sm text-text-muted transition-colors hover:text-accent-strong";
 
@@ -13,7 +10,7 @@ const link = "inline-flex items-center gap-1.5 text-sm text-text-muted transitio
  *
  * Most visitors from a LinkedIn post land here and not on the homepage, where
  * the introduction and the contact form are. Server component, existing text
- * only; the share link is the one new string (see ui-pending.ts).
+ * only.
  *
  * `path` is the page's own, without a language.
  */
@@ -45,14 +42,10 @@ export async function AuthorCard({ path, className }: { path: string; className?
               <GithubIcon size={14} /> GitHub
             </a>
           </li>
-          {locale === "en" ? (
-            <li className="flex">
-              <a href={linkedInShareHref(pageUrl(locale, path))} target="_blank" rel="noopener noreferrer" className={link}>
-                {pendingUi.share.linkedin} <ArrowUpRight size={13} aria-hidden="true" />
-              </a>
-            </li>
-          ) : null}
         </ul>
+        <div className="mt-5 border-t border-border pt-4">
+          <ShareLinks locale={locale} path={path} />
+        </div>
       </div>
     </aside>
   );
