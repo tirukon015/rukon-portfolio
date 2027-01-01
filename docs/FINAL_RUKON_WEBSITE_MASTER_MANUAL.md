@@ -489,12 +489,12 @@ These rules also bind AI assistants: they stand in `CLAUDE.md` and `docs/enginee
 | --- | --- |
 | Address | https://www.rukon.dev |
 | Repository | https://github.com/tirukon015/rukon-portfolio |
-| Release | `9bf30b8`, https://github.com/tirukon015/rukon-portfolio/commit/9bf30b83eebb05dfe519cf57780c7518d0ca0cb0 |
-| Pull request | https://github.com/tirukon015/rukon-portfolio/pull/41 (the release before it: /pull/39) |
-| Vercel deployment | https://rukon-portfolio-66uffajl9-rpoms.vercel.app |
-| Version before, for a rollback | `f36eb02` |
+| Release | the newest entry on https://github.com/tirukon015/rukon-portfolio/commits/main |
+| Pull request | https://github.com/tirukon015/rukon-portfolio/pull/43 (the releases before it: 41 and 42) |
+| Vercel deployment | Vercel > Deployments, the one marked "Current" |
+| Version before, for a rollback | `011ba3b` |
 
-This is the second release of 1 January. The measurements in 8.2 belong to the one before it; the newer ones are in `docs/FINAL_MASTER_REPORT.md`, section 21. The documents, including this manual, were published in a later release without changes to the site.
+The Seobility and Lighthouse values in 8.2 were measured earlier on 1 January. Newer ones, and what was tried for more speed, are in `docs/FINAL_MASTER_REPORT.md`, sections 21 and 22.
 
 ## 8.2 Measurements
 
@@ -547,7 +547,7 @@ Real-visitor values (Core Web Vitals) are not available: Google needs more visit
 | Rules for AI assistants in `CLAUDE.md` | active |
 | Instant Rollback in Vercel | available; not needed, so not tried today |
 
-The first "build" of this release failed, and GitHub did not publish it. It showed that the check had been testing only the English pages. Now it tests all four languages.
+The first "build" of 1 January failed, and GitHub did not publish it. It showed that the check had been testing only the English pages. Now it tests all four languages.
 
 ## 8.5 What remains, and who can do it
 
