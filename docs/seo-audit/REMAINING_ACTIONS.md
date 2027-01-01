@@ -32,9 +32,10 @@ last two reduces what Analytics counts, so nothing was changed without you.
 The gap to well-known sites is links from others. Honest ways:
 - Answer the open GitHub issue or forum thread that an article solves, and link
   it only where it helps (topics: AEO_GEO_OPTIMIZATION_REPORT §5).
-- Add the site to the README and "Website" field of every public repository.
 - Offer an article to a newsletter or community that covers its subject.
 - Never buy links.
+
+What exists, and free places with text ready: [BACKLINK_TRACKER](BACKLINK_TRACKER.md).
 
 ## When to look again
 - Two weeks: Search Console Pages.

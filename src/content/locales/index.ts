@@ -45,6 +45,7 @@ export type TranslatedLocale = Exclude<Locale, "en">;
 
 const registered: Record<TranslatedLocale, LocaleContent> = { de, ms, bn };
 let override: Partial<Record<TranslatedLocale, LocaleContent>> | undefined;
+let overrideFiles: typeof override;
 
 const current = new Map<TranslatedLocale, LocaleContent>();
 
@@ -97,7 +98,7 @@ function omit(value: unknown, keys: readonly string[]): unknown {
  */
 export function registeredLocaleContent(locale: Locale): LocaleContent {
   if (locale === "en") return {};
-  return override?.[locale] ?? registered[locale];
+  return overrideFiles?.[locale] ?? override?.[locale] ?? registered[locale];
 }
 
 /** Pages served as an English fallback because their translation is out of date (`stale.ts`). */
@@ -106,7 +107,8 @@ export function stalePages(locale: Locale): readonly string[] {
   return STALE_PAGES.map((s) => s.path);
 }
 
-/** Tests only: stands in for a translation that does not exist yet. */
-export function setLocaleContentForTests(content: typeof override): void {
+/** Tests only: a stand-in translation, and the same with its out-of-date parts still in. */
+export function setLocaleContentForTests(content: typeof override, files?: typeof override): void {
   override = content;
+  overrideFiles = files;
 }

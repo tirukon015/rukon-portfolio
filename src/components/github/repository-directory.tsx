@@ -161,7 +161,7 @@ export function RepositoryDirectory({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 font-medium text-text transition-colors hover:text-accent-strong"
                   >
-                    {g.onGithub} <ArrowUpRight size={13} />
+                    {g.onGithub}<span className="sr-only">: {r.title}</span> <ArrowUpRight size={13} />
                   </a>
                 ) : (
                   <span className="text-xs text-text-faint">{g.linkWithheld}</span>
@@ -171,7 +171,7 @@ export function RepositoryDirectory({
                     href={`${prefix}${r.caseStudy}`}
                     className="inline-flex items-center gap-1.5 text-text-muted transition-colors hover:text-text"
                   >
-                    {g.caseStudy} <ArrowRight size={13} />
+                    {g.caseStudy}<span className="sr-only">: {r.title}</span> <ArrowRight size={13} />
                   </a>
                 ) : null}
               </div>

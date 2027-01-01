@@ -14,4 +14,5 @@
 | "Soft 404" | is the page nearly empty? | add content or remove it |
 | Traffic fell suddenly | one day is noise. Search Console > Performance, compare 28 days; Manual actions; Security issues | if all pages fell, check the last deployment; if one, check its queries |
 | Pull request is red | open "build" and read the first line with FAIL | the message names the page |
-| `check:functions` fails on `/EN/work` on a Windows PC | Windows ignores upper and lower case | nothing; it passes in GitHub and on the live site |
+| "Verify production" failed in GitHub Actions | open it, read the first FAIL | the site is live but something is wrong: [RELEASE_CHECKLIST](../engineering/RELEASE_CHECKLIST.md), last part |
+| `check:design` says a page differs | the pictures in `.design-diff/` | meant: name the page after `--changed`. Not meant: undo it |

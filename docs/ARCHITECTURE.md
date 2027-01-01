@@ -6,7 +6,7 @@ How the portfolio is built. Baseline `ac88d39`.
 
 | | |
 | --- | --- |
-| Framework | Next.js **16.3.2**, App Router (read `node_modules/next/dist/docs/` before using an API; it differs from older Next) |
+| Framework | Next.js **16.4.6**, App Router (read `node_modules/next/dist/docs/` before using an API; it differs from older Next) |
 | UI | React 19.2.8, TypeScript 5 (strict), Tailwind CSS v4 via `@tailwindcss/postcss` |
 | Runtime deps | `next`, `react`, `react-dom`, `next-themes`, `lucide-react` only |
 | Lint | ESLint 9 with `eslint-config-next` (core-web-vitals + typescript) |
@@ -102,7 +102,7 @@ docs/                     this documentation
 
 ## 3a. Languages
 
-English, German, Malay and Bangla are supported; English is published.
+English, German, Malay and Bangla are supported and published.
 
 - **Addresses.** Every page has its language in its address. Each page is the
   same for everyone and cacheable. The old addresses without a language
@@ -119,7 +119,9 @@ English, German, Malay and Bangla are supported; English is published.
   **Germany gets German, everywhere else English**; without a database that
   default applies and cannot be changed.
 - **Published = enabled by the owner and translated.** `translation-status.ts`
-  reads the translation files, so readiness cannot be declared. The admin API
+  reads the translation files, so readiness cannot be declared. The homepage and the list pages count as
+  translated when most of their entries are; one late entry appears in English
+  and does not take the page out of search. The admin API
   refuses to enable a language that is not ready. Request-time code (`/`, the
   proxy) uses `enabled` alone, so that it does not load the site's content.
 - **A disabled language** has no pages: the proxy answers 307 `no-store` to the

@@ -17,6 +17,8 @@ no special file or markup, only normal, indexable, useful pages.
 - `/llms.txt`, `/llms-full.txt`, `/index.md`: plain-text views for tools that
   want them. Google ignores them; they do no harm.
 
+Every new project and article gets all of this by itself.
+
 ## Measure it (once a month, 10 minutes)
 Ask ChatGPT, Perplexity, Gemini and Copilot, in a fresh chat:
 1. "Who is Touhidul Islam Rukon?"

@@ -3,6 +3,31 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Structure, regression protection, handbook)
+
+### Changed
+- Calendar labels are `span`, not `b`: 62 bold tags fewer on each homepage, 46
+  of them empty. Looks the same.
+- Links that read the same but lead to different pages now name their target for
+  screen readers and search engines.
+- A homepage or list page stays in its language, and in search, when one of its
+  entries waits for translation. A late project turned `/de`, `/ms` and `/bn`
+  into English `noindex` pages from 21 to 24 December.
+- A project no longer names the author's GitHub profile as its own `sameAs`.
+- `Person` adds the university, the contact form and five technologies already
+  on the site. `/llms.txt` adds services, technologies and contact.
+- CI checks all 940 pages; it had built and tested English only (235).
+
+### Added
+- check-site: bold, headings, ambiguous links, orphan pages, click depth, one
+  identity for the author, baseline (`docs/engineering/BASELINE_METRICS.json`).
+- `npm run check:design` compares a build with the live site, picture by picture.
+- `npm run check:analytics`: exactly one page view per page.
+- GitHub Actions "Verify production": checks the live site after each release and
+  sends changed addresses to IndexNow.
+- `docs/engineering/`: guardrails, checklist, baseline, handover. `CLAUDE.md`
+  makes the guardrails binding for AI agents.
+
 ## 2027-01-01 (Search Console report)
 
 Documentation only: indexing, sitemap, Bing and Analytics as read in the

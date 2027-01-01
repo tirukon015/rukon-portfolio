@@ -11,7 +11,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual as same } from "node:util";
 import { headingId, publishedPosts } from "../src/content/posts";
-import { localeContent, setLocaleContentForTests } from "../src/content/locales";
+import { localeContent, setLocaleContentForTests, withoutStale } from "../src/content/locales";
+import { STALE_PAGES } from "../src/content/locales/stale";
 import { enUi } from "../src/content/locales/en/ui";
 import { allProjects, publicProjects } from "../src/content/projects";
 import { DEFAULT_CONFIG, SAFE_CONFIG, allCountries, activeFallback, chooseLocale, countryName, type I18nConfig } from "../src/lib/i18n/config";
@@ -162,6 +163,12 @@ assert(translationStatus("de").ready, "The launch set is enough to release a lan
 assert(isPageTranslated("de", "/") && isPageTranslated("de", "/work/rpoms"), "Its translated pages count");
 equal(["/work", "/blog", `/blog/${publishedPosts()[0].slug}`].filter((p) => isPageTranslated("de", p)), [], "Lists with English entries, and untranslated articles, do not");
 assert(!getContent("de").posts()[0].title.startsWith(MARK), "An untranslated article shows its English text");
+// December 2026: one out-of-date project took whole languages out of Google.
+const firstPost = publishedPosts()[0].slug;
+setLocaleContentForTests({ de: withoutStale(pseudo, [`projects.${LAUNCH_PROJECTS[4]}`, `posts.${firstPost}`, "about.paragraphs.0"]) }, { de: pseudo });
+equal(["/", "/work", "/blog"].filter((p) => !isPageTranslated("de", p)), [], "One out-of-date project and article leave the homepage and the lists in the language");
+equal([`/work/${LAUNCH_PROJECTS[4]}`, `/blog/${firstPost}`].filter((p) => isPageTranslated("de", p)), [], "Those two pages themselves do fall back to English");
+equal(STALE_PAGES.map((s) => s.path).filter((p) => ["/", "/work", "/blog", "/cv"].includes(p)), [], "No main page is parked in stale.ts: list the changed parts instead");
 setLocaleContentForTests({ de: { ...pseudo, cv: undefined } });
 equal(translationStatus("de").missing, ["cv"], "One missing part is enough to hold a language back");
 setLocaleContentForTests(undefined);

@@ -129,7 +129,13 @@ if (BASE.startsWith("http://")) {
 }
 
 // --------------------------------------------------------- error pages
-for (const path of ["/this-route-does-not-exist", "/wp-admin/setup.php", "/xx/work", "/EN/work", "/en/this-route-does-not-exist", "/en/blog/no-such-article", "/en/work/no-such-project", "/en/work/no-such-project/case-study", "/en/blog/category/no-such-category", "/en/blog/page/9999", "/private", "/en/private", "/en/private/work/rpoms", "/de/private/work"]) {
+// Next keeps rendered pages as files. Windows and macOS do not tell EN/work from
+// en/work, so asking a local server for /EN/work overwrites or reads the cached
+// /en/work: the test failed and then broke that page. Linux (CI, production) has
+// no such problem and tests the real address; elsewhere a path with no twin.
+const sharedCase = process.platform !== "linux" && /localhost|127\.0\.0\.1/.test(BASE);
+const UPPERCASE = sharedCase ? "/EN/no-such-page" : "/EN/work";
+for (const path of ["/this-route-does-not-exist", "/wp-admin/setup.php", "/xx/work", UPPERCASE, "/en/this-route-does-not-exist", "/en/blog/no-such-article", "/en/work/no-such-project", "/en/work/no-such-project/case-study", "/en/blog/category/no-such-category", "/en/blog/page/9999", "/private", "/en/private", "/en/private/work/rpoms", "/de/private/work"]) {
   const r = await get(path);
   const html = await r.text();
   check(`404 ${path}`, r.status === 404, `status ${r.status}`);

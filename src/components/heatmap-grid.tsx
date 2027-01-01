@@ -16,7 +16,8 @@ export type HeatmapDays = { start: string; levels: string; counts: number[] };
  * heatmap-tooltip.tsx when a day is pointed at.
  *
  * The grid flows by column: the weekday labels, then per week its month label
- * and seven days, so the cells are in date order. Memoised because the tooltip
+ * and seven days, so the cells are in date order. Labels are <span>: as <b>
+ * they told crawlers and screen readers of 62 emphasised texts, 46 of them empty. Memoised because the tooltip
  * re-renders its parent on every move.
  */
 export const HeatmapGrid = memo(function HeatmapGrid({
@@ -42,19 +43,19 @@ export const HeatmapGrid = memo(function HeatmapGrid({
       className="heat-grid"
       style={{ "--weeks": weeks } as React.CSSProperties}
     >
-      <b />
+      <span />
       {weekdays.map((name, i) => (
-        <b key={i}>{name}</b>
+        <span key={i}>{name}</span>
       ))}
       {Array.from({ length: weeks }, (_, week) => {
         const first = week * 7 - lead;
         return [
-          <b key={`m${week}`}>{months[week] ? <span>{months[week]}</span> : null}</b>,
+          <span key={`m${week}`}>{months[week] ? <span>{months[week]}</span> : null}</span>,
           ...Array.from({ length: 7 }, (_, d) => {
             const level = days.levels[first + d];
             if (level !== undefined) return <i key={first + d} className={level === "0" ? "heat" : `heat heat-${level}`} />;
             // Before the first day a slot is kept; after the last none is needed.
-            return first + d < 0 ? <b key={first + d} /> : null;
+            return first + d < 0 ? <span key={first + d} /> : null;
           }),
         ];
       })}

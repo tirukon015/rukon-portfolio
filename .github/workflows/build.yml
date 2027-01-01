@@ -60,6 +60,13 @@ jobs:
       - name: Article audit (links, duplicates, metadata)
         run: npm run audit:articles
 
+      # The database tests end with German, Malay and Bangla switched off. Without
+      # this, the site would be built and checked in English only. Local service only.
+      - name: Fresh database, all languages published as in production
+        run: |
+          psql "$DATABASE_URL" -q -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public'
+          npm run db:migrate
+
       - name: Build Next.js
         run: npm run build
 

@@ -1,0 +1,7 @@
+{
+  "recorded": "2027-01-01",
+  "note": "check-site.mjs fails below minPages, above maxClickDepth, or without a required route. Change a value only with a reason in docs/CHANGELOG.md.",
+  "minPages": { "en": 235, "de": 235, "ms": 235, "bn": 235 },
+  "maxClickDepth": 4,
+  "requiredRoutes": ["/en", "/de", "/ms", "/bn", "/en/work", "/en/blog", "/en/cv", "/en/github", "/de/work", "/ms/work", "/bn/work", "/en/work/rpoms", "/de/work/rpoms", "/en/work/rpoms/case-study", "/en/work/itms", "/en/work/researchforge"]
+}

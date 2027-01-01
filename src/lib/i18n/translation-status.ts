@@ -56,32 +56,46 @@ export function translationStatus(locale: Locale): TranslationStatus {
   };
 }
 
+/**
+ * A page that lists many things is in its language when most of them are.
+ *
+ * It used to need every one. On 2026-12-21 a single project awaiting a new
+ * translation turned the German, Malay and Bangla homepages into English pages
+ * with noindex, and Google dropped /de. One entry shown in English is a small
+ * flaw; a whole section missing from search is not.
+ */
+function mostly<T>(items: readonly T[], done: (item: T) => boolean): boolean {
+  return items.filter(done).length * 2 > items.length;
+}
+
 /** A path without its language prefix, as `stripLocalePrefix` returns it. */
 export function isPageTranslated(locale: Locale, path: string): boolean {
   if (locale === "en") return true;
   if (stalePages(locale).includes(path)) return false;
   const c = localeContent(locale);
+  // The translation files with out-of-date parts included, as for readiness.
+  const files = registeredLocaleContent(locale);
   if (!c.ui || !c.site) return false;
   const post = (slug: string) => Boolean(c.posts?.[slug]);
   const project = (slug: string) => Boolean(c.projects?.[slug]);
 
-  if (path === "/") return Boolean(c.about && c.capabilities && c.stack && c.experience) && LAUNCH_PROJECTS.every(project);
+  if (path === "/") return Boolean(c.about && c.capabilities && c.stack && c.experience) && LAUNCH_PROJECTS.every((slug) => files.projects?.[slug]);
   if (path === "/cv") return Boolean(c.cv);
   // Repository names and descriptions are shown as written on GitHub; the
   // page itself (headings, labels, filters) is the translated part.
   if (path === "/github") return Boolean(c.ui.githubPage && c.ui.github);
-  if (path === "/work") return Boolean(c.projectCategories && c.experiments) && publicProjects.every((p) => project(p.slug));
+  if (path === "/work") return Boolean(c.projectCategories && c.experiments) && mostly(publicProjects, (p) => project(p.slug));
   const work = /^\/work\/([^/]+)(\/case-study)?$/.exec(path);
   if (work) return project(work[1]);
-  // A listing is translated when everything it lists is: a page of English
-  // titles under a German address is not a German page.
-  if (path === "/blog") return Boolean(c.blogCategories) && getBlogPage(1)!.posts.every((p) => post(p.slug));
+  // A page of English titles under a German address is not a German page, but
+  // one new article among translated ones leaves the listing German.
+  if (path === "/blog") return Boolean(c.blogCategories) && mostly(getBlogPage(1)!.posts, (p) => post(p.slug));
   const page = /^\/blog\/page\/(\d+)$/.exec(path);
-  if (page) return Boolean(c.blogCategories) && (getBlogPage(Number(page[1]))?.posts.every((p) => post(p.slug)) ?? false);
+  if (page) return Boolean(c.blogCategories) && mostly(getBlogPage(Number(page[1]))?.posts ?? [], (p) => post(p.slug));
   const category = /^\/blog\/category\/([^/]+)$/.exec(path);
   if (category) {
     const meta = categoryMeta.find((m) => m.slug === category[1]);
-    return Boolean(c.blogCategories && meta) && getPostsByCategory(meta!.name).every((p) => post(p.slug));
+    return Boolean(c.blogCategories && meta) && mostly(getPostsByCategory(meta!.name), (p) => post(p.slug));
   }
   const article = /^\/blog\/([^/]+)$/.exec(path);
   if (article) return sortedPosts().some((p) => p.slug === article[1]) && post(article[1]);

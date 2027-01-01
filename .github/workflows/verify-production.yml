@@ -1,0 +1,41 @@
+name: Verify production
+
+# After every production deployment: the same checks as before the merge, now
+# against the live site, then IndexNow for pages changed in the last days.
+# A failure is mailed by GitHub to whoever released. What to do then:
+# docs/engineering/RELEASE_CHECKLIST.md, "If production is wrong".
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-production
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Site check
+        run: npm run check:site -- --base https://www.rukon.dev
+      - name: Functional check
+        run: npm run check:functions -- --base https://www.rukon.dev
+      - name: One page view per page
+        env:
+          BROWSER_CHANNEL: chrome
+        run: npm run check:analytics
+      # Tells Bing and others about changed pages. Google does not take part:
+      # it reads the sitemap.
+      - name: IndexNow
+        run: node scripts/submit-indexnow.mjs --since 3
