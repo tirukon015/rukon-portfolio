@@ -9,8 +9,8 @@ Type check, lint, security (99), access (174) and language (117) tests passed;
 production build passed; the full pipeline passed on GitHub (Linux, with a
 PostgreSQL database), including the database tests that cannot run on the
 owner's PC. On that PC `check:functions` fails three checks on `/EN/work`; the
-same checks pass on GitHub and on production. Likely cause: Windows ignores
-letter case in file names.
+same checks pass on GitHub and on production. Cause: Windows ignores
+letter case, so `EN/work.html` opens `en/work.html` there.
 
 ## On the live site
 
@@ -39,7 +39,9 @@ Speed: [PERFORMANCE_OPTIMIZATION_REPORT](PERFORMANCE_OPTIMIZATION_REPORT.md).
   `check:functions` 314 of 314, browser suite OK, 220 of 220 LinkedIn previews,
   page views counted once each, 18 routes by hand with the expected status, no
   server errors.
-- The release after that: these corrections to the documentation only.
+- `b26ed65` (#33): documentation only.
+- `74bbed0` (#34): page weight, descriptions, links, sharing. Results in
+  [SEOBILITY_RECOVERY](SEOBILITY_RECOVERY.md).
 
 ## Not verified
 - Anything inside Search Console or Analytics reports: no access.

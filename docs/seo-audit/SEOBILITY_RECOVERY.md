@@ -23,6 +23,41 @@ One `h1`, no skipped heading level, one `main`, canonical, complete reciprocal
 hreflang, unique titles and descriptions per language, valid JSON-LD, working
 internal links and images, working share images.
 
+## Result on production
+Release `74bbed0` ([#34](https://github.com/tirukon015/rukon-portfolio/pull/34)),
+deployment `rukon-portfolio-hkxkresbx-rpoms.vercel.app`. Previous, for a rollback: `b26ed65`.
+
+| | Before | After |
+| --- | ---: | ---: |
+| HTML of `/de` (compressed) | 570 KB (48 KB) | 320 KB (39 KB) |
+| HTML of `/en`, `/ms`, `/bn` | 563, 567, 671 KB | 312, 317, 376 KB |
+| Description of `/de`, measured at Arial 14 px | 1,028 px | 956 px |
+| Pages with a description over 1,000 px | 384 | 0 (widest 985) |
+| Images without alternative text, 940 pages | 2 on each homepage, more on `/work` | 0 |
+| Links with a query | 4 homepages | 0 |
+
+Lighthouse 12 on production, mobile, three runs each, medians:
+
+| | Score | LCP, ms | Blocking time, ms |
+| --- | ---: | ---: | ---: |
+| `/de` | 83 / 82 | 2739 / 2537 | 517 / 594 |
+| `/en` | 85 / 86 | 2689 / 2514 | 473 / 446 |
+| `/ms` | 80 / 84 | 2807 / 2502 | 604 / 525 |
+| `/bn` | 73 / 73 | 3076 / 3042 | 855 / 867 |
+
+SEO, accessibility and best practices are 100 and CLS is 0, before and after.
+Three runs are too few to call the small differences an improvement.
+
+Also on production: `check:site` OK (940 pages, 996 links, 795 share images),
+`check:functions` 314 of 314, 28 pages in Chrome without a console or HTTP
+error, all 370 calendar days correct in English and Bangla (they add up to the
+total shown). The share row fits one line from 390 px; on narrower phones it can
+take two, without overflow.
+
+**Seobility itself was not repeated.** It first answered that the free daily
+limit was used up, then asked for a human check. The new score is unknown until
+the owner runs it.
+
 ## What remains, and why
 - **The rest of the HTML.** Next.js sends each page's content twice, as HTML and
   as data for React. That is how the App Router works. Compressed, the page was
