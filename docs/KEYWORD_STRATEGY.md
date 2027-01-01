@@ -2,6 +2,11 @@
 
 This document defines the organic search strategy, keyword clusters, search intent mapping, and on-page optimization standards for `rukon.dev`.
 
+> **Status, 2027-01-01.** Ideas from 2026, not measurements: no search volume,
+> rank or Search Console data is behind the "opportunity" column. Addresses are
+> now under `/en`. The checked, prioritised list is
+> [seo-audit/AEO_GEO_OPTIMIZATION_REPORT.md §5](seo-audit/AEO_GEO_OPTIMIZATION_REPORT.md).
+
 ---
 
 ## 1. Executive Strategy & Market Positioning
