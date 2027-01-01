@@ -214,6 +214,8 @@ async function main() {
     else if (canonical !== p.url) fail(`canonical mismatch on ${where}: ${canonical}`);
     for (const k of ["og:title", "og:description", "og:url", "og:image", "twitter:card", "twitter:image", "twitter:creator"]) if (!meta(html, k)) fail(`no ${k} on ${where}`);
     const ogImage = meta(html, "og:image");
+    // A shared project or article must show itself, not the site's default card.
+    if (/^\/(work|blog)\/(?!page\/|category\/)[^/]+/.test(barePath(p.url)) && /^https?:\/\/[^/]+\/opengraph-image$/.test(ogImage || "")) fail(`${where} is shared with the site's default image`);
     const [w, hgt] = [meta(html, "og:image:width"), meta(html, "og:image:height")];
     if (ogImage) addShareImage(ogImage, where, w && hgt ? `${w}x${hgt}` : undefined);
     const twitterImage = meta(html, "twitter:image");

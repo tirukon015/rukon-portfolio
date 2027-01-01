@@ -11,7 +11,7 @@ import { getRepositoryOverview, REPOSITORIES_REVALIDATE } from "@/lib/github/rep
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 import { getI18n } from "@/lib/i18n/server";
 import { fill, formatDate } from "@/lib/i18n/text";
-import { graph, pageUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
+import { breadcrumbSchema, graph, pageUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
 
 /** Regenerated with the repository data (six hours); the homepage is not involved. */
 export const revalidate = 21600;
@@ -43,7 +43,12 @@ export default async function GithubPage() {
     .concat(content.projectsByTier("connected"))
     .filter((p) => p.kind === "professional");
 
-  const schema = graph({
+  const crumbs = [
+    { name: t.homeCrumb, href: "/" },
+    { name: t.crumb, href: "/github" },
+  ];
+
+  const schema = graph(breadcrumbSchema(crumbs, locale), {
     "@type": "CollectionPage",
     "@id": url,
     url,
@@ -84,12 +89,7 @@ export default async function GithubPage() {
       <JsonLd data={schema} />
       <div className="border-b border-border pt-6">
         <Container>
-          <Breadcrumbs
-            items={[
-              { name: t.homeCrumb, href: "/" },
-              { name: t.crumb, href: "/github" },
-            ]}
-          />
+          <Breadcrumbs items={crumbs} />
         </Container>
       </div>
       <TranslationNotice path="/github" />

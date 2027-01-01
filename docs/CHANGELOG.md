@@ -3,6 +3,27 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Search, sharing and the path from LinkedIn)
+
+Audit and evidence: [docs/seo-audit/](seo-audit/).
+
+### Added
+- Share image for each project without artwork of its own (13 projects, in
+  every language). They were all shared with the site's default card.
+  check-site now fails if a project or article uses that card.
+- `AuthorCard` at the end of articles, overviews and case studies: who wrote
+  it, contact, LinkedIn, GitHub and, on English pages, "Share on LinkedIn".
+- `/github` is linked from the footer; it had no site-wide link.
+- BreadcrumbList on `/cv` and `/github`; `alternateName` on WebSite.
+
+### Changed
+- Titles of `/work`, `/blog` and `/cv` say what the page is.
+- `og:title` of an article or project no longer ends in the site name.
+- LinkedIn profile links use the canonical `www.linkedin.com` address.
+- Links to the homepage are prefetched on hover, focus or touch, not on sight
+  (`ui/link.tsx`), and section links on the homepage are plain anchors. Every page
+  fetched 36 KB (280 KB decoded) of homepage data during its own start-up.
+
 ## 2026-12-21 (Project titles from their logos)
 
 ### Changed

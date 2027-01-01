@@ -52,6 +52,8 @@ retried: it fails on its figures.
   JavaScript runs.
 - The first visible image of a page is eager with `fetchPriority="high"`;
   others are lazy.
+- Links to the homepage are not prefetched (`components/ui/link.tsx`); the header
+  would otherwise make every page fetch the largest one.
 - Google Analytics loads with `lazyOnload`, after the page has loaded.
 - Translations are server-only: no locale's text reaches the browser bundle.
 

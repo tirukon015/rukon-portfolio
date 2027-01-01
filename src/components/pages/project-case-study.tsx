@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Lock, BookOpen, User, Building2, Calendar, Layers } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
+import { AuthorCard } from "@/components/ui/author-card";
 import { Tag } from "@/components/ui/tag";
 import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -26,6 +27,7 @@ import {
   graph,
   pageUrl,
   PERSON_ID,
+  projectShareImage,
   TITLE_MAX,
   WEBSITE_ID,
 } from "@/lib/seo";
@@ -49,7 +51,8 @@ export async function projectCaseStudyMetadata(slug: string): Promise<Metadata> 
   // names the document. Absolute, so the short brand is used where it fits.
   // A long project name drops the subtitle, so the title is not cut short.
   const long = fill(t.caseStudyTitleLong, { project: project.name });
-  const title = brandedTitle(long.length <= TITLE_MAX ? long : fill(t.caseStudyTitle, { project: project.name }));
+  const shareTitle = long.length <= TITLE_MAX ? long : fill(t.caseStudyTitle, { project: project.name });
+  const title = brandedTitle(shareTitle);
   // The closing phrase is dropped where it would push the description past
   // what a search result shows, so the project's own tagline is what remains.
   // Where even that is too long, "technical" goes, and then the tagline is
@@ -66,9 +69,10 @@ export async function projectCaseStudyMetadata(slug: string): Promise<Metadata> 
     locale,
     path: `/work/${project.slug}/case-study`,
     title: { absolute: title },
+    shareTitle,
     description,
     type: "article",
-    image: project.shareImage && { ...project.shareImage, url: project.shareImage.src },
+    image: projectShareImage(locale, project),
   });
 }
 
@@ -129,7 +133,7 @@ export async function ProjectCaseStudyView({ slug, isAuthorized }: { slug: strin
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": pageUrl(locale, `/work/${project.slug}`) },
       mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl(locale, `/work/${project.slug}/case-study`) },
-      image: [absoluteUrl(project.shareImage?.src ?? "/opengraph-image")],
+      image: [absoluteUrl(projectShareImage(locale, project).url)],
       // Dates read from the project's git history (see `Project.published`);
       // a project without them simply carries none.
       ...(project.published ? { datePublished: publishedAt(project.published) } : {}),
@@ -565,6 +569,10 @@ export async function ProjectCaseStudyView({ slug, isAuthorized }: { slug: strin
           </Container>
         </section>
       ) : null}
+
+      <Container className="max-w-3xl pb-16">
+        <AuthorCard path={path} />
+      </Container>
 
       {/* Footer Navigation: Back to Overview & Next Project */}
       <footer className="border-t border-border py-16">

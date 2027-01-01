@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { JsonLd } from "@/components/seo/json-ld";
 import { CVAccess } from "@/components/sections/cv-access";
 import { TranslationNotice } from "@/components/ui/translation-notice";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 import { getI18n } from "@/lib/i18n/server";
+import { breadcrumbSchema, graph } from "@/lib/seo";
 
 /**
  * The title and description deliberately say nothing the CV contains. No
@@ -20,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CVPage() {
-  const { t, content } = await getI18n();
+  const { locale, t, content } = await getI18n();
   const crumbs = [
     { name: t.cv.homeCrumb, href: "/" },
     { name: t.cv.cvCrumb, href: "/cv" },
@@ -28,6 +30,7 @@ export default async function CVPage() {
 
   return (
     <>
+      <JsonLd data={graph(breadcrumbSchema(crumbs, locale))} />
       <div className="border-b border-border pt-6">
         <Container>
           <Breadcrumbs items={crumbs} />
