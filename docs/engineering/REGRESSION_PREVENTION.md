@@ -42,4 +42,7 @@
 
 ## Adding a check
 Put it into the script that already visits those pages. It must name the page
-and the cause, pass on Windows and Linux, and not depend on timing.
+and the cause, pass on Windows and Linux, and not depend on timing. Run it once
+against https://www.rukon.dev too (`--base`): Vercel changes the HTML slightly,
+for example `<html data-dpl-id="…" lang="bn">`. A rule that expected `lang` first
+failed on all 235 Bangla pages on 2027-01-01, and none of them was wrong.

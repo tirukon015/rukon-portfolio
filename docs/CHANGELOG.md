@@ -3,6 +3,12 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Check corrected, report updated)
+
+- check-site recognises Bangla pages on Vercel, where `<html>` has one more
+  attribute. The first live check after the release had failed on all of them.
+- Master report section 21, backlink tracker and manual brought up to date.
+
 ## 2027-01-01 (Repeated links, Bangla font, two articles)
 
 No change to the design; only the new articles and their links are visible.

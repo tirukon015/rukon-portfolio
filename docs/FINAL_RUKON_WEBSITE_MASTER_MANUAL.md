@@ -68,7 +68,7 @@ All text is stored in files in the repository. There is no separate editing prog
 
 ## 2.2 Pages and languages
 
-There are 940 public pages, 235 in each language. Every address begins with its language.
+There are 942 public pages: 237 in English and 235 in each other language. Every address begins with its language.
 
 | Page | Address |
 | --- | --- |
@@ -384,7 +384,7 @@ Open https://search.google.com/search-console?resource_id=sc-domain:rukon.dev. T
 | --- | --- |
 | What did people search? | Performance. Switch on clicks, impressions, CTR and position |
 | Which pages are listed? | Indexing > Pages |
-| Was the sitemap read? | Indexing > Sitemaps: "Success", 940 pages |
+| Was the sitemap read? | Indexing > Sitemaps: "Success", 942 pages (940 until Google reads it again) |
 | Is one page listed? | paste its full address in the bar at the top |
 | Ask Google to read a new page | the same, then "Request indexing". Once |
 | Who links to me? | Links > Top linking sites |
@@ -489,12 +489,12 @@ These rules also bind AI assistants: they stand in `CLAUDE.md` and `docs/enginee
 | --- | --- |
 | Address | https://www.rukon.dev |
 | Repository | https://github.com/tirukon015/rukon-portfolio |
-| Release | `0d7e3a4`, https://github.com/tirukon015/rukon-portfolio/commit/0d7e3a485ba564be30a209f435e1d82af7aade08 |
-| Pull request | https://github.com/tirukon015/rukon-portfolio/pull/39 |
-| Vercel deployment | https://rukon-portfolio-euskvv6uc-rpoms.vercel.app |
-| Version before, for a rollback | `23dfd03` |
+| Release | `9bf30b8`, https://github.com/tirukon015/rukon-portfolio/commit/9bf30b83eebb05dfe519cf57780c7518d0ca0cb0 |
+| Pull request | https://github.com/tirukon015/rukon-portfolio/pull/41 (the release before it: /pull/39) |
+| Vercel deployment | https://rukon-portfolio-66uffajl9-rpoms.vercel.app |
+| Version before, for a rollback | `f36eb02` |
 
-This describes the release that contains today's technical work. The documents, including this manual, were published in a later release without changes to the site.
+This is the second release of 1 January. The measurements in 8.2 belong to the one before it; the newer ones are in `docs/FINAL_MASTER_REPORT.md`, section 21. The documents, including this manual, were published in a later release without changes to the site.
 
 ## 8.2 Measurements
 
@@ -529,9 +529,9 @@ Real-visitor values (Core Web Vitals) are not available: Google needs more visit
 
 | | Result | State |
 | --- | --- | --- |
-| Technically indexable | 940 of 940 pages | done, tested |
-| Submitted to Google | sitemap with 940 pages; 9 main pages by request | done |
-| Crawled and indexed by Google | 767 addresses indexed, 459 not, on 28 December. Old addresses are included in both | waiting for Google |
+| Technically indexable | 942 of 942 pages | done, tested |
+| Submitted to Google | sitemap with 942 pages; 9 main pages and 2 new articles by request | done |
+| Crawled and indexed by Google | 767 addresses indexed, 459 not, on 28 December. Old addresses are included in both | waiting for Google. All four homepages are indexed (1 January) |
 | Updated in Google's results | 11 refresh requests sent | pending with Google |
 | Bing | sitemap read, 940 pages; `/en` and `/de` indexed | done; the rest waits for Bing |
 | AI tools | identity, plain-text summary and open access are in place. In a test on 1 January, one AI search tool found neither your name nor one of your articles. This is the starting point to compare with | no result can be promised |
@@ -540,10 +540,10 @@ Real-visitor values (Core Web Vitals) are not available: Google needs more visit
 
 | Protection | State |
 | --- | --- |
-| "build" on GitHub, all 940 pages | passed for this release |
+| "build" on GitHub, all 942 pages | passed for this release |
 | `main` accepts only changes with a green "build"; no force-push, no deletion | active |
-| "Verify production" on the live site | passed: 940 pages, 314 of 314 functions, one page view for each page |
-| Design comparison with the live site, 9 pages, phone and computer | no difference |
+| "Verify production" on the live site | all three checks passed when repeated by hand, after one faulty new rule was corrected: 942 pages, 314 of 314 functions, one page view for each page |
+| Design comparison with the live site, 9 pages, phone and computer | differences only where the new articles are listed |
 | Rules for AI assistants in `CLAUDE.md` | active |
 | Instant Rollback in Vercel | available; not needed, so not tried today |
 
