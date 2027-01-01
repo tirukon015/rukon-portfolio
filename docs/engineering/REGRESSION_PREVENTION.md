@@ -36,6 +36,9 @@
 - **`/EN/work` on Windows.** Next.js stores rendered pages as files, and Windows
   does not tell `EN` from `en`, so the test damaged the cached `/en/work`. Local
   runs off Linux use another address; CI and the live check use the real one.
+- **CI tested English only.** The database tests switched the other languages
+  off, and the site was then built that way: 235 of 940 pages. Found on
+  2027-01-01 by the page baseline. The build now gets a fresh database.
 
 ## Adding a check
 Put it into the script that already visits those pages. It must name the page

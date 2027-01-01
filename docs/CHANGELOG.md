@@ -16,6 +16,7 @@ visitor, and anything a future developer must know. Git history has the detail.
 - A project no longer names the author's GitHub profile as its own `sameAs`.
 - `Person` adds the university, the contact form and five technologies already
   on the site. `/llms.txt` adds services, technologies and contact.
+- CI checks all 940 pages; it had built and tested English only (235).
 
 ### Added
 - check-site: bold, headings, ambiguous links, orphan pages, click depth, one
