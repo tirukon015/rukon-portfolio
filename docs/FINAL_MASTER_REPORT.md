@@ -255,3 +255,59 @@ local builds do not have, so the rule did not recognise Bangla pages. The
 pages were right. The rule is corrected in the next release, and all three live
 checks were repeated by hand: 942 pages without
 a fault, 314 of 314 functions, one page view per page.
+
+## 22. Links, translations and the speed study, 2027-01-01
+
+### Links between pages
+Pages of this site that link to the project, menus and lists not counted:
+
+| Project | Before | After |
+| --- | --- | --- |
+| LinkNest | 1 | 6 |
+| Startup Research Hub | 1 | 3 |
+| Infrastructure Operations Center | 2 | 4 |
+| Driver inspection tool | 2 | 4 |
+| Neks Cloud | 4 | 6 |
+| Inspection Hub | 5 | 6 |
+| Commerce Operations Hub | 2 | 3 |
+
+### Translations
+T-0021 and T-0023 are done in German, Malay and Bangla. All 303 texts of the two
+articles were compared with the English by program: the same numbers, links and
+technical terms. They have not been read by native speakers.
+
+### New articles on the live site
+Title, description, canonical, `BlogPosting` with the author's id, breadcrumbs,
+links in both directions and sitemap entry: correct. Google has indexed both
+English pages (crawled 1 January, 19:54 and 19:55). Bing does not know them yet.
+
+### Why phone speed varies, and what was tried
+Measured on one computer with the processor slowed four times, variants
+alternating, middle value and range. With this method one page varies by about
+10%. Lighthouse varies more because it estimates a slow phone from a
+fast run. The page does the same work each time.
+
+| Work on the homepage, slowed four times | English, German, Malay | Bangla |
+| --- | --- | --- |
+| Arranging text and boxes | 0.6-0.7 s | 1.7 s |
+| Starting React, mostly compiling it | 0.4-0.5 s in one piece | the same |
+| Time blocked in total | 1.1-1.3 s | 2.1-2.3 s |
+
+The browser arranges the page in about six steps while it arrives. Each step is
+mostly new content, so little is done twice. Bangla takes a second longer because its
+letters combine, and every word has to be shaped.
+
+| Tried | Result | Decision |
+| --- | --- | --- |
+| Skip sections below the screen (`content-visibility`), 8 runs per language | blocked time 4 to 15% lower in English, German, Bangla; 2 to 6% higher in Malay; longest single freeze worse in all four. On a computer the "About" link stops 1,000 pixels off | no |
+| Bangla from the device's own font | 0.3-0.4 s more | no |
+| Bangla font in four fixed weights, 6 runs | 0.5 s more, and a larger download | no |
+| No letter spacing, no font features, no colour transitions | no clear difference | no |
+| Calendar removed, as a test only, 7 runs | no difference | stays |
+
+**No speed gain is claimed.** What is left is React's own start and the amount of
+text, which stays by decision.
+
+### Link from developer-portfolios
+Pull request 4672 was merged on 1 January. The README shows the name with a link to
+`https://www.rukon.dev`, marked `nofollow` by GitHub. Not in Search Console yet.

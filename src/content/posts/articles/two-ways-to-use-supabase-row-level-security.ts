@@ -82,4 +82,5 @@ export const post: BlogPost = {
       ],
     },
   ],
+  related: [{ label: "LinkNest case study", href: "/work/link-nest" }],
 };

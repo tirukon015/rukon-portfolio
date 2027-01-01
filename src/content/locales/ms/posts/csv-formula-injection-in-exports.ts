@@ -88,5 +88,8 @@ export const text: TextOverlay<BlogPost> = {
     {
       "label": "Kajian kes RPOMS",
     },
+    {
+      "label": "Kajian kes LinkNest",
+    },
   ],
 };

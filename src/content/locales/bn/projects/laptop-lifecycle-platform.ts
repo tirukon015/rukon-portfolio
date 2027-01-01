@@ -252,5 +252,8 @@ export const text: TextOverlay<Project> = {
     {
       "label": "ITMS কেস স্টাডি",
     },
+    {
+      "label": "Driver Inspection Tool কেস স্টাডি",
+    },
   ],
 };

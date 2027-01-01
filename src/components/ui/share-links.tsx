@@ -1,8 +1,8 @@
 import { Share2 } from "lucide-react";
 import { NativeShare } from "@/components/ui/native-share";
-import { pendingUi } from "@/content/locales/en/ui-pending";
 import { shareTargets } from "@/lib/campaign";
 import type { Locale } from "@/lib/i18n/locales";
+import { getI18n } from "@/lib/i18n/server";
 import { pageUrl } from "@/lib/seo";
 
 const link = "text-sm text-text-muted transition-colors hover:text-accent-strong";
@@ -13,12 +13,12 @@ const link = "text-sm text-text-muted transition-colors hover:text-accent-strong
  * counter is loaded.
  *
  * What is visible is an icon and brand names, the same in every language. The
- * words a screen reader adds are English until translated (ui-pending.ts) and
- * marked as such.
+ * words a screen reader adds come from the dictionary (`ui.share`).
  *
  * `path` is the page's own, without a language.
  */
-export function ShareLinks({ locale, path }: { locale: Locale; path: string }) {
+export async function ShareLinks({ locale, path }: { locale: Locale; path: string }) {
+  const { t } = await getI18n();
   const url = pageUrl(locale, path);
   return (
     <ul className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-x-5">
@@ -28,14 +28,12 @@ export function ShareLinks({ locale, path }: { locale: Locale; path: string }) {
       {shareTargets(url).map((target) => (
         <li key={target.name} className="flex">
           <a href={target.href} target="_blank" rel="noopener noreferrer" className={link}>
-            <span className="sr-only" lang="en">
-              {pendingUi.share.on}{" "}
-            </span>
+            <span className="sr-only">{t.share.on} </span>
             {target.name}
           </a>
         </li>
       ))}
-      <NativeShare url={url} label={pendingUi.share.more} className={link} />
+      <NativeShare url={url} label={t.share.more} className={link} />
     </ul>
   );
 }

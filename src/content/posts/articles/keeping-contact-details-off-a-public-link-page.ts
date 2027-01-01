@@ -73,5 +73,8 @@ export const post: BlogPost = {
       ],
     },
   ],
-  related: [{ label: "rukon-link", href: "/work/rukon-link" }],
+  related: [
+    { label: "rukon-link", href: "/work/rukon-link" },
+    { label: "LinkNest case study", href: "/work/link-nest" },
+  ],
 };

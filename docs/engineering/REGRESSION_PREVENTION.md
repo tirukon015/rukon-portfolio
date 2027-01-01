@@ -7,6 +7,7 @@
 | hreflang incomplete, or different from the sitemap; wrong `<html lang>` | `check:site` | pull request, live |
 | Page lost from the sitemap, fewer pages than the baseline | `check:site`, `BASELINE_METRICS.json` | pull request, live |
 | Orphan page, or too many clicks from the homepage | `check:site` | pull request, live |
+| A project that only the lists link to: fewer than two other pages | `check:site` | pull request, live |
 | Invalid structured data, author described differently on two pages, a project claiming to be the author's profile | `check:site` | pull request, live |
 | Broken link, redirect chain, broken image or share image, missing alt | `check:site` | pull request, live |
 | Empty or excessive bold, skipped or empty heading, one link text for two pages | `check:site` | pull request, live |

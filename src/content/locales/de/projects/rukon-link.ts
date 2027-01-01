@@ -139,5 +139,8 @@ export const text: TextOverlay<Project> = {
     {
       "label": "GitHub-Profil (das rukon-link-Repository ist privat)",
     },
+    {
+      "label": "Fallstudie zu LinkNest",
+    },
   ],
 };

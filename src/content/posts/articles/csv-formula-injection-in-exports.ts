@@ -72,5 +72,8 @@ export const post: BlogPost = {
       ],
     },
   ],
-  related: [{ label: "RPOMS case study", href: "/work/rpoms" }],
+  related: [
+    { label: "RPOMS case study", href: "/work/rpoms" },
+    { label: "LinkNest case study", href: "/work/link-nest" },
+  ],
 };

@@ -88,5 +88,8 @@ export const text: TextOverlay<BlogPost> = {
     {
       "label": "RPOMS-Fallstudie",
     },
+    {
+      "label": "Fallstudie zu LinkNest",
+    },
   ],
 };

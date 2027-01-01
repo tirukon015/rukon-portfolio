@@ -100,4 +100,9 @@ export const text: TextOverlay<BlogPost> = {
       ],
     },
   ],
+  "related": [
+    {
+      "label": "LinkNest কেস স্টাডি",
+    },
+  ],
 };

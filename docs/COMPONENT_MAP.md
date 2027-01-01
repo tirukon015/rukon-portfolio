@@ -79,7 +79,7 @@ Page addresses below are given without their language: `/work` is `/en/work`.
 | `Tag` | children | technology chips |
 | `Breadcrumbs` | `items: Crumb[]` | inner pages (pair with `breadcrumbSchema`) |
 | `AuthorCard` | `path`, `className?` | end of every article, project overview and case study: bio, contact, LinkedIn, GitHub, `ShareLinks` |
-| `ShareLinks` | `locale`, `path` | author card and the end of the homepage: LinkedIn, Facebook, X and WhatsApp share dialogs as plain links; `NativeShare` (client) adds the device's share sheet where there is one |
+| `ShareLinks` | `locale`, `path` | author card and the end of the homepage: LinkedIn, Facebook, X and WhatsApp share dialogs as plain links, screen-reader words from `ui.share`; `NativeShare` (client) adds the device's share sheet where there is one |
 | `PostLinks` (`components/blog/`) | `posts` | related reading and a project's writing: title-only link, whole row clickable |
 | `ProjectMark` | `project`, size, classes | project logo with dark/light variants and text fallback |
 

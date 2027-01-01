@@ -185,6 +185,8 @@ import { text as t180 } from "./workbox-conflicting-precache-entries-empty-cache
 import { text as t181 } from "./writing-a-page-ai-answer-engines-can-quote";
 import { text as t182 } from "./wrong-supabase-key-returns-200-and-zero-rows";
 import { text as t183 } from "./a-production-build-that-checks-the-schema-instead-of-migrating-it";
+import { text as t184 } from "./monitoring-status-engine-no-data-is-not-healthy";
+import { text as t185 } from "./one-untranslated-entry-made-three-homepages-noindex";
 
 export const posts = {
   "a-listing-page-from-2-5-seconds-to-20-ms-without-a-cache-layer": t0,
@@ -371,4 +373,6 @@ export const posts = {
   "writing-a-page-ai-answer-engines-can-quote": t181,
   "wrong-supabase-key-returns-200-and-zero-rows": t182,
   "a-production-build-that-checks-the-schema-instead-of-migrating-it": t183,
+  "monitoring-status-engine-no-data-is-not-healthy": t184,
+  "one-untranslated-entry-made-three-homepages-noindex": t185,
 };

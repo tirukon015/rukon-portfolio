@@ -387,6 +387,13 @@ async function main() {
     const deepest = Math.max(...own.map((u) => depth.get(u) ?? 0));
     if (deepest > baseline.maxClickDepth) fail(`/${l} has a page ${deepest} clicks from its homepage (baseline ${baseline.maxClickDepth})`);
     console.log(`/${l}: ${own.length} pages, deepest ${deepest} clicks from the homepage`);
+    // A project needs more than its place in the lists: two other pages that
+    // link to it, or visitors and crawlers hardly ever come across it.
+    const lists = new Set([`/${l}`, `/${l}/work`, `/${l}/github`]);
+    for (const u of own.filter((u) => /^\/\w+\/work\/[^/]+$/.test(u))) {
+      const from = own.filter((p) => !lists.has(p) && p !== u && p !== `${u}/case-study` && outgoing.get(p)?.has(u));
+      if (from.length < 2) fail(`${u} is linked from ${from.length} page(s) besides the lists, 2 are needed: ${from.join(", ")}`);
+    }
     // Pages do not disappear by accident.
     if (own.length < baseline.minPages[l]) fail(`/${l} has ${own.length} indexable pages, the baseline is ${baseline.minPages[l]}. Intended? Update docs/engineering/BASELINE_METRICS.json and say why in docs/CHANGELOG.md`);
   }

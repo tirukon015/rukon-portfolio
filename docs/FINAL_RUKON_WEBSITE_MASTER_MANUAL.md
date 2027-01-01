@@ -68,7 +68,7 @@ All text is stored in files in the repository. There is no separate editing prog
 
 ## 2.2 Pages and languages
 
-There are 942 public pages: 237 in English and 235 in each other language. Every address begins with its language.
+There are 948 public pages, 237 in each language. Every address begins with its language.
 
 | Page | Address |
 | --- | --- |
@@ -167,7 +167,7 @@ Nobody can guarantee that an AI tool recommends you.
 
 ## 3.6 Links from other websites
 
-This is the weakest point and the one the website cannot repair. Google's Search Console counts 11 links from 3 sites. Good ways: answer a question on GitHub or Stack Overflow fully and link your article where it helps; republish an article on dev.to with your address as the original; ask a client or the university to mention a project. Never buy links. The list with ready texts is `docs/seo-audit/BACKLINK_TRACKER.md`.
+This is the weakest point and the one the website cannot repair. Google's Search Console counts 11 links from 3 sites. One list kept by someone else, developer-portfolios on GitHub, has shown your site since 1 January 2027; GitHub tells search engines not to count such links. Good ways: answer a question on GitHub or Stack Overflow fully and link your article where it helps; republish an article on dev.to with your address as the original; ask a client or the university to mention a project. Never buy links. The list with ready texts is `docs/seo-audit/BACKLINK_TRACKER.md`.
 
 # 4. What a new page gets by itself
 
@@ -296,9 +296,9 @@ Change only the text between quotation marks. Keep commas, brackets and `{words 
 npm run check:translations
 ```
 
-**Add a fifth language.** This is a project of its own: about 235 pages to translate, and programming in `src/lib/i18n/locales.ts`, `src/content/locales/index.ts` and `src/lib/i18n/config.ts`. Do not publish it half finished. Instructions for translators: `docs/translation/ANTIGRAVITY_INSTRUCTIONS.md`.
+**Add a fifth language.** This is a project of its own: about 237 pages to translate, and programming in `src/lib/i18n/locales.ts`, `src/content/locales/index.ts` and `src/lib/i18n/config.ts`. Do not publish it half finished. Instructions for translators: `docs/translation/ANTIGRAVITY_INSTRUCTIONS.md`.
 
-**Switch a language off or on.** https://www.rukon.dev/admin/language-settings, no programming needed. Switching one off removes its 235 pages from search.
+**Switch a language off or on.** https://www.rukon.dev/admin/language-settings, no programming needed. Switching one off removes its 237 pages from search.
 
 ## 5.7 E: Check, save and publish with GitHub
 
@@ -384,7 +384,7 @@ Open https://search.google.com/search-console?resource_id=sc-domain:rukon.dev. T
 | --- | --- |
 | What did people search? | Performance. Switch on clicks, impressions, CTR and position |
 | Which pages are listed? | Indexing > Pages |
-| Was the sitemap read? | Indexing > Sitemaps: "Success", 942 pages (940 until Google reads it again) |
+| Was the sitemap read? | Indexing > Sitemaps: "Success", 948 pages (940 until Google reads it again) |
 | Is one page listed? | paste its full address in the bar at the top |
 | Ask Google to read a new page | the same, then "Request indexing". Once |
 | Who links to me? | Links > Top linking sites |
@@ -489,12 +489,12 @@ These rules also bind AI assistants: they stand in `CLAUDE.md` and `docs/enginee
 | --- | --- |
 | Address | https://www.rukon.dev |
 | Repository | https://github.com/tirukon015/rukon-portfolio |
-| Release | `9bf30b8`, https://github.com/tirukon015/rukon-portfolio/commit/9bf30b83eebb05dfe519cf57780c7518d0ca0cb0 |
-| Pull request | https://github.com/tirukon015/rukon-portfolio/pull/41 (the release before it: /pull/39) |
-| Vercel deployment | https://rukon-portfolio-66uffajl9-rpoms.vercel.app |
-| Version before, for a rollback | `f36eb02` |
+| Release | the newest entry on https://github.com/tirukon015/rukon-portfolio/commits/main |
+| Pull request | https://github.com/tirukon015/rukon-portfolio/pull/43 (the releases before it: 41 and 42) |
+| Vercel deployment | Vercel > Deployments, the one marked "Current" |
+| Version before, for a rollback | `011ba3b` |
 
-This is the second release of 1 January. The measurements in 8.2 belong to the one before it; the newer ones are in `docs/FINAL_MASTER_REPORT.md`, section 21. The documents, including this manual, were published in a later release without changes to the site.
+The Seobility and Lighthouse values in 8.2 were measured earlier on 1 January. Newer ones, and what was tried for more speed, are in `docs/FINAL_MASTER_REPORT.md`, sections 21 and 22.
 
 ## 8.2 Measurements
 
@@ -529,8 +529,8 @@ Real-visitor values (Core Web Vitals) are not available: Google needs more visit
 
 | | Result | State |
 | --- | --- | --- |
-| Technically indexable | 942 of 942 pages | done, tested |
-| Submitted to Google | sitemap with 942 pages; 9 main pages and 2 new articles by request | done |
+| Technically indexable | 948 of 948 pages | done, tested |
+| Submitted to Google | sitemap with 948 pages; 9 main pages and 2 new articles by request | done; both new articles are indexed in English (1 January) |
 | Crawled and indexed by Google | 767 addresses indexed, 459 not, on 28 December. Old addresses are included in both | waiting for Google. All four homepages are indexed (1 January) |
 | Updated in Google's results | 11 refresh requests sent | pending with Google |
 | Bing | sitemap read, 940 pages; `/en` and `/de` indexed | done; the rest waits for Bing |
@@ -540,14 +540,14 @@ Real-visitor values (Core Web Vitals) are not available: Google needs more visit
 
 | Protection | State |
 | --- | --- |
-| "build" on GitHub, all 942 pages | passed for this release |
+| "build" on GitHub, all 948 pages | passed for this release |
 | `main` accepts only changes with a green "build"; no force-push, no deletion | active |
-| "Verify production" on the live site | all three checks passed when repeated by hand, after one faulty new rule was corrected: 942 pages, 314 of 314 functions, one page view for each page |
-| Design comparison with the live site, 9 pages, phone and computer | differences only where the new articles are listed |
+| "Verify production" on the live site | runs by itself after every release: all pages, 314 functions, one page view for each page. GitHub sends an email if it fails |
+| Design comparison with the live site, 9 pages, phone and computer | differences only where new links or translated articles appear |
 | Rules for AI assistants in `CLAUDE.md` | active |
 | Instant Rollback in Vercel | available; not needed, so not tried today |
 
-The first "build" of this release failed, and GitHub did not publish it. It showed that the check had been testing only the English pages. Now it tests all four languages.
+The first "build" of 1 January failed, and GitHub did not publish it. It showed that the check had been testing only the English pages. Now it tests all four languages.
 
 ## 8.5 What remains, and who can do it
 
@@ -557,4 +557,4 @@ The first "build" of this release failed, and GitHub did not publish it. It show
 | Links from other websites | you, with the prepared texts |
 | LinkedIn headline and Featured section: `docs/seo-audit/PROFESSIONAL_BRAND_OPTIMIZATION.md` | you |
 | Decide whether European visitors are asked before Analytics loads | you |
-| Review by native speakers; the interface texts of row T-0021 | a translator |
+| Review of the translations by native speakers | a translator |
