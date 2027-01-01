@@ -340,6 +340,11 @@ async function main() {
     if (robotsMeta && /noindex/.test(robotsMeta)) fail(`sitemap page is noindex: ${where}`);
     const h1 = (html.match(/<h1[\s>]/g) || []).length;
     if (h1 !== 1) fail(`${h1} <h1> elements on ${where}`);
+    // The closed phone menu repeats the header's links if it is rendered.
+    if (/id="mobile-nav"[^>]*>\s*<nav/.test(html)) fail(`the closed mobile menu is in the HTML of ${where}`);
+    // Bangla text waits for this font; other languages must not download it.
+    const bangla = /<link rel="preload" href="\/fonts\/noto-sans-bengali/.test(html);
+    if (bangla !== /<html lang="bn"/.test(html)) fail(`Bangla font ${bangla ? "preloaded" : "not preloaded"} on ${where}`);
 
     for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
       try {

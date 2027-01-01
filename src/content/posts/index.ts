@@ -204,6 +204,8 @@ import { post as oneClientImportShippedEveryProjectPost } from "./articles/one-c
 import { post as redactingConfidentialTextFromScreenshotsPost } from "./articles/redacting-confidential-text-from-screenshots-with-ocr";
 import { post as replacingDashboardPollingWithSsePost } from "./articles/replacing-dashboard-polling-with-server-sent-events";
 import { post as testingAPortfolioLikeAProductionAppPost } from "./articles/testing-a-portfolio-like-a-production-application";
+import { post as statusEnginePost } from "./articles/monitoring-status-engine-no-data-is-not-healthy";
+import { post as untranslatedNoindexPost } from "./articles/one-untranslated-entry-made-three-homepages-noindex";
 import { post as listingPageTo20msPost } from "./articles/a-listing-page-from-2-5-seconds-to-20-ms-without-a-cache-layer";
 import { post as postgresJsPipeliningHangPost } from "./articles/postgres-js-pipelining-supabase-transaction-pooler-hang";
 import { post as countingWorkOncePost } from "./articles/counting-work-once-quantity-hand-over-and-per-serial-receipts";
@@ -394,6 +396,8 @@ export const allPosts: BlogPost[] = [
   oneClientImportShippedEveryProjectPost,
   redactingConfidentialTextFromScreenshotsPost,
   replacingDashboardPollingWithSsePost,
+  statusEnginePost,
+  untranslatedNoindexPost,
   testingAPortfolioLikeAProductionAppPost,
   listingPageTo20msPost,
   postgresJsPipeliningHangPost,

@@ -185,6 +185,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // The files never change; a new version gets a new name.
+      { source: "/fonts/:file*.woff2", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       ...noIndexSources.map(({ source, value }) => ({
         source,
         headers: [{ key: "X-Robots-Tag", value }],

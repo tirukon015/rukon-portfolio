@@ -143,7 +143,7 @@ export function Header({
         </nav>
 
         <div className="flex items-center gap-1 md:hidden">
-          <LanguageSwitcher languages={languages} t={t.language} className="h-11" />
+          <LanguageSwitcher languages={languages} t={t.language} className="h-11" linksWhenOpen />
           <ThemeToggle t={t.theme} className="grid h-11 w-11 place-items-center rounded-full text-text-muted transition-colors hover:text-text" />
           <button
             ref={toggleRef}
@@ -164,31 +164,37 @@ export function Header({
         hidden={!open}
         className="border-t border-border bg-bg md:hidden"
       >
-        <nav className="flex flex-col px-6 py-3" aria-label={t.nav.mobileAria}>
-          {nav.map((item, i) => {
-            const active = isActive(item);
-            return (
-              <Link
-                key={item.href}
-                ref={i === 0 ? firstLinkRef : undefined}
-                href={item.href}
-                onClick={() => {
-                  // Release the scroll lock before the router scrolls the new
-                  // page to the top; the effect cleanup would run too late.
-                  document.body.style.overflow = "";
-                  setOpen(false);
-                }}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "border-b border-border py-4 text-lg tracking-tight transition-colors last:border-b-0",
-                  active ? "text-text" : "text-text-muted hover:text-text"
-                )}
-              >
-                {t.nav[item.key]}
-              </Link>
-            );
-          })}
-        </nav>
+        {/*
+          Only while open. The same links are in the header's <nav> and the
+          footer, so a closed drawer would only repeat them in every page.
+        */}
+        {open ? (
+          <nav className="flex flex-col px-6 py-3" aria-label={t.nav.mobileAria}>
+            {nav.map((item, i) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  ref={i === 0 ? firstLinkRef : undefined}
+                  href={item.href}
+                  onClick={() => {
+                    // Release the scroll lock before the router scrolls the new
+                    // page to the top; the effect cleanup would run too late.
+                    document.body.style.overflow = "";
+                    setOpen(false);
+                  }}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "border-b border-border py-4 text-lg tracking-tight transition-colors last:border-b-0",
+                    active ? "text-text" : "text-text-muted hover:text-text"
+                  )}
+                >
+                  {t.nav[item.key]}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
       </div>
     </header>
   );

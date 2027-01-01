@@ -1,4 +1,5 @@
-import { Geist, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import { preload } from "react-dom";
 import { LocaleProvider } from "@/components/locale-provider";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -10,8 +11,13 @@ import "@/app/globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-/** Only Bangla pages set this variable, so no other page downloads the file. */
-const bengali = Noto_Sans_Bengali({ variable: "--font-bengali", subsets: ["bengali"], preload: false });
+/**
+ * Bangla pages only. The font is declared in globals.css and not through
+ * next/font, which preloads a layout's font for every language or for none:
+ * without a preload the text was drawn twice, the second time when the font
+ * had been found through the stylesheet.
+ */
+const BENGALI_FONT = "/fonts/noto-sans-bengali-bengali.woff2";
 
 /**
  * The document shell, and nothing that depends on the request. It reads no
@@ -24,11 +30,12 @@ const bengali = Noto_Sans_Bengali({ variable: "--font-bengali", subsets: ["benga
  */
 export function Document({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   const { site } = getContent(locale);
+  if (locale === "bn") preload(BENGALI_FONT, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html
       lang={LOCALE_META[locale].bcp47}
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${locale === "bn" ? bengali.variable : ""} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       {/* eslint-disable-next-line @next/next/no-head-element -- this is the root layout's <head> */}
       <head>
