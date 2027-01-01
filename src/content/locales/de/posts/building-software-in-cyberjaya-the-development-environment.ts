@@ -6,7 +6,7 @@ import type { BlogPost } from "@/content/posts";
 export const text: TextOverlay<BlogPost> = {
   "title": "Software entwickeln in Cyberjaya: die Entwicklungsumgebung hinter der Arbeit",
   "seoTitle": "Software entwickeln in Cyberjaya: die Entwicklungsumgebung",
-  "description": "Worauf ein produktives Betriebssystem, eine Kunden-Website, ein KI-Assistent und ein Vision-Prüfer gebaut werden, von einem Laptop in Cyberjaya: Rechner, Stack, Hosting und lokale Details.",
+  "description": "Worauf ein produktives Betriebsmanagementsystem, eine Kunden-Website, ein KI-Assistent und ein Vision-Prüfer gebaut werden, von einem Laptop in Cyberjaya: Rechner, Stack, Hosting und lokale Details.",
   "location": "Cyberjaya, Malaysia",
   "tags": [
     "Cyberjaya",
@@ -21,7 +21,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Von wo aus das geschrieben ist",
       "body": [
-        "Ich arbeite in Cyberjaya, Selangor, eine kurze Autofahrt von Kuala Lumpur entfernt. Ich schließe gerade einen B.Sc. in Information Technology an der University of Cyberjaya ab und arbeite bei einem etablierten malaysischen Technologieunternehmen, ebenfalls in Cyberjaya, wo ich die Systemseite eines Programms zur Aufbereitung von Routern leite. Die Projekte auf dieser Website sind hier entstanden: [RPOMS](/work/rpoms), das Betriebssystem, auf dem dieses Programm läuft; die produktive Startseite der [National E-Waste Circularity Platform](/work/e-waste-circularity-platform), eines malaysischen E-Schrott-Dienstes mit einer rund um die Uhr geöffneten Annahmestelle in Cyberjaya; [ResearchForge](/work/researchforge), ein KI-Projekt an der Universität; und der KI-Prüfer RPOMS AI.",
+        "Ich arbeite in Cyberjaya, Selangor, eine kurze Autofahrt von Kuala Lumpur entfernt. Ich schließe gerade einen B.Sc. in Information Technology an der University of Cyberjaya ab und arbeite bei einem etablierten malaysischen Technologieunternehmen, ebenfalls in Cyberjaya, wo ich die Systemseite eines Programms zur Aufbereitung von Routern leite. Die Projekte auf dieser Website sind hier entstanden: [RPOMS](/work/rpoms), das Betriebsmanagementsystem, auf dem dieses Programm läuft; die produktive Startseite der [National E-Waste Circularity Platform](/work/e-waste-circularity-platform), eines malaysischen E-Schrott-Dienstes mit einer rund um die Uhr geöffneten Annahmestelle in Cyberjaya; [ResearchForge](/work/researchforge), ein KI-Projekt an der Universität; und der KI-Prüfer RPOMS AI.",
         "Manchmal werde ich gefragt, was das in der Praxis braucht, deshalb hier die Umgebung, wie sie tatsächlich ist, mit Zahlen, die vom Rechner abgelesen statt aus dem Gedächtnis zitiert sind. Nichts davon ist exotisch. Das ist zum Teil der Punkt.",
       ],
     },

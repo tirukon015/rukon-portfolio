@@ -5,7 +5,7 @@ import type { BlogPost } from "@/content/posts";
 
 export const text: TextOverlay<BlogPost> = {
   "title": "Warum Systemwartung nach dem Deployment wichtig ist",
-  "description": "Ein Betriebssystem auszuliefern ist der Anfang der Arbeit, nicht das Ende. Was laufende Wartung tatsächlich umfasst.",
+  "description": "Ein Betriebsmanagementsystem auszuliefern ist der Anfang der Arbeit, nicht das Ende. Was laufende Wartung tatsächlich umfasst.",
   "tags": [
     "Softwareentwicklung",
     "Wartung",

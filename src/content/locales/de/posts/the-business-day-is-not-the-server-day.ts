@@ -4,7 +4,7 @@ import type { TextOverlay } from "@/lib/i18n/overlay";
 import type { BlogPost } from "@/content/posts";
 
 export const text: TextOverlay<BlogPost> = {
-  "title": "Der Geschäftstag ist nicht der Servertag: Zeitzonen in einem malaysischen Betriebssystem",
+  "title": "Der Geschäftstag ist nicht der Servertag: Zeitzonen in einem malaysischen Betriebsmanagementsystem",
   "seoTitle": "Geschäftstag ist nicht Servertag: Zeitzonen in der Praxis",
   "description": "Ein Server läuft auf UTC, eine Lagerhalle in Malaysia auf UTC+8. Bis acht Uhr morgens sind sie sich über das Datum uneinig, lange genug, damit eine Lieferung unter gestern landet.",
   "location": "Cyberjaya, Malaysia",
@@ -41,7 +41,7 @@ export const text: TextOverlay<BlogPost> = {
         "Die verlockende Abkürzung ist, überall lokale Daten zu speichern. Die bessere Regel ist die langweilige: Zeitstempel werden in UTC gespeichert, und der Kalendertag der Halle wird am Rand daraus abgeleitet, mit demselben Formatter, angewendet auf einen gespeicherten Zeitpunkt statt auf jetzt.",
         {},
         "Die ersten zehn Zeichen eines gespeicherten UTC-Zeitstempels sind der UTC-Tag, und der ist in den ersten acht Stunden jedes malaysischen Tages gestern. Überall, wo der Code früher einen Zeitstempel abschnitt, um ein Datum zu erhalten, läuft er jetzt über diese Funktion.",
-        "Geschäftsdaten haben außerdem eigene Spalten. Ein Bericht hat ein `report_date`, eine Lieferung ein `delivery_date`, und diese stehen neben `created_at`, statt daraus abgeleitet zu werden. Das ist der Unterschied zwischen dem, wann etwas geschah, und dem, wann es erfasst wurde, und ein Betriebssystem braucht beides: Ein verspätet eingereichter Bericht ist trotzdem ein Bericht für den Tag, den er beschreibt, und ein rückdatierter Eintrag bleibt rückdatiert.",
+        "Geschäftsdaten haben außerdem eigene Spalten. Ein Bericht hat ein `report_date`, eine Lieferung ein `delivery_date`, und diese stehen neben `created_at`, statt daraus abgeleitet zu werden. Das ist der Unterschied zwischen dem, wann etwas geschah, und dem, wann es erfasst wurde, und ein Betriebsmanagementsystem braucht beides: Ein verspätet eingereichter Bericht ist trotzdem ein Bericht für den Tag, den er beschreibt, und ein rückdatierter Eintrag bleibt rückdatiert.",
       ],
     },
     {

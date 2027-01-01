@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Das verlorene Update, das niemand sah",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, führt einen Daily Production Report pro Datum. Das Speichern war ein Upsert mit dem Datum als Schlüssel, ohne Vorbedingung. Zwei Admins konnten denselben Tag öffnen, jeweils ihre Zahlen aus dem Gelesenen berechnen und jeweils schreiben. Der zweite Schreibvorgang ersetzte den ersten vollständig. Es gab keinen Fehler, keine Warnung und nichts in irgendeinem Log. Der Nachmittag eines Admins war einfach nicht mehr da, und bei einem Super-Admin, der nicht an die Nur-Hinzufügen-Regeln für Personalzeilen gebunden ist, verschwand die ganze Zeile.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, führt einen Daily Production Report pro Datum. Das Speichern war ein Upsert mit dem Datum als Schlüssel, ohne Vorbedingung. Zwei Admins konnten denselben Tag öffnen, jeweils ihre Zahlen aus dem Gelesenen berechnen und jeweils schreiben. Der zweite Schreibvorgang ersetzte den ersten vollständig. Es gab keinen Fehler, keine Warnung und nichts in irgendeinem Log. Der Nachmittag eines Admins war einfach nicht mehr da, und bei einem Super-Admin, der nicht an die Nur-Hinzufügen-Regeln für Personalzeilen gebunden ist, verschwand die ganze Zeile.",
         "Ein rein lesendes Audit der Codebasis im September 2026 führte es als Befund CONC-01. Dieser Artikel richtet sich an alle mit einem Endpunkt der Art „diesen Datensatz speichern“, den zwei Personen gleichzeitig aufrufen können, und einer Datenbank, die bereitwillig beides annimmt.",
       ],
     },

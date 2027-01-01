@@ -4,7 +4,7 @@ import type { TextOverlay } from "@/lib/i18n/overlay";
 import type { Project } from "@/content/projects";
 
 export const text: TextOverlay<Project> = {
-  "seoTitle": "Router Retest & Distribution: Betriebssystem für die Halle",
+  "seoTitle": "Router Retest & Distribution: Betriebsmanagementsystem",
   "fullName": "Router Retest & Distribution: System für das Betriebsmanagement",
   "tagline": "Plattform für den Hallenbetrieb: Router-Verteilung, Produktivitätspunkte der Reinigungskräfte und Tageszielverfolgung.",
   "summary": "Eine eigenständige Webanwendung für den Hallenbetrieb, gebaut für die Router-Retest- und Reinigungsanlage von Malaysia's No. 1 E-Waste Recycling Company. Sie löst die Aufgabe, mehrstufige Router-Reinigung über das Hallenpersonal hinweg mit gewichteten Produktivitätszielen zu steuern (L1 = 2 Pkt., L2 = 4 Pkt., L3 = 6 Pkt., L4 = 10 Pkt., bei einem Tagesziel von 350 Punkten). Sie bietet Vorgesetzten Sammelverteilung ohne Seriennummern-Scan, eine eigene Return-&-Sort-Station mit Unterstützung für Hardware-Barcodescanner und Kamera sowie Live-Auswertungen der Tagesleistung. Konzipiert als eigenständige Next.js-15-Anwendung mit eigener PostgreSQL-Datenbank und Google-OIDC-PKCE-Authentifizierung, sodass die Betriebsdaten sauber von RPOMS entkoppelt bleiben.",

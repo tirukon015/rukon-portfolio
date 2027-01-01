@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Ein Screen, vor dem niemand steht",
       "body": [
-        "Das Dashboard in RPOMS, dem Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, läuft tagelang ununterbrochen. Es aktualisiert sich selbst, etwa vierzehnhundert Ladevorgänge am Tag. Bevor seine Error Boundary überhaupt einen Retry machte, blieb es nach einem fehlgeschlagenen Laden auf einer Fehlerseite stehen, bis jemand es bemerkte und den Retry-Button drückte, was bei einem Screen, vor dem niemand steht, Stunden dauern konnte.",
+        "Das Dashboard in RPOMS, dem Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, läuft tagelang ununterbrochen. Es aktualisiert sich selbst, etwa vierzehnhundert Ladevorgänge am Tag. Bevor seine Error Boundary überhaupt einen Retry machte, blieb es nach einem fehlgeschlagenen Laden auf einer Fehlerseite stehen, bis jemand es bemerkte und den Retry-Button drückte, was bei einem Screen, vor dem niemand steht, Stunden dauern konnte.",
         "Also bekam das `error.tsx` auf Routenebene einen automatischen Retry: ein paar Sekunden warten, `reset()` von Next.js aufrufen und das Rendern erneut versuchen. Die Idee war richtig, das Timing falsch. Dieser Artikel richtet sich an alle, deren Error Boundary selbstständig neu versucht.",
       ],
     },

@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Die Seite war geschützt, die Daten dahinter nicht",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, rendert die meisten Seiten auf dem Server und liest die Datenbank direkt. Die Seiten prüfen die Rolle. Daneben gibt es API-Route-Handler, und im September 2026 habe ich die gebaute App gestartet und jeden Endpunkt ohne Anmeldung aufgerufen. Fünf GET-Handler antworteten.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, rendert die meisten Seiten auf dem Server und liest die Datenbank direkt. Die Seiten prüfen die Rolle. Daneben gibt es API-Route-Handler, und im September 2026 habe ich die gebaute App gestartet und jeden Endpunkt ohne Anmeldung aufgerufen. Fünf GET-Handler antworteten.",
         {
           "head": [
             "Endpunkt",

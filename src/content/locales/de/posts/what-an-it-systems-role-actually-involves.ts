@@ -26,7 +26,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Wie das in meiner Arbeit aussieht",
       "body": [
-        "Meine eigene Arbeit umfasst Fehlerbehebung und Installation von Hardware, Wartung von Websites und Systemen sowie Konzeption und Bau von RPOMS, dem Betriebssystem, von dem eine Produktionslinie abhängt. Das sind keine getrennten Jobs, sondern eine Rolle, die den gesamten Stack der IT-Bedürfnisse eines Unternehmens abdeckt.",
+        "Meine eigene Arbeit umfasst Fehlerbehebung und Installation von Hardware, Wartung von Websites und Systemen sowie Konzeption und Bau von RPOMS, dem Betriebsmanagementsystem, von dem eine Produktionslinie abhängt. Das sind keine getrennten Jobs, sondern eine Rolle, die den gesamten Stack der IT-Bedürfnisse eines Unternehmens abdeckt.",
         "Neben RPOMS gehören zur Rolle das Laptop QC & SMBIOS Tool, ein portables .NET-Framework-Hilfsprogramm für Techniker in der Aufbereitung, und die Integration des Etikettendrucks in ein Inventarsystem, das ein anderer Entwickler gebaut hat.",
       ],
     },

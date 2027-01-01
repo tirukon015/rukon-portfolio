@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Fertig ist nicht dasselbe wie freigegeben",
       "body": [
-        "RPOMS, das Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, hat mehr Module, als das Programm bisher freigegeben hat. Das Dashboard und der Daily Production Report sind in Produktion live: Zahlen werden tatsächlich erfasst und Bestand wird tatsächlich abgebucht. Die Module für Seriennummernregister, Verpackung, Lieferung, Personal und Lagerbestand sind fertig, aber das Programm arbeitet noch an der Freigabe, also dürfen sie in Produktion nicht schreiben.",
+        "RPOMS, das Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, hat mehr Module, als das Programm bisher freigegeben hat. Das Dashboard und der Daily Production Report sind in Produktion live: Zahlen werden tatsächlich erfasst und Bestand wird tatsächlich abgebucht. Die Module für Seriennummernregister, Verpackung, Lieferung, Personal und Lagerbestand sind fertig, aber das Programm arbeitet noch an der Freigabe, also dürfen sie in Produktion nicht schreiben.",
         "Sie auf einem Branch zu halten hätte bedeutet, zwei Versionen des Systems zu pflegen. Stattdessen läuft überall derselbe Build, und eine Schreibsperre auf Deployment-Ebene entscheidet, welche Module Daten ändern dürfen. Das richtet sich an alle, die in einer Next.js-App einen ganz oder teilweise schreibgeschützten Modus brauchen, der sich nicht versehentlich einschalten lässt.",
       ],
     },

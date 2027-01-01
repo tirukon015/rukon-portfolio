@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Das Problem: ein Bildschirm, gesteuert vom Scanner statt von der Maus",
       "body": [
-        "Die Bildschirme Registry und Pack in RPOMS, dem Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, werden mit einem Handscanner bedient. Der Bediener scannt einen Router nach dem anderen, manchmal Hunderte in einer Sitzung, und schaut nur dann auf den Bildschirm, wenn er einen Ton macht. Das verändert, worin die Webseite gut sein muss: Eingaben schnell annehmen, jeden Scan sofort prüfen und einen blockierten Scan unübersehbar machen.",
+        "Die Bildschirme Registry und Pack in RPOMS, dem Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, werden mit einem Handscanner bedient. Der Bediener scannt einen Router nach dem anderen, manchmal Hunderte in einer Sitzung, und schaut nur dann auf den Bildschirm, wenn er einen Ton macht. Das verändert, worin die Webseite gut sein muss: Eingaben schnell annehmen, jeden Scan sofort prüfen und einen blockierten Scan unübersehbar machen.",
         "Dieser Artikel behandelt die Teile davon, die nicht offensichtlich waren: wie ein Scanner Eingaben tatsächlich liefert, was passiert, wenn jemand stattdessen eine Spalte aus Excel einfügt, wie man viele Seriennummern ohne viele Requests prüft, und einen Piepton, der die Seite einfror. Er richtet sich an Entwickler, die scangesteuerte Bildschirme im Browser bauen.",
       ],
     },

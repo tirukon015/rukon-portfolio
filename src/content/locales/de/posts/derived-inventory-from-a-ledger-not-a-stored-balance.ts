@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
       "heading": "Das Problem mit einem gespeicherten Saldo",
       "body": [
         "Der naheliegende Weg, Bestand zu führen, ist eine Spalte namens `balance`, von der man abzieht, sobald etwas verbraucht wird. Das funktioniert, bis jemand den Bericht von gestern bearbeitet, einen doppelt erfassten Bericht löscht oder denselben Tag mit einer korrigierten Zahl erneut speichert. Jeder dieser Fälle braucht eine passende Gegenbuchung im Saldo, und an dem Tag, an dem eine Gegenbuchung fehlt, ist die Zahl falsch, und nichts hält fest, warum. Genau so sind die Tabellen, die RPOMS abgelöst hat, auseinandergelaufen.",
-        "RPOMS ist das Betriebssystem, das ich für eine Router-Refurbishment-Linie gebaut habe. Es führt Bestände an Routern, Ladegeräten, LAN-Kabeln und zwei Kartongrößen und speichert keinen davon als Saldo. Dieser Artikel erklärt, wie das funktioniert, für alle, die Lagerverwaltung für einen Betrieb entwerfen, in dem die Leute, die Zahlen erfassen, diese im Nachhinein korrigieren.",
+        "RPOMS ist das Betriebsmanagementsystem, das ich für eine Router-Refurbishment-Linie gebaut habe. Es führt Bestände an Routern, Ladegeräten, LAN-Kabeln und zwei Kartongrößen und speichert keinen davon als Saldo. Dieser Artikel erklärt, wie das funktioniert, für alle, die Lagerverwaltung für einen Betrieb entwerfen, in dem die Leute, die Zahlen erfassen, diese im Nachhinein korrigieren.",
       ],
     },
     {

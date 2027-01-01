@@ -18,7 +18,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Jedes Speichern abgelehnt mit \"jemand anderes hat diesen Tag gespeichert\"",
       "body": [
-        "In RPOMS, dem Betriebssystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, ist das Speichern eines Tagesberichts durch eine Revision abgesichert: das eigene `updated_at` der Zeile, beim Laden des Formulars als Text gelesen und beim Speichern verglichen. Wie dieser Schutz funktioniert, steht in [Optimistic Concurrency für einen Postgres-Upsert](/blog/optimistic-concurrency-postgres-upsert-revision-409). In dieser Notiz geht es darum, warum er nach dem Deployment jeden Versuch ablehnte, sogar von einem einzelnen Admin direkt nach einem Neuladen.",
+        "In RPOMS, dem Betriebsmanagementsystem, das ich für eine Linie zur Aufbereitung von Routern gebaut habe, ist das Speichern eines Tagesberichts durch eine Revision abgesichert: das eigene `updated_at` der Zeile, beim Laden des Formulars als Text gelesen und beim Speichern verglichen. Wie dieser Schutz funktioniert, steht in [Optimistic Concurrency für einen Postgres-Upsert](/blog/optimistic-concurrency-postgres-upsert-revision-409). In dieser Notiz geht es darum, warum er nach dem Deployment jeden Versuch ablehnte, sogar von einem einzelnen Admin direkt nach einem Neuladen.",
         "Wenn Sie einen Zeitstempel-String mit Mikrosekundengenauigkeit an postgres.js übergeben und ihn in der Abfrage nach `timestamptz` casten, betrifft Sie das.",
       ],
     },

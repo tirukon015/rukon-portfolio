@@ -3,6 +3,16 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Search results: German term, indexing checks)
+
+[docs/seo-audit/INDEX_CLEANUP.md](seo-audit/INDEX_CLEANUP.md).
+
+- German text: "Betriebssystem" replaced by "Betriebsmanagementsystem" where an
+  operations system was meant (50 places). Authorised by the owner.
+- check-site also tests robots.txt against the sitemap, noindex headers,
+  `og:url`, `og:locale`, `lastmod`, the structured data each page type needs, and
+  that page and sitemap list the same languages. Duplicate descriptions now fail.
+
 ## 2027-01-01 (Page weight, descriptions, links)
 
 Audit: [docs/seo-audit/SEOBILITY_RECOVERY.md](seo-audit/SEOBILITY_RECOVERY.md).

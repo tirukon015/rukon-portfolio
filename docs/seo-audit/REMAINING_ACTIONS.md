@@ -12,7 +12,6 @@ or other people. In order of value.
 | 4 | Analytics: 14-month retention, link Search Console, exclude own visits | owner | 10 min |
 | 5 | Decide on consent for European visitors (below) | owner | decision |
 | 6 | Have a German speaker review the main German pages | owner | outside help |
-| 6a | Authorise correcting "Betriebssystem" in the German text (row T-0022) | owner | one sentence |
 | 7 | Allow or refuse Latin text on Bangla article share images | owner | decision |
 | 8 | Earn references (below) | owner | ongoing |
 | 9 | Translate the new English strings, row T-0021 | external translator | small |

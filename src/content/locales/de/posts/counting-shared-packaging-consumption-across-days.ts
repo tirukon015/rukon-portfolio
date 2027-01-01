@@ -18,7 +18,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Das Problem: ein Karton, zwei Tage",
       "body": [
-        "Manches Verbrauchsmaterial lässt sich eins zu eins auf die Arbeit abbilden. In RPOMS, dem Betriebssystem, das ich für eine Router-Refurbishment-Linie gebaut habe, verbraucht jeder verpackte Router ein Ladegerät, ein LAN-Kabel und einen kleinen Karton; ein Tag mit 150 verpackten Routern verbraucht also je 150 davon. Beim großen Versandkarton, der mit der Lieferung hinausgeht, ist das anders. Er fasst mehrere Router, und ein Karton, der am Montagnachmittag begonnen wurde, wird vielleicht erst am Dienstagmorgen voll.",
+        "Manches Verbrauchsmaterial lässt sich eins zu eins auf die Arbeit abbilden. In RPOMS, dem Betriebsmanagementsystem, das ich für eine Router-Refurbishment-Linie gebaut habe, verbraucht jeder verpackte Router ein Ladegerät, ein LAN-Kabel und einen kleinen Karton; ein Tag mit 150 verpackten Routern verbraucht also je 150 davon. Beim großen Versandkarton, der mit der Lieferung hinausgeht, ist das anders. Er fasst mehrere Router, und ein Karton, der am Montagnachmittag begonnen wurde, wird vielleicht erst am Dienstagmorgen voll.",
         "Berechnet man den Verbrauch jedes Tages nur aus der Zahl dieses Tages, wird der geteilte Karton je nach Rundung entweder doppelt oder gar nicht gezählt. Über Wochen driftet der Bestandswert vom Regal weg. Dieser Artikel handelt davon, für ein Verbrauchsmaterial, das sich über mehrere Tage verteilt, einen Wert pro Tag abzuleiten. Er richtet sich an alle, deren Bestand dieselbe Form hat: Paletten, Kartons, Rollen oder Fässer, die über mehrere Schichten gefüllt werden.",
       ],
     },

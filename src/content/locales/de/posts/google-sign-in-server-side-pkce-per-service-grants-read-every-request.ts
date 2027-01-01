@@ -52,7 +52,7 @@ export const text: TextOverlay<BlogPost> = {
       "heading": "Warum die Kontotabellen optional sind",
       "body": [
         "Die Tabellen für Konten, Konto-Services und Service-Einstellungen entstehen nur aus einer geprüften Migrationsdatei; die Anwendung legt sie nie auf einer gemeinsamen Datenbank an, gemäß der Regel des Releases gegen DDL zur Laufzeit in Produktion. Das macht das gesamte Feature beim Deployment optional. Ohne die Migration funktionieren Passwort-Logins und alle Seiten wie bisher, die Google-Anmeldung ist aus, und ein Versuch, Zugriffe zu ändern, wird mit einer Meldung abgelehnt, statt stillschweigend zu scheitern.",
-        "Berechtigungen bei jeder Anfrage zu lesen, kostet einen indizierten Lesezugriff pro Anfrage und bringt die Eigenschaft, die in einem Betriebssystem am meisten zählt: Wenn eine Person die Linie verlässt oder die Aufgabe wechselt, ist der nächste Klick nach der Änderung derjenige, der abgelehnt wird. Dasselbe Modell gilt auch für die [Print Engine](/work/rpoms-print-engine), wo Google ebenfalls der Identity Provider ist und RPOMS die Instanz, die entscheidet, wer drucken darf.",
+        "Berechtigungen bei jeder Anfrage zu lesen, kostet einen indizierten Lesezugriff pro Anfrage und bringt die Eigenschaft, die in einem Betriebsmanagementsystem am meisten zählt: Wenn eine Person die Linie verlässt oder die Aufgabe wechselt, ist der nächste Klick nach der Änderung derjenige, der abgelehnt wird. Dasselbe Modell gilt auch für die [Print Engine](/work/rpoms-print-engine), wo Google ebenfalls der Identity Provider ist und RPOMS die Instanz, die entscheidet, wer drucken darf.",
       ],
     },
   ],

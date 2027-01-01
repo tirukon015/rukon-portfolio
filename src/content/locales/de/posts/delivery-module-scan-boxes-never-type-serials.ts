@@ -18,8 +18,8 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Das Problem: Was genau hat das Gebäude verlassen?",
       "body": [
-        "Bei der Lieferung trifft ein Betriebssystem auf den Kunden. Sobald ein Lkw abgefahren ist, muss die Frage „Welche Router waren in dieser Lieferung?“ genau eine Antwort haben, und die muss zu den Papieren passen, die der Kunde unterschrieben hat. In einer Tabelle wird diese Antwort von Hand eingetippt, nach Augenmaß gezählt und später spurlos bearbeitet.",
-        "RPOMS ist das Betriebssystem, das ich für eine Router-Refurbishment-Linie gebaut habe. Dieser Artikel beschreibt, wie sein Liefermodul so entworfen ist, dass der Datensatz einer Lieferung gezählt und nicht nur beabsichtigt ist und sich hinterher nicht unbemerkt ändern kann. Er richtet sich an alle, die Versand- oder Lieferprüfungen für physische Waren mit Seriennummern entwerfen.",
+        "Bei der Lieferung trifft ein Betriebsmanagementsystem auf den Kunden. Sobald ein Lkw abgefahren ist, muss die Frage „Welche Router waren in dieser Lieferung?“ genau eine Antwort haben, und die muss zu den Papieren passen, die der Kunde unterschrieben hat. In einer Tabelle wird diese Antwort von Hand eingetippt, nach Augenmaß gezählt und später spurlos bearbeitet.",
+        "RPOMS ist das Betriebsmanagementsystem, das ich für eine Router-Refurbishment-Linie gebaut habe. Dieser Artikel beschreibt, wie sein Liefermodul so entworfen ist, dass der Datensatz einer Lieferung gezählt und nicht nur beabsichtigt ist und sich hinterher nicht unbemerkt ändern kann. Er richtet sich an alle, die Versand- oder Lieferprüfungen für physische Waren mit Seriennummern entwerfen.",
       ],
     },
     {

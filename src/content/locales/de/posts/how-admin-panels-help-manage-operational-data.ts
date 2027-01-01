@@ -5,7 +5,7 @@ import type { BlogPost } from "@/content/posts";
 
 export const text: TextOverlay<BlogPost> = {
   "title": "Wie Admin-Panels bei der Verwaltung operativer Daten helfen",
-  "description": "Was ein gut gestaltetes Admin-Panel für ein Produktions- oder Betriebssystem über reine CRUD-Bildschirme hinaus tatsächlich leisten muss.",
+  "description": "Was ein gut gestaltetes Admin-Panel für ein Produktions- oder Betriebsmanagementsystem über reine CRUD-Bildschirme hinaus tatsächlich leisten muss.",
   "tags": [
     "Admin-Systeme",
     "Softwareentwicklung",
@@ -15,7 +15,7 @@ export const text: TextOverlay<BlogPost> = {
     {
       "heading": "Was ist ein Admin-Panel für operative Daten?",
       "body": [
-        "Ein Admin-Panel für ein Betriebssystem ist die Oberfläche, über die Mitarbeiter die Daten eingeben, korrigieren und prüfen, die ein physischer Prozess erzeugt: Berichte, Register, Bestand, Lieferungen. Hier werden die Regeln des Betriebs durchgesetzt, und damit entscheidet es, ob man den Daten später trauen kann.",
+        "Ein Admin-Panel für ein Betriebsmanagementsystem ist die Oberfläche, über die Mitarbeiter die Daten eingeben, korrigieren und prüfen, die ein physischer Prozess erzeugt: Berichte, Register, Bestand, Lieferungen. Hier werden die Regeln des Betriebs durchgesetzt, und damit entscheidet es, ob man den Daten später trauen kann.",
       ],
     },
     {

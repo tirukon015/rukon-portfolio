@@ -19,7 +19,7 @@ export const text: TextOverlay<BlogPost> = {
       "heading": "Das Problem: Ein Scan liefert eine Seriennummer, kein Modell",
       "body": [
         "An einer Aufbereitungslinie scannt ein Mitarbeiter einen Barcode, und das System erhält eine Zeichenkette. Was das System wissen muss, ist das Router-Modell, denn Bestand, Verpackung, Etiketten und Papierkram sind alle nach Modell organisiert. Kein Hersteller veröffentlicht eine API, die man mit einer Seriennummer abfragen könnte, und die Linie kann nicht stillstehen, während jemand das Modell nachschlägt.",
-        "Das Team löste das bereits in Excel mit einer Formel, die prüfte, wie eine Seriennummer beginnt und wie lang sie ist. RPOMS, das Betriebssystem, das ich für diese Linie gebaut habe, und die RPOMS Print Engine, der daneben gebaute Etikettendrucker, haben diese Formel beide in Regeln überführt. Dieser Artikel zeigt, wie diese Regeln funktionieren und welche Fehler die ersten Versionen machten. Die Präfixe in den Beispielen sind erfunden; die echten werden nicht veröffentlicht.",
+        "Das Team löste das bereits in Excel mit einer Formel, die prüfte, wie eine Seriennummer beginnt und wie lang sie ist. RPOMS, das Betriebsmanagementsystem, das ich für diese Linie gebaut habe, und die RPOMS Print Engine, der daneben gebaute Etikettendrucker, haben diese Formel beide in Regeln überführt. Dieser Artikel zeigt, wie diese Regeln funktionieren und welche Fehler die ersten Versionen machten. Die Präfixe in den Beispielen sind erfunden; die echten werden nicht veröffentlicht.",
       ],
     },
     {

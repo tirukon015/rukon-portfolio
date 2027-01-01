@@ -7,7 +7,7 @@ export const site: NonNullable<LocaleContent["site"]> = {
   "role": "Leiter IT-Systeme & Betrieb · Webentwickler · Softwarespezialist",
   "jobTitle": "Leiter IT-Systeme & Betrieb",
   "location": "Cyberjaya, Selangor (Malaysia)",
-  "statement": "Ich arbeite an der Schnittstelle von IT-Systemen, Betrieb, Web und Software: ein betriebliches Problem verstehen, das passende System entwerfen, es bauen und ausrollen und es dann betreuen und verbessern, sobald Menschen täglich darauf angewiesen sind. Das Router Production Operations Management System (RPOMS), das Betriebssystem einer laufenden Router-Aufbereitungslinie, ist das deutlichste Beispiel; daneben stehen eine produktiv eingesetzte Label-Engine vom Browser zum Drucker, ein KI-System zur Fotoinspektion, ein live betriebener KI-Rechercheassistent und native iOS-Apps.",
+  "statement": "Ich arbeite an der Schnittstelle von IT-Systemen, Betrieb, Web und Software: ein betriebliches Problem verstehen, das passende System entwerfen, es bauen und ausrollen und es dann betreuen und verbessern, sobald Menschen täglich darauf angewiesen sind. Das Router Production Operations Management System (RPOMS), das Betriebsmanagementsystem einer laufenden Router-Aufbereitungslinie, ist das deutlichste Beispiel; daneben stehen eine produktiv eingesetzte Label-Engine vom Browser zum Drucker, ein KI-System zur Fotoinspektion, ein live betriebener KI-Rechercheassistent und native iOS-Apps.",
   "metaDescription": "Full-Stack-Entwickler in Cyberjaya, Malaysia: betriebliche Systeme, Web-Apps mit Next.js und TypeScript, PostgreSQL-Backends, KI-Tools und iOS-Apps.",
   "seoTitle": "Touhidul Islam Rukon | Full-Stack-Entwickler, Cyberjaya",
   "headline": "Ich baue die Systeme, auf denen ein Unternehmen läuft.",
@@ -18,7 +18,7 @@ export const site: NonNullable<LocaleContent["site"]> = {
     },
     {
       "label": "Ausgeliefert",
-      "value": "RPOMS, ein Betriebssystem im täglichen Einsatz",
+      "value": "RPOMS, ein Betriebsmanagementsystem im täglichen Einsatz",
     },
     {
       "label": "Live",
@@ -224,7 +224,7 @@ export const experience: NonNullable<LocaleContent["experience"]> = [
     "org": "Etabliertes malaysisches Technologieunternehmen",
     "location": "Cyberjaya, Malaysia",
     "period": "2024 - heute",
-    "summary": "Eine Rolle über die gesamte Kette: betriebliche Anforderung, Systementwurf, Web- und Softwareumsetzung, Deployment, täglicher Support und laufende Wartung. Verantwortlich für RPOMS, das ERP-ähnliche Betriebssystem für das Router-Aufbereitungsprogramm des Unternehmens.",
+    "summary": "Eine Rolle über die gesamte Kette: betriebliche Anforderung, Systementwurf, Web- und Softwareumsetzung, Deployment, täglicher Support und laufende Wartung. Verantwortlich für RPOMS, das ERP-ähnliche Betriebsmanagementsystem für das Router-Aufbereitungsprogramm des Unternehmens.",
     "bullets": [
       "Verantworte RPOMS durchgängig: Anforderungen in der Produktion aufgenommen, Datenmodell sowie rollen- und berechtigungsbasierte Zugriffskontrolle entworfen, rund 173.000 Zeilen TypeScript mit 3.666 automatisierten Tests entwickelt, auf Vercel und Supabase in Produktion gebracht; weiterhin Maintainer und Release-Verantwortlicher.",
       "RPOMS als vollständige Enterprise-Betriebsplattform gebaut: Asset-Tracking auf Seriennummernebene, audiogeführtes Scannen in Echtzeit, Verpackung, Lieferverfolgung mit QR-Kundenportal, mobiler elektronischer Liefernachweis (ePOD) und ein gestuftes Control Center mit einem Append-only-Produktionsjournal auf Basis atomarer, gefalteter CTEs.",

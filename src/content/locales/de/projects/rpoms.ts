@@ -4,7 +4,7 @@ import type { TextOverlay } from "@/lib/i18n/overlay";
 import type { Project } from "@/content/projects";
 
 export const text: TextOverlay<Project> = {
-  "seoTitle": "RPOMS: Betriebssystem für die Router-Aufbereitung",
+  "seoTitle": "RPOMS: Betriebsmanagementsystem für die Router-Aufbereitung",
   "seoDescription": "Betriebsplattform für eine Router-Aufbereitungsanlage: Scan bei der Annahme, Packen in mehrere Kartons, QR-Lieferverfolgung und ein Append-only-Produktionsledger.",
   "fullName": "Router Production Operations Management System",
   "tagline": "Eine Betriebsplattform, in ihrer Form einem WMS/ERP ähnlich, die eine laufende Router-Aufbereitungslinie im Unternehmensumfeld steuert.",
