@@ -7,7 +7,7 @@
 ## Publish
 1. Make the change on a branch and open a pull request. Vercel adds a preview
    link; look at it.
-2. Wait for the green tick on "build" (about 7 minutes). Red: do not merge.
+2. Wait for the green tick on "build" (about 8 minutes). Red: do not merge.
 3. Merge. In Vercel > Deployments the newest Production entry turns "Ready".
 4. Open the site in a private window and check the changed page.
 

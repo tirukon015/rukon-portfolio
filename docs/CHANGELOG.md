@@ -3,6 +3,12 @@
 Significant changes, newest first. Keep entries short: what changed for a
 visitor, and anything a future developer must know. Git history has the detail.
 
+## 2027-01-01 (Master report and manual)
+
+Documentation only: `docs/FINAL_MASTER_REPORT.md` and the owner's manual,
+`docs/FINAL_RUKON_WEBSITE_MASTER_MANUAL.md` and `.docx`. Change the Markdown
+first; the Word file is made from it.
+
 ## 2027-01-01 (Structure, regression protection, handbook)
 
 ### Changed
